@@ -1,5 +1,5 @@
 Check date and time: ______
-Source file and location: raw_data/source_count_check.csv
+Source file and location: lessons/12-run-the-first-end-to-end-check/resources/01-source_count_check.csv (relative to the repository root)
 Source file changed during check? No / investigate
 Spreadsheet application and source tab: Google Sheets / ______
 Spreadsheet count boundary: data identifiers in A2:A6; exclude header in row 1

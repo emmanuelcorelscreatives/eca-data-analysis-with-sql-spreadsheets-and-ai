@@ -1,5 +1,7 @@
 Use only after confirming that your practice database contains orders(order_id, customer_id) and customers(customer_id, customer_name). Adapt names to the verified schema if necessary; do not guess.
 
+Client note: the next two backslash-d commands are psql-only inspection commands. Run them separately in psql --no-psqlrc --dbname=practice. In pgAdmin Query Tool, skip those two lines and inspect the table columns through the browser or practice/sql/schema.sql and practice/DATA_DICTIONARY.md instead. The SELECT statements below are ordinary SQL for either client.
+
 \d orders
 \d customers
 

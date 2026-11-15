@@ -74,5 +74,6 @@ JOIN tied_totals AS t ON t.gross_revenue IS NOT DISTINCT FROM p.gross_revenue
 ORDER BY p.gross_revenue DESC NULLS LAST, p.product_id NULLS LAST;
 
 -- Empty tie output means no product-revenue tie was observed in this period.
--- Compare any displayed ties against Q4's ranks. Also confirm Q2 has exactly
--- the three expected month labels, and note which zeros came from its calendar.
+-- tie_group_rank ranks tied groups only, not all products as Q4 does.
+-- Compare tied membership/revenue and equal ranks within Q4, not rank numbers across queries.
+-- Confirm Q2 has exactly three expected month labels; identify calendar-produced zeros.

@@ -6,7 +6,7 @@ This is the exact fictional six-order teaching example from the saved lesson. It
 
 Import `orders.csv` at `Orders!A1` for the main lesson's ISO month labels (`2025-04` and `2025-05`). The six order IDs and revenue amounts match the saved source example. April totals **400 dollars** and May totals **300 dollars**. May minus April is **-100**; dividing by April gives **-0.25**, or **-25%**.
 
-For the Short's human-readable month display, `orders_display_labels.csv` contains the same IDs, months and amounts, with **April 2025** and **May 2025** written out. This changes no month or amount. The actual captured Google Sheets workbook uses these expanded labels. Its Evidence formulas are:
+For human-readable month labels, `orders_display_labels.csv` contains the same IDs, months and amounts, with **April 2025** and **May 2025** written out. This changes no month or amount. If you import that file, use these formulas on the Evidence sheet:
 
 ```text
 =SUMIF(Orders!B2:B7,"April 2025",Orders!C2:C7)

@@ -3,3 +3,17 @@ Import monthly_capstone.csv with Excel Data > From Text/CSV > Transform Data. Se
 Dashboard: B4 =SUM(MonthlyExtract[revenue_usd]); B5 =SUM(MonthlyExtract[orders]); B10 =Checks!B13. Label the reporting period, grain, source, units, and chart axes.
 Checks: B3 expected row count; B4 independently checked revenue; B5 independently checked orders. B7 =ROWS(MonthlyExtract[month]); B8 =COUNT(MonthlyExtract[revenue_usd]); B9 =COUNT(MonthlyExtract[orders]); B10 =Dashboard!B4; B11 =Dashboard!B5; B12 =COUNTA(UNIQUE(MonthlyExtract[month])); B13 =IF(AND(B7=B3,B8=B3,B9=B3,B10=B4,B11=B5,B12=B3),"PASS","CHECK"). Inspect month order and coverage separately.
 Baseline refresh route: retain the imported CSV at its source location; use Data > Refresh All; inspect SQL_Output and chart coverage; enter reference figures from the matching checked SQL run; resolve any CHECK status; update period and source labels; save capstone_report.xlsx.
+
+Manual CSV route for Excel without Power Query:
+Import or paste the controlled CSV into SQL_Output, set month to text and B/C to numeric, then create the MonthlyExtract table. Use the same structured formulas and Checks cells above. For each replacement, retain the original source, clear old data rows, resize the existing table to exactly the replacement rows plus header and paste values from the first data cell. Do not append to the old extract. Inspect identifiers, types, formulas, chart source and all independent controls before saving. Refresh All is not a substitute for replacing data on this manual route.
+
+Google Sheets alternative:
+Create SQL_Output, Dashboard and Checks tabs. Import the six-row monthly_capstone.csv into SQL_Output A1:C7, with month as text and revenue_usd/orders numeric. Keep Dashboard B4 =SUM(SQL_Output!B2:B), B5 =SUM(SQL_Output!C2:C), B10 =Checks!B13. Label the reporting period, grain, source, units and chart axes just as on the Excel route. On Checks, enter the independent expected values in B3 (6 rows), B4 (81000 revenue) and B5 (810 orders) for this supplied example; use your own checked SQL references when replacing the example. Use:
+B7 =COUNTA(SQL_Output!A2:A)
+B8 =COUNT(SQL_Output!B2:B)
+B9 =COUNT(SQL_Output!C2:C)
+B10 =Dashboard!B4
+B11 =Dashboard!B5
+B12 =IFERROR(COUNTUNIQUE(FILTER(SQL_Output!A2:A,SQL_Output!A2:A<>"")),0)
+B13 =IF(AND(B7=B3,B8=B3,B9=B3,B10=B4,B11=B5,B12=B3),"PASS","CHECK")
+Inspect chronological month order and coverage separately; a PASS does not prove the right months or chart range. Create the chart from the current month/revenue columns. For refresh, retain the old source, clear old SQL_Output data rows in A:C, then replace the complete data range from A2 rather than appending. Preserve headers and other tabs. Recheck numeric types, row coverage, chart source, period/source labels and independent reference figures. Resolve CHECK before saving the Google Sheets document; if an .xlsx handover is needed, export, reopen and recheck it. Formula examples use comma separators; adjust only the separators for your locale. These expected checks are not a claim of an executed spreadsheet run.

@@ -3,7 +3,7 @@ Course repository: https://github.com/emmanuelcorelscreatives/eca-data-analysis-
 Executed example: https://github.com/emmanuelcorelscreatives/eca-data-analysis-with-sql-spreadsheets-and-ai/blob/28d875cb93f44e7eba5b181b8a8940d2bee9b94c/practice/verification/lesson49_inner_join.json
 
 Use these observations with the dataset files and SHA256 values recorded below. Rerun all checks after changing data; an old screenshot is not proof of a new result.
-Independent inline VALUES examples keep their own data and answers. A command-entry scene has no returned result until the query is executed.
+Independent inline VALUES examples keep their own data and answers. Entering a query is not executing it; inspect your own returned results.
 
 {
   "checkedAt": "2026-11-08T21:53:12.574767+00:00",

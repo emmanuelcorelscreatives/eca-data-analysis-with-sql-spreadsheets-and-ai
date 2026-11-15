@@ -2,9 +2,20 @@
 
 Emmanuel Corels Academy
 
-An 18-hour, English-language, beginner-to-intermediate practical course following a fictional retailer from raw records to checked insights and repeatable reports. Across exactly 18 sections and 108 video lessons, learners use Excel or equivalent Google Sheets workflows, PostgreSQL, and independently verified AI assistance. Four applied projects build a spreadsheet sales snapshot, SQL analysis pack, dashboard and decision brief, and end-to-end capstone. Video lessons total 1,080 minutes; the section tasks suggest 960 additional minutes of independent practice. Synthetic datasets, known control totals, metric definitions, and a second-period extract support validation and refresh. The scope is applied descriptive and diagnostic analysis, not statistical modeling, machine learning, database administration, complex ETL, or full BI-platform training.
+A beginner-to-intermediate practical course following a fictional retailer from raw records to checked insights and repeatable reports. Use Excel or Google Sheets, PostgreSQL, and critically checked AI assistance. Four applied projects build a spreadsheet sales snapshot, SQL analysis pack, dashboard and decision brief, and end-to-end capstone. Synthetic datasets, known control totals, metric definitions, and additional reporting periods support validation and refresh. The scope is applied descriptive and diagnostic analysis, not statistical modeling, machine learning, database administration, complex ETL, or full BI-platform training.
 
 [Runnable practice example and setup](practice/README.md)
+
+## Start here
+
+Download the complete repository using GitHub's **Code → Download ZIP** and extract it, or clone it. Keep the folder structure intact so lesson links and relative file paths work. Run terminal commands from the extracted repository root unless a lesson says otherwise.
+
+- **Spreadsheet route:** open the [five synthetic CSV tables](practice/data/) in Excel or Google Sheets. Start with the [data dictionary](practice/DATA_DICTIONARY.md) and [practice exercises](practice/EXERCISES.md); no database is required to inspect these files.
+- **SQL route:** install Python 3 and PostgreSQL with `psql`, then follow the [isolated local database setup](practice/README.md#local-setup). pgAdmin is optional; it does not replace `psql` for the supplied Python loaders. No hosted database, Academy login or password is supplied.
+- **Project 2:** use its [separate dataset and schema](practice/project2/README.md), not the basic kit's columns or status values.
+- **AI route:** review [lesson 11's privacy guidance](lessons/11-use-ai-without-exposing-sensitive-data/README.md) first. Use only synthetic course data; AI output is a suggestion, not verified evidence. No paid AI integration is needed to run the supplied Python/SQL practice kit.
+
+Each lesson states a learning objective and links its available resources. Some SQL resources contain self-contained `VALUES` fixtures: their results need not match the retailer kit. Compare expected results only with the dataset, population and metric named in that exercise.
 
 ## Course materials
 

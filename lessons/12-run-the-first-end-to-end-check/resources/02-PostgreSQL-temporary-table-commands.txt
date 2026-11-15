@@ -1,8 +1,10 @@
+Client and working directory: from the complete repository root, open psql --no-psqlrc --dbname=practice --set=ON_ERROR_STOP=1 using your private local connection setup. Run the commands below in that ONE psql session. Backslash copy is a psql client command; do not paste this block into pgAdmin Query Tool. The only table emptied here is this session's temporary source_count_check table. The first HEADER false import is the deliberate mistake; expect 6 rows before correcting it to 5 data rows with HEADER true. Record your actual results.
+
 CREATE TEMP TABLE source_count_check (source_row_id text, customer_note text);
-\copy source_count_check (source_row_id, customer_note) FROM 'raw_data/source_count_check.csv' WITH (FORMAT csv, HEADER false);
+\copy source_count_check (source_row_id, customer_note) FROM 'lessons/12-run-the-first-end-to-end-check/resources/01-source_count_check.csv' WITH (FORMAT csv, HEADER false);
 SELECT COUNT(*) AS source_rows FROM source_count_check;
 SELECT source_row_id, customer_note FROM source_count_check ORDER BY source_row_id LIMIT 6;
 TRUNCATE source_count_check;
-\copy source_count_check (source_row_id, customer_note) FROM 'raw_data/source_count_check.csv' WITH (FORMAT csv, HEADER true);
+\copy source_count_check (source_row_id, customer_note) FROM 'lessons/12-run-the-first-end-to-end-check/resources/01-source_count_check.csv' WITH (FORMAT csv, HEADER true);
 SELECT COUNT(*) AS source_rows FROM source_count_check;
 SELECT source_row_id, customer_note FROM source_count_check ORDER BY source_row_id LIMIT 6;
