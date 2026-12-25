@@ -22,6 +22,22 @@ The drop is concentrated in **Apparel**:
 
 Apparel December returns rose from 4,000 to 28,000, and Apparel December discounts rose from 7,000 to 20,000.
 
+## What Lesson 2 checks
+
+Lesson 2 uses the `l02_*` tables in `data/lesson02/` to show table grain, keys, and silent data-type traps.
+
+A naive join from `l02_orders` (1,000 orders) to `l02_order_items` (2,400 line items) repeats each order total once per line item. Shipping inflates from **$12,006.00** to **$28,710.00**, and revenue inflates from **$212,471.00** to **$599,139.00**, with no SQL error. The fix aggregates `l02_order_items` to order grain in a CTE before joining.
+
+Lesson 2 files:
+
+- `data/lesson02/l02_customers.csv`, `data/lesson02/l02_orders.csv`, `data/lesson02/l02_order_items.csv`
+- `sql/lesson02_setup.sql` — PostgreSQL schema and load for the Lesson 2 tables
+- `sql/lesson02_fanout_bug.sql` — failure-first join fan-out
+- `sql/lesson02_fanout_fix.sql` — CTE aggregate-before-join fix
+- `sql/lesson02_types_duckdb.sql` — DuckDB leading-zero, FLOAT vs DECIMAL, and 3-line audit checks
+- `workbooks/harbormart_l02_types_trap.xlsx` — LibreOffice Calc type-trap workbook
+- `../stages/stage-01/lesson-02/` — lesson notes, mini-challenge, solution, and 1-page cheat sheet
+
 ## Metric definitions
 
 Returns are attributed to the month of the original order.
@@ -43,6 +59,12 @@ Returns are attributed to the month of the original order.
 - `sql/lesson01_decision_pack.sql` — DuckDB decision queries
 - `workbooks/harbormart_l01_snapshot.xlsx` — spreadsheet snapshot with formulas
 - `tests/test_lesson01.py` — control-total checks
+- `data/lesson02/` — Lesson 2 customers, orders, and order items
+- `sql/lesson02_setup.sql` — Lesson 2 PostgreSQL setup
+- `sql/lesson02_fanout_bug.sql` — Lesson 2 join fan-out bug
+- `sql/lesson02_fanout_fix.sql` — Lesson 2 CTE fix
+- `sql/lesson02_types_duckdb.sql` — Lesson 2 DuckDB type checks
+- `workbooks/harbormart_l02_types_trap.xlsx` — Lesson 2 spreadsheet type traps
 
 ## Run
 

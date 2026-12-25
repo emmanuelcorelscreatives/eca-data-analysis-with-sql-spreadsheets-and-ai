@@ -6,6 +6,17 @@ A beginner-to-intermediate practical course following a fictional retailer from 
 
 [Runnable practice example and setup](practice/README.md)
 
+## 2027 rebuilt curriculum
+
+Data Analysis 2027: SQL, Spreadsheets & AI, taught by Emmanuel Corels.
+
+Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson 10 purge milestone. The rebuilt lessons are indexed here as they are completed.
+
+### Stage 1: Analyst Mindset, Grain & Modern Workspace
+
+- [Stage 1, Lesson 1: What Modern Data Analysts Actually Do in 2027](stages/stage-01/lesson-01/README.md) — HarborMart lab in [`harbormart-lab/`](harbormart-lab/README.md), plus [Lesson 1 cheat sheet](stages/stage-01/lesson-01/Lesson_01_Cheat_Sheet.pdf)
+- [Stage 1, Lesson 2: Tables, Keys, Grain & Data Types](stages/stage-01/lesson-02/README.md) — SQL, workbook, mini-challenge, and [Lesson 2 cheat sheet](stages/stage-01/lesson-02/Lesson_02_Cheat_Sheet.pdf)
+
 ## Start here
 
 Download the complete repository using GitHub's **Code → Download ZIP** and extract it, or clone it. Keep the folder structure intact so lesson links and relative file paths work. Run terminal commands from the extracted repository root unless a lesson says otherwise.
