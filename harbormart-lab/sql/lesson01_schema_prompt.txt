@@ -1,0 +1,14 @@
+HarborMart schema: orders, order_items, products, returns.
+Net revenue = gross sales - discounts - returns.
+Attribute returns to the original order month.
+
+Control totals:
+November 2026: gross 480000, discounts 24000, returns 18000, net 438000
+December 2026: gross 492000, discounts 41000, returns 46000, net 405000
+
+Category net change:
+Apparel -35000, Beauty -3000, Grocery 0, Home +1000, Electronics +4000
+
+Did December perform better than November?
+Should we repeat the December promotion across every category?
+Use net revenue and name the category that explains the change.
