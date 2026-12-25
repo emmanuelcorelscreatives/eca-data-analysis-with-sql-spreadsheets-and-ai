@@ -1,0 +1,251 @@
+customer_token,email_domain,zip_prefix,segment
+00015e858a6f3e88,metrobox.example,018XX,Consumer
+00275fb7b11c376d,harbormail.example,021XX,Loyalty
+00e261a71d591467,metrobox.example,018XX,Loyalty
+01fb878c6d8aab84,northstar.example,031XX,Consumer
+02f4d4f6e9858263,coastalnet.example,070XX,Loyalty
+03e14a3c8e3de50a,harbormail.example,029XX,Loyalty
+04a0ec91bf12ae76,metrobox.example,018XX,Loyalty
+04f30469a773ba83,harbormail.example,021XX,Loyalty
+0743182fa9acdb14,coastalnet.example,085XX,Small Business
+08b48f04792ba807,harbormail.example,029XX,Small Business
+09c6cb08c813d3c7,metrobox.example,018XX,Loyalty
+09e9e3669ddd08eb,northstar.example,031XX,Consumer
+09f4d0263e1eb841,coastalnet.example,070XX,Small Business
+0c17d3f414418f17,harbormail.example,029XX,Consumer
+0cd6de9bed8b7657,northstar.example,041XX,Consumer
+1272141c901b36b8,metrobox.example,100XX,Consumer
+128be08b7c3da9d9,harbormail.example,029XX,Small Business
+14ec4e74013c028f,harbormail.example,021XX,Loyalty
+15bd72c8e9bce16b,harbormail.example,021XX,Loyalty
+15ce95ddddb23fd9,harbormail.example,029XX,Consumer
+1653d557b5a9158a,metrobox.example,100XX,Loyalty
+17e79f670056b26f,harbormail.example,029XX,Loyalty
+1807f98687cb08cc,coastalnet.example,085XX,Small Business
+1902b5c7e5ae070f,retailhub.example,606XX,Consumer
+194ad71d88cfd5fa,retailhub.example,065XX,Consumer
+1a9ff173f24d48e6,harbormail.example,029XX,Consumer
+1b9c117e71c193fa,metrobox.example,100XX,Small Business
+1c4a92203c02d2e1,northstar.example,041XX,Small Business
+1cae21092bff6b7a,northstar.example,031XX,Loyalty
+1df29dfb080b70dd,coastalnet.example,070XX,Small Business
+1e5dc1d202cc7c07,metrobox.example,018XX,Loyalty
+211ec0ebbb9c94fd,metrobox.example,018XX,Small Business
+21753905e2b90110,northstar.example,041XX,Consumer
+228a6c32fb03e813,retailhub.example,065XX,Loyalty
+24aeee8413135d3d,harbormail.example,029XX,Small Business
+2640e69eb62739e2,retailhub.example,606XX,Consumer
+2664f29644868ee0,northstar.example,031XX,Loyalty
+269eda4fb2ea0b97,harbormail.example,021XX,Consumer
+297a951af328273d,coastalnet.example,085XX,Consumer
+29cc1edd7641dcd3,metrobox.example,018XX,Consumer
+2a0b43b23cdf6ca7,northstar.example,041XX,Small Business
+2b3309ab1ed1c041,coastalnet.example,085XX,Loyalty
+2cbdff0468de9877,retailhub.example,065XX,Small Business
+2d3ee037a958bb24,harbormail.example,029XX,Loyalty
+3015e4bcb30a001a,harbormail.example,021XX,Small Business
+31664f5a9b2db90e,coastalnet.example,070XX,Loyalty
+321e76a29cf533e0,northstar.example,031XX,Small Business
+358043cb8abaa6d0,harbormail.example,021XX,Consumer
+359ffa0d577c3b9f,coastalnet.example,070XX,Consumer
+37dd43d757d7e170,northstar.example,041XX,Loyalty
+38011e1b12d51b61,harbormail.example,029XX,Consumer
+38ad3bca0f81454c,retailhub.example,065XX,Consumer
+3a328e29c796936e,northstar.example,031XX,Small Business
+3b482dc139fe2f55,retailhub.example,606XX,Consumer
+3b8a9e16d025e444,retailhub.example,065XX,Small Business
+3baf632c2ace0af5,harbormail.example,021XX,Small Business
+3dad1b1a04b98bec,northstar.example,041XX,Small Business
+3df3fe6a22dc656e,metrobox.example,018XX,Consumer
+3e0a58d7632a2650,metrobox.example,100XX,Consumer
+3e874a9961f07a97,coastalnet.example,070XX,Consumer
+3ef9d1eb9b934e65,metrobox.example,018XX,Consumer
+3f0860b1c49f5f18,coastalnet.example,070XX,Small Business
+3f8a753225f07e8c,northstar.example,031XX,Loyalty
+3ff1f05e3b9f1639,harbormail.example,021XX,Small Business
+4101bbdbc6d0a9cd,harbormail.example,021XX,Consumer
+4105e1caf7d78f82,northstar.example,031XX,Consumer
+415290dfcc609986,coastalnet.example,085XX,Consumer
+420a9b419f9f1456,metrobox.example,018XX,Consumer
+4219c879c94bce3d,northstar.example,041XX,Small Business
+438d5857198de6bb,coastalnet.example,085XX,Small Business
+449dc57aea2f6c61,northstar.example,031XX,Loyalty
+49910a1ff1ea2713,metrobox.example,100XX,Consumer
+49a42c2e9b420989,retailhub.example,606XX,Loyalty
+4a8d2fced1ec15cd,metrobox.example,100XX,Small Business
+4e3990e5405cf99e,retailhub.example,065XX,Small Business
+4e6063e1d22d9096,metrobox.example,100XX,Small Business
+502183f6f000390a,northstar.example,031XX,Consumer
+52d3ad474da21d6c,northstar.example,031XX,Consumer
+5374b8c8149ffa0f,coastalnet.example,070XX,Loyalty
+54d3b905c998a8d9,retailhub.example,065XX,Loyalty
+5551094479a7d5f6,coastalnet.example,070XX,Small Business
+5807b089769268f8,northstar.example,041XX,Loyalty
+58134908a274270d,metrobox.example,018XX,Small Business
+5822c2aae1c0da29,coastalnet.example,070XX,Small Business
+59ddd68321d8adea,metrobox.example,100XX,Loyalty
+59f03d14f8b59f0d,retailhub.example,606XX,Consumer
+5b2443a02147ece6,harbormail.example,029XX,Consumer
+5d7fc9a984c437c0,harbormail.example,029XX,Small Business
+5d98bcb6c4792073,northstar.example,031XX,Consumer
+5e54d5e118d185c4,coastalnet.example,085XX,Loyalty
+5eacc576be25693f,metrobox.example,018XX,Consumer
+5f3d716ef6c40d31,northstar.example,041XX,Small Business
+5f4d6d0bcaea18c6,retailhub.example,606XX,Small Business
+5fa0d5c18b342aa9,harbormail.example,021XX,Consumer
+608344c297d59bbb,coastalnet.example,085XX,Loyalty
+60c4c58737d219d3,metrobox.example,100XX,Consumer
+611d59f2fc4aeb6d,coastalnet.example,085XX,Loyalty
+61a565ca2e47191d,coastalnet.example,070XX,Loyalty
+61f7fae0166f48c4,northstar.example,031XX,Consumer
+63889996366f0681,northstar.example,031XX,Loyalty
+63ce698fab3ff9ff,retailhub.example,606XX,Loyalty
+644d22261b40dc50,coastalnet.example,085XX,Small Business
+64ce575aad968ee3,metrobox.example,018XX,Loyalty
+686d701f7f8d443d,northstar.example,041XX,Loyalty
+689a158d2faea08b,metrobox.example,018XX,Loyalty
+68dd1a3f01087042,retailhub.example,606XX,Loyalty
+68f4b854ba71626d,metrobox.example,100XX,Loyalty
+6a0b10ffdb4351f2,coastalnet.example,085XX,Loyalty
+6a7d0ca295c4faa6,metrobox.example,018XX,Small Business
+6a90119686301680,coastalnet.example,070XX,Consumer
+6b8505e0fabaa0b2,metrobox.example,100XX,Loyalty
+6b98683541900879,northstar.example,041XX,Small Business
+6d0558c88ff516be,harbormail.example,021XX,Small Business
+6e218dd3659d6a0a,northstar.example,041XX,Loyalty
+6f97fbff1b228ff1,harbormail.example,021XX,Loyalty
+6fcd8362cf6f8e07,retailhub.example,065XX,Consumer
+6fe56a0913a35c66,harbormail.example,029XX,Consumer
+70fd01348ed70fde,retailhub.example,065XX,Small Business
+71042c8f26c09672,northstar.example,031XX,Consumer
+71526284fa047304,harbormail.example,021XX,Loyalty
+7213bd7f1072811b,coastalnet.example,085XX,Small Business
+72701be9843850a1,coastalnet.example,070XX,Small Business
+727f6868d8f1ed96,metrobox.example,018XX,Consumer
+74099b5ce3346d1f,harbormail.example,021XX,Loyalty
+740dc7eb42c4eda2,harbormail.example,021XX,Small Business
+76ecf1ec0b7d3c86,metrobox.example,018XX,Loyalty
+77c3f0d11fcf1ffb,harbormail.example,029XX,Small Business
+799b503957961b27,northstar.example,041XX,Loyalty
+7a67f7189e20c187,northstar.example,041XX,Small Business
+7af7a653ec4e6145,harbormail.example,021XX,Small Business
+7ca9ed2760c8c87e,northstar.example,041XX,Consumer
+7dd4e52ee96091de,coastalnet.example,070XX,Consumer
+7f97165cd0c59305,retailhub.example,606XX,Loyalty
+800edcc7e8892417,metrobox.example,100XX,Loyalty
+8088fe0dfbcdf97e,northstar.example,031XX,Small Business
+827a850075844c8a,metrobox.example,100XX,Small Business
+84cb5e5e27784413,northstar.example,041XX,Consumer
+8631b146dce34285,harbormail.example,029XX,Loyalty
+893bf10e1463b43a,northstar.example,041XX,Consumer
+89c96678577d6885,coastalnet.example,070XX,Small Business
+89cfc57d2161303c,harbormail.example,029XX,Small Business
+8a05d1ddba0bd3e8,harbormail.example,021XX,Consumer
+8afaf2c7e072cee6,retailhub.example,065XX,Small Business
+8b2e71b5b6ac7f1c,retailhub.example,065XX,Consumer
+8bc194e310153b66,retailhub.example,065XX,Consumer
+8cb8e5935f035c7c,retailhub.example,606XX,Small Business
+8e5043da50625610,harbormail.example,029XX,Consumer
+8e978eb9d9446c9f,retailhub.example,065XX,Loyalty
+8f40d9264b6d288e,coastalnet.example,085XX,Consumer
+8fd97dcf5171ff46,retailhub.example,065XX,Consumer
+90db7e670408ea69,metrobox.example,018XX,Loyalty
+90f17e77b1f6ca7c,metrobox.example,100XX,Small Business
+9540205bd045128b,coastalnet.example,070XX,Small Business
+95ce11ac49d6c409,northstar.example,031XX,Small Business
+97d18dd644e215dc,northstar.example,041XX,Loyalty
+992e1c0a670a06f4,northstar.example,041XX,Consumer
+99b010e0433f8061,retailhub.example,606XX,Loyalty
+9a3e7a5bb0f28b4c,coastalnet.example,070XX,Loyalty
+9a992810f13bf70f,metrobox.example,018XX,Small Business
+9aa75744a9bea7ae,harbormail.example,029XX,Loyalty
+9b97d93bc81f1d82,northstar.example,031XX,Loyalty
+9bdf66a847315fb6,northstar.example,041XX,Consumer
+9d9a8d07ef8005a7,retailhub.example,606XX,Small Business
+a0ae0a8e79002cae,coastalnet.example,070XX,Loyalty
+a2b4c3942f3480b5,northstar.example,041XX,Loyalty
+a3229f517937a182,retailhub.example,065XX,Small Business
+a4ce8981b45d4259,northstar.example,031XX,Small Business
+a4fe7ca3622ac488,coastalnet.example,085XX,Loyalty
+a500dd58473e97fd,retailhub.example,606XX,Consumer
+a54334f7f638d3eb,northstar.example,041XX,Loyalty
+a5c979314be9685e,northstar.example,031XX,Small Business
+a68b10f4c2f55a80,retailhub.example,606XX,Consumer
+ac76f7c3ddaa0f18,coastalnet.example,085XX,Small Business
+adaafcc8ed485a43,metrobox.example,018XX,Small Business
+b08d6b899cadbe7d,coastalnet.example,070XX,Consumer
+b0e418e3c33219b8,retailhub.example,065XX,Small Business
+b18f364f560b169d,harbormail.example,029XX,Consumer
+b1cd055b93aa8068,coastalnet.example,070XX,Consumer
+b25edbd5fefd25e1,harbormail.example,029XX,Loyalty
+b39a57b9b3b22bd4,northstar.example,031XX,Loyalty
+b45b2c68963a0a85,metrobox.example,018XX,Consumer
+b5377bbc93d1b5f1,metrobox.example,018XX,Small Business
+b5c21d1f8f3f8c4b,coastalnet.example,085XX,Consumer
+b5c3f917966fb767,harbormail.example,029XX,Small Business
+b6b4b4e5dd497480,northstar.example,041XX,Loyalty
+b6dad6d34d8a59f1,coastalnet.example,085XX,Consumer
+b70ac56ab1cb50df,retailhub.example,606XX,Loyalty
+b73328bb7812d844,northstar.example,041XX,Small Business
+b7dff862b22b51b0,metrobox.example,018XX,Small Business
+b805d6a65d32b0d0,coastalnet.example,085XX,Small Business
+ba2862880809673d,retailhub.example,606XX,Small Business
+bb004cf06c480714,metrobox.example,100XX,Loyalty
+bb121edfcde14336,retailhub.example,065XX,Consumer
+bb3ab09c155ac07b,retailhub.example,606XX,Small Business
+bbb4727422d07fbd,coastalnet.example,085XX,Consumer
+bc9b22bd2698bcf0,metrobox.example,100XX,Small Business
+bdb28b4f9491cb7d,metrobox.example,018XX,Small Business
+be542a06aceb4cf0,coastalnet.example,070XX,Loyalty
+bfd1ada09ea6d3d2,retailhub.example,606XX,Consumer
+c0b3b8a580ba94ca,retailhub.example,065XX,Loyalty
+c186ff849436d99b,metrobox.example,100XX,Consumer
+c1c8086efe5cb7ef,retailhub.example,606XX,Small Business
+c4cc7586aa4dff0a,coastalnet.example,070XX,Consumer
+c69047e1cb70d0d1,metrobox.example,100XX,Consumer
+c6af73e81c788e42,retailhub.example,065XX,Loyalty
+c8850a969b666575,coastalnet.example,085XX,Small Business
+c8f903a32093bd48,metrobox.example,100XX,Loyalty
+ca05cdbc4f4f9efd,harbormail.example,029XX,Loyalty
+ca97231e77a51672,retailhub.example,606XX,Small Business
+cb7bb053de66e2ec,harbormail.example,029XX,Loyalty
+cc2090f5ca027eb3,coastalnet.example,085XX,Consumer
+cfb90b75630943a5,retailhub.example,065XX,Loyalty
+d46fadb0786670b1,metrobox.example,100XX,Consumer
+d4cc60766e7474e5,retailhub.example,065XX,Consumer
+d52a31a6c44d725e,northstar.example,031XX,Loyalty
+d60dd93cba2f264b,coastalnet.example,070XX,Small Business
+d7823f7a1b5576df,retailhub.example,065XX,Loyalty
+dea5d4e8fdc0dab3,northstar.example,031XX,Small Business
+dfedeea827677c56,harbormail.example,021XX,Consumer
+e3ee59386fafb3b8,coastalnet.example,085XX,Loyalty
+e425a79fde21e960,harbormail.example,029XX,Small Business
+e5c459a0c2aaf9da,metrobox.example,100XX,Small Business
+e608c98a99cb549d,northstar.example,031XX,Small Business
+e6ad009a302fa3be,harbormail.example,029XX,Small Business
+e6d5fb53b4a51fbc,metrobox.example,100XX,Loyalty
+e8006db292040903,metrobox.example,018XX,Consumer
+e85692bbbd1b5271,retailhub.example,606XX,Loyalty
+e8cad7e34cbcebc9,harbormail.example,021XX,Consumer
+e9ed227ba1c3f754,retailhub.example,065XX,Loyalty
+eadc589f6d4e0204,retailhub.example,606XX,Small Business
+ec56be1968f62fcf,harbormail.example,021XX,Small Business
+ec93a70473bba1d5,metrobox.example,100XX,Small Business
+ed572011b3c4e736,retailhub.example,065XX,Small Business
+ed8c56256ff7f086,northstar.example,031XX,Consumer
+ee8243a2f767bd4b,retailhub.example,606XX,Consumer
+ef528ee246f84fb0,harbormail.example,021XX,Loyalty
+f0366c96d7937611,retailhub.example,606XX,Consumer
+f1bd8a53624ab69c,coastalnet.example,070XX,Loyalty
+f1d094bcb89c8eda,metrobox.example,100XX,Small Business
+f4e1ef1111ce8d48,retailhub.example,065XX,Loyalty
+f52540439bc5354b,coastalnet.example,085XX,Consumer
+f590b170fd14ac5f,coastalnet.example,085XX,Loyalty
+f7b048ea71040d1b,retailhub.example,606XX,Loyalty
+f8be87f6a6e0d253,northstar.example,041XX,Consumer
+f904bd5fc0da3f70,harbormail.example,021XX,Consumer
+f9ac3597c437627a,coastalnet.example,085XX,Loyalty
+fabe5b1faf60f19f,harbormail.example,021XX,Small Business
+fb58b841af2c0540,coastalnet.example,070XX,Consumer
+fe8b03b3463176db,metrobox.example,100XX,Consumer
+feaefca4ccb8db6d,harbormail.example,021XX,Consumer

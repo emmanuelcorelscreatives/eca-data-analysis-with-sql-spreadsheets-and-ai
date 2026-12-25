@@ -1,0 +1,6 @@
+return_id,order_id,customer_token,email_domain,return_date,reason,refund_amount
+RET-001,ORD-2026-0001,269eda4fb2ea0b97,harbormail.example,2026-12-08,Damaged,58.00
+RET-002,ORD-2026-0004,3df3fe6a22dc656e,metrobox.example,2026-12-09,Wrong Size,72.00
+RET-003,ORD-2026-0007,52d3ad474da21d6c,northstar.example,2026-12-10,Late Delivery,114.50
+RET-004,ORD-2026-0012,b73328bb7812d844,coastalnet.example,2026-12-12,Changed Mind,45.00
+RET-005,ORD-2026-0019,49910a1ff1ea2713,retailhub.example,2026-12-14,Damaged,89.00

@@ -1,0 +1,7 @@
+return_id,order_id,customer_id,email,phone,return_date,reason,refund_amount
+RET-001,ORD-2026-0001,C0001,ada.eze@harbormail.example,+1-555-101-1017,2026-12-08,Damaged,58.00
+RET-002,ORD-2026-0004,C0004,kemi.balogun@metrobox.example,+1-555-104-1068,2026-12-09,Wrong Size,72.00
+RET-003,ORD-2026-0007,C0007,nina.patel@northstar.example,+1-555-107-1119,2026-12-10,Late Delivery,114.50
+RET-003,ORD-2026-0007,C0007,nina.patel@northstar.example,+1-555-107-1119,2026-12-10,Late Delivery,114.50
+RET-004,ORD-2026-0012,C0012,david.okafor@coastalnet.example,+1-555-112-1204,2026-12-12,Changed Mind,45.00
+RET-005,ORD-2026-0019,C0019,sara.kim@retailhub.example,+1-555-119-1323,2026-12-14,Damaged,89.00
