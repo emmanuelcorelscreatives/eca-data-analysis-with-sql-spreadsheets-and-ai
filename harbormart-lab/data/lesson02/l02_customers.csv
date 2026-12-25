@@ -1,0 +1,251 @@
+customer_id,customer_name,zip_code,segment
+C0001,Ada Eze,02138,Consumer
+C0002,Tunde Rivera,04102,Loyalty
+C0003,Chioma Brooks,07030,Small Business
+C0004,Kemi Balogun,01852,Consumer
+C0005,David Mensah,06511,Loyalty
+C0006,Maya Okafor,02903,Small Business
+C0007,Samuel Okeke,03101,Consumer
+C0008,Nadia Patel,08540,Loyalty
+C0009,Lucas Kim,10001,Small Business
+C0010,Grace Nwosu,60611,Consumer
+C0011,Ada Eze,02138,Loyalty
+C0012,Tunde Rivera,04102,Small Business
+C0013,Chioma Brooks,07030,Consumer
+C0014,Kemi Balogun,01852,Loyalty
+C0015,David Mensah,06511,Small Business
+C0016,Maya Okafor,02903,Consumer
+C0017,Samuel Okeke,03101,Loyalty
+C0018,Nadia Patel,08540,Small Business
+C0019,Lucas Kim,10001,Consumer
+C0020,Grace Nwosu,60611,Loyalty
+C0021,Ada Eze,02138,Small Business
+C0022,Tunde Rivera,04102,Consumer
+C0023,Chioma Brooks,07030,Loyalty
+C0024,Kemi Balogun,01852,Small Business
+C0025,David Mensah,06511,Consumer
+C0026,Maya Okafor,02903,Loyalty
+C0027,Samuel Okeke,03101,Small Business
+C0028,Nadia Patel,08540,Consumer
+C0029,Lucas Kim,10001,Loyalty
+C0030,Grace Nwosu,60611,Small Business
+C0031,Ada Eze,02138,Consumer
+C0032,Tunde Rivera,04102,Loyalty
+C0033,Chioma Brooks,07030,Small Business
+C0034,Kemi Balogun,01852,Consumer
+C0035,David Mensah,06511,Loyalty
+C0036,Maya Okafor,02903,Small Business
+C0037,Samuel Okeke,03101,Consumer
+C0038,Nadia Patel,08540,Loyalty
+C0039,Lucas Kim,10001,Small Business
+C0040,Grace Nwosu,60611,Consumer
+C0041,Ada Eze,02138,Loyalty
+C0042,Tunde Rivera,04102,Small Business
+C0043,Chioma Brooks,07030,Consumer
+C0044,Kemi Balogun,01852,Loyalty
+C0045,David Mensah,06511,Small Business
+C0046,Maya Okafor,02903,Consumer
+C0047,Samuel Okeke,03101,Loyalty
+C0048,Nadia Patel,08540,Small Business
+C0049,Lucas Kim,10001,Consumer
+C0050,Grace Nwosu,60611,Loyalty
+C0051,Ada Eze,02138,Small Business
+C0052,Tunde Rivera,04102,Consumer
+C0053,Chioma Brooks,07030,Loyalty
+C0054,Kemi Balogun,01852,Small Business
+C0055,David Mensah,06511,Consumer
+C0056,Maya Okafor,02903,Loyalty
+C0057,Samuel Okeke,03101,Small Business
+C0058,Nadia Patel,08540,Consumer
+C0059,Lucas Kim,10001,Loyalty
+C0060,Grace Nwosu,60611,Small Business
+C0061,Ada Eze,02138,Consumer
+C0062,Tunde Rivera,04102,Loyalty
+C0063,Chioma Brooks,07030,Small Business
+C0064,Kemi Balogun,01852,Consumer
+C0065,David Mensah,06511,Loyalty
+C0066,Maya Okafor,02903,Small Business
+C0067,Samuel Okeke,03101,Consumer
+C0068,Nadia Patel,08540,Loyalty
+C0069,Lucas Kim,10001,Small Business
+C0070,Grace Nwosu,60611,Consumer
+C0071,Ada Eze,02138,Loyalty
+C0072,Tunde Rivera,04102,Small Business
+C0073,Chioma Brooks,07030,Consumer
+C0074,Kemi Balogun,01852,Loyalty
+C0075,David Mensah,06511,Small Business
+C0076,Maya Okafor,02903,Consumer
+C0077,Samuel Okeke,03101,Loyalty
+C0078,Nadia Patel,08540,Small Business
+C0079,Lucas Kim,10001,Consumer
+C0080,Grace Nwosu,60611,Loyalty
+C0081,Ada Eze,02138,Small Business
+C0082,Tunde Rivera,04102,Consumer
+C0083,Chioma Brooks,07030,Loyalty
+C0084,Kemi Balogun,01852,Small Business
+C0085,David Mensah,06511,Consumer
+C0086,Maya Okafor,02903,Loyalty
+C0087,Samuel Okeke,03101,Small Business
+C0088,Nadia Patel,08540,Consumer
+C0089,Lucas Kim,10001,Loyalty
+C0090,Grace Nwosu,60611,Small Business
+C0091,Ada Eze,02138,Consumer
+C0092,Tunde Rivera,04102,Loyalty
+C0093,Chioma Brooks,07030,Small Business
+C0094,Kemi Balogun,01852,Consumer
+C0095,David Mensah,06511,Loyalty
+C0096,Maya Okafor,02903,Small Business
+C0097,Samuel Okeke,03101,Consumer
+C0098,Nadia Patel,08540,Loyalty
+C0099,Lucas Kim,10001,Small Business
+C0100,Grace Nwosu,60611,Consumer
+C0101,Ada Eze,02138,Loyalty
+C0102,Tunde Rivera,04102,Small Business
+C0103,Chioma Brooks,07030,Consumer
+C0104,Kemi Balogun,01852,Loyalty
+C0105,David Mensah,06511,Small Business
+C0106,Maya Okafor,02903,Consumer
+C0107,Samuel Okeke,03101,Loyalty
+C0108,Nadia Patel,08540,Small Business
+C0109,Lucas Kim,10001,Consumer
+C0110,Grace Nwosu,60611,Loyalty
+C0111,Ada Eze,02138,Small Business
+C0112,Tunde Rivera,04102,Consumer
+C0113,Chioma Brooks,07030,Loyalty
+C0114,Kemi Balogun,01852,Small Business
+C0115,David Mensah,06511,Consumer
+C0116,Maya Okafor,02903,Loyalty
+C0117,Samuel Okeke,03101,Small Business
+C0118,Nadia Patel,08540,Consumer
+C0119,Lucas Kim,10001,Loyalty
+C0120,Grace Nwosu,60611,Small Business
+C0121,Ada Eze,02138,Consumer
+C0122,Tunde Rivera,04102,Loyalty
+C0123,Chioma Brooks,07030,Small Business
+C0124,Kemi Balogun,01852,Consumer
+C0125,David Mensah,06511,Loyalty
+C0126,Maya Okafor,02903,Small Business
+C0127,Samuel Okeke,03101,Consumer
+C0128,Nadia Patel,08540,Loyalty
+C0129,Lucas Kim,10001,Small Business
+C0130,Grace Nwosu,60611,Consumer
+C0131,Ada Eze,02138,Loyalty
+C0132,Tunde Rivera,04102,Small Business
+C0133,Chioma Brooks,07030,Consumer
+C0134,Kemi Balogun,01852,Loyalty
+C0135,David Mensah,06511,Small Business
+C0136,Maya Okafor,02903,Consumer
+C0137,Samuel Okeke,03101,Loyalty
+C0138,Nadia Patel,08540,Small Business
+C0139,Lucas Kim,10001,Consumer
+C0140,Grace Nwosu,60611,Loyalty
+C0141,Ada Eze,02138,Small Business
+C0142,Tunde Rivera,04102,Consumer
+C0143,Chioma Brooks,07030,Loyalty
+C0144,Kemi Balogun,01852,Small Business
+C0145,David Mensah,06511,Consumer
+C0146,Maya Okafor,02903,Loyalty
+C0147,Samuel Okeke,03101,Small Business
+C0148,Nadia Patel,08540,Consumer
+C0149,Lucas Kim,10001,Loyalty
+C0150,Grace Nwosu,60611,Small Business
+C0151,Ada Eze,02138,Consumer
+C0152,Tunde Rivera,04102,Loyalty
+C0153,Chioma Brooks,07030,Small Business
+C0154,Kemi Balogun,01852,Consumer
+C0155,David Mensah,06511,Loyalty
+C0156,Maya Okafor,02903,Small Business
+C0157,Samuel Okeke,03101,Consumer
+C0158,Nadia Patel,08540,Loyalty
+C0159,Lucas Kim,10001,Small Business
+C0160,Grace Nwosu,60611,Consumer
+C0161,Ada Eze,02138,Loyalty
+C0162,Tunde Rivera,04102,Small Business
+C0163,Chioma Brooks,07030,Consumer
+C0164,Kemi Balogun,01852,Loyalty
+C0165,David Mensah,06511,Small Business
+C0166,Maya Okafor,02903,Consumer
+C0167,Samuel Okeke,03101,Loyalty
+C0168,Nadia Patel,08540,Small Business
+C0169,Lucas Kim,10001,Consumer
+C0170,Grace Nwosu,60611,Loyalty
+C0171,Ada Eze,02138,Small Business
+C0172,Tunde Rivera,04102,Consumer
+C0173,Chioma Brooks,07030,Loyalty
+C0174,Kemi Balogun,01852,Small Business
+C0175,David Mensah,06511,Consumer
+C0176,Maya Okafor,02903,Loyalty
+C0177,Samuel Okeke,03101,Small Business
+C0178,Nadia Patel,08540,Consumer
+C0179,Lucas Kim,10001,Loyalty
+C0180,Grace Nwosu,60611,Small Business
+C0181,Ada Eze,02138,Consumer
+C0182,Tunde Rivera,04102,Loyalty
+C0183,Chioma Brooks,07030,Small Business
+C0184,Kemi Balogun,01852,Consumer
+C0185,David Mensah,06511,Loyalty
+C0186,Maya Okafor,02903,Small Business
+C0187,Samuel Okeke,03101,Consumer
+C0188,Nadia Patel,08540,Loyalty
+C0189,Lucas Kim,10001,Small Business
+C0190,Grace Nwosu,60611,Consumer
+C0191,Ada Eze,02138,Loyalty
+C0192,Tunde Rivera,04102,Small Business
+C0193,Chioma Brooks,07030,Consumer
+C0194,Kemi Balogun,01852,Loyalty
+C0195,David Mensah,06511,Small Business
+C0196,Maya Okafor,02903,Consumer
+C0197,Samuel Okeke,03101,Loyalty
+C0198,Nadia Patel,08540,Small Business
+C0199,Lucas Kim,10001,Consumer
+C0200,Grace Nwosu,60611,Loyalty
+C0201,Ada Eze,02138,Small Business
+C0202,Tunde Rivera,04102,Consumer
+C0203,Chioma Brooks,07030,Loyalty
+C0204,Kemi Balogun,01852,Small Business
+C0205,David Mensah,06511,Consumer
+C0206,Maya Okafor,02903,Loyalty
+C0207,Samuel Okeke,03101,Small Business
+C0208,Nadia Patel,08540,Consumer
+C0209,Lucas Kim,10001,Loyalty
+C0210,Grace Nwosu,60611,Small Business
+C0211,Ada Eze,02138,Consumer
+C0212,Tunde Rivera,04102,Loyalty
+C0213,Chioma Brooks,07030,Small Business
+C0214,Kemi Balogun,01852,Consumer
+C0215,David Mensah,06511,Loyalty
+C0216,Maya Okafor,02903,Small Business
+C0217,Samuel Okeke,03101,Consumer
+C0218,Nadia Patel,08540,Loyalty
+C0219,Lucas Kim,10001,Small Business
+C0220,Grace Nwosu,60611,Consumer
+C0221,Ada Eze,02138,Loyalty
+C0222,Tunde Rivera,04102,Small Business
+C0223,Chioma Brooks,07030,Consumer
+C0224,Kemi Balogun,01852,Loyalty
+C0225,David Mensah,06511,Small Business
+C0226,Maya Okafor,02903,Consumer
+C0227,Samuel Okeke,03101,Loyalty
+C0228,Nadia Patel,08540,Small Business
+C0229,Lucas Kim,10001,Consumer
+C0230,Grace Nwosu,60611,Loyalty
+C0231,Ada Eze,02138,Small Business
+C0232,Tunde Rivera,04102,Consumer
+C0233,Chioma Brooks,07030,Loyalty
+C0234,Kemi Balogun,01852,Small Business
+C0235,David Mensah,06511,Consumer
+C0236,Maya Okafor,02903,Loyalty
+C0237,Samuel Okeke,03101,Small Business
+C0238,Nadia Patel,08540,Consumer
+C0239,Lucas Kim,10001,Loyalty
+C0240,Grace Nwosu,60611,Small Business
+C0241,Ada Eze,02138,Consumer
+C0242,Tunde Rivera,04102,Loyalty
+C0243,Chioma Brooks,07030,Small Business
+C0244,Kemi Balogun,01852,Consumer
+C0245,David Mensah,06511,Loyalty
+C0246,Maya Okafor,02903,Small Business
+C0247,Samuel Okeke,03101,Consumer
+C0248,Nadia Patel,08540,Loyalty
+C0249,Lucas Kim,10001,Small Business
+C0250,Grace Nwosu,60611,Consumer

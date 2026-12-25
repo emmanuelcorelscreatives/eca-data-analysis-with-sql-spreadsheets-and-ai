@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Lesson 2 Cheat Sheet — Tables, Keys, Grain & Data Types</title>
+<style>
+  @page { size: letter; margin: 0.42in; }
+  * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, sans-serif; }
+  body { margin: 0; color: #0f172a; font-size: 9.6pt; line-height: 1.38; }
+  .hdr { background: #0b1324; color: #f8fafc; padding: 14px 18px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .hdr h1 { margin: 0; font-size: 14.5pt; letter-spacing: -0.2px; }
+  .hdr .sub { font-size: 9pt; color: #7dd3fc; margin-top: 3px; }
+  .hdr .brand { text-align: right; font-size: 8.5pt; color: #cbd5e1; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .box { border: 1.5px solid #cbd5e1; border-radius: 7px; padding: 10px 12px; background: #ffffff; }
+  .box h2 { margin: 0 0 6px 0; font-size: 10.5pt; color: #0369a1; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+  .box.warn { border-color: #f59e0b; background: #fffbeb; }
+  .box.warn h2 { color: #b45309; }
+  .box.ok { border-color: #10b981; background: #ecfdf5; }
+  .box.ok h2 { color: #047857; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin-top: 4px; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 6px; font-family: "DejaVu Sans Mono", monospace; font-size: 8.2pt; margin: 5px 0 0 0; white-space: pre-wrap; }
+  ul { margin: 4px 0 0 16px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .footer { text-align: center; font-size: 8pt; color: #64748b; margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Lesson 2 Cheat Sheet: Tables, Keys, Grain &amp; Data Types</h1>
+      <div class="sub">Data Analysis 2027: SQL, Spreadsheets &amp; AI &bull; Stage 1, Lesson 2</div>
+    </div>
+    <div class="brand"><strong>Emmanuel Corels Academy</strong><br/>Instructor: Emmanuel Corels</div>
+  </div>
+
+  <div class="grid">
+    <div class="box">
+      <h2>1. Grain — What Does ONE Row Represent?</h2>
+      <table>
+        <tr><th>Table</th><th>Grain (1 Row =)</th><th>Key</th></tr>
+        <tr><td><code>l02_customers</code></td><td>1 customer</td><td><code>customer_id</code> (PK)</td></tr>
+        <tr><td><code>l02_orders</code></td><td>1 order receipt</td><td><code>order_id</code> (PK)</td></tr>
+        <tr><td><code>l02_order_items</code></td><td>1 line item on receipt</td><td><code>(order_id, line_number)</code></td></tr>
+      </table>
+      <ul>
+        <li><strong>Rule:</strong> Name the grain of every table <em>before</em> writing a join.</li>
+        <li>Joining 1-to-many (<code>orders</code> &rarr; <code>order_items</code>) multiplies order-level columns!</li>
+      </ul>
+    </div>
+
+    <div class="box warn">
+      <h2>2. Silent Join Fan-Out (HarborMart Proof)</h2>
+      <table>
+        <tr><th>Query</th><th>Rows</th><th>Distinct Orders</th><th>Revenue</th></tr>
+        <tr><td>True Order Grain</td><td>1,000</td><td>1,000</td><td><strong>$212,471.00</strong></td></tr>
+        <tr><td>Naive 1-to-Many Join</td><td>2,400</td><td>1,000</td><td><strong>$599,139.00 (2.82x!)</strong></td></tr>
+      </table>
+      <ul>
+        <li>Shipping inflated from <strong>$12,006.00</strong> to <strong>$28,710.00</strong> (2.39x) with zero SQL error.</li>
+        <li><strong>Fix:</strong> Aggregate the many-side table to order grain in a CTE <em>before</em> joining!</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="box">
+      <h2>3. Three Silent Data-Type Traps</h2>
+      <ul>
+        <li><strong>IDs as Numbers:</strong> ZIP <code>02138</code> &rarr; <code>2138</code>, SKU <code>04102</code> &rarr; <code>4102</code>. Always store codes &amp; IDs as <code>TEXT</code> / <code>VARCHAR</code>.</li>
+        <li><strong>Money as FLOAT:</strong> <code>0.1::DOUBLE + 0.2::DOUBLE = 0.30000000000000004</code>. Always use <code>NUMERIC(12,2)</code> / <code>DECIMAL(12,2)</code>.</li>
+        <li><strong>Dates as Ambiguous Text:</strong> <code>03/04/2026</code> (Mar 4 or Apr 3?). Always store ISO <code>YYYY-MM-DD</code> (<code>DATE</code>).</li>
+        <li><strong>Spreadsheet Text Numbers:</strong> <code>SUM()</code> silently skips text cells! Check <code>COUNT()</code> vs <code>COUNTA()</code>.</li>
+      </ul>
+    </div>
+
+    <div class="box ok">
+      <h2>4. 3-Line Production Reality Check</h2>
+      <p style="margin:0 0 4px 0;">Run this before and after <strong>every</strong> join or import:</p>
+      <pre>SELECT COUNT(*)                 AS row_count,
+       COUNT(DISTINCT order_id) AS distinct_orders,
+       SUM(order_total)         AS control_total
+FROM your_query_or_table;</pre>
+      <ul>
+        <li>If <code>row_count &gt; distinct_orders</code>, you have a fan-out!</li>
+        <li>If <code>control_total</code> changed after a join, stop and fix the grain.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>5. Safe Pattern: Aggregate to Target Grain First (PostgreSQL 19 &amp; DuckDB 2.0.1)</h2>
+    <pre>WITH order_lines_agg AS (
+    SELECT order_id, COUNT(*) AS item_lines, SUM(line_total) AS merchandise_total
+    FROM l02_order_items GROUP BY order_id
+)
+SELECT COUNT(*) AS row_count, COUNT(DISTINCT o.order_id) AS distinct_orders,
+       SUM(o.order_shipping_fee) AS shipping_total, SUM(o.order_total) AS revenue_total
+FROM l02_orders o JOIN order_lines_agg a ON o.order_id = a.order_id;  -- 1,000 rows | $212,471.00 exact</pre>
+  </div>
+
+  <div class="footer">Emmanuel Corels Academy &bull; Data Analysis 2027: SQL, Spreadsheets &amp; AI &bull; Stage 1, Lesson 2</div>
+</body>
+</html>
