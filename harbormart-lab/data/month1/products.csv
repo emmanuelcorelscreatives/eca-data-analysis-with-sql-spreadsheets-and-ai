@@ -1,0 +1,21 @@
+product_id,product_name,category,unit_cost,list_price
+P-E01,HarborBuds Wireless,Electronics,42.00,79.00
+P-E02,Desk Lamp LED,Electronics,18.00,34.00
+P-E03,USB-C Hub 7-in-1,Electronics,22.00,49.00
+P-E04,Portable Charger 20K,Electronics,16.00,39.00
+P-H01,Linen Throw Blanket,Home,14.00,32.00
+P-H02,Ceramic Mug Set,Home,8.00,22.00
+P-H03,Storage Bin 3-Pack,Home,11.00,27.00
+P-H04,Scented Candle,Home,6.00,18.00
+P-A01,Merino Crew Sweater,Apparel,24.00,68.00
+P-A02,Everyday Chino,Apparel,19.00,54.00
+P-A03,Rain Shell Jacket,Apparel,31.00,89.00
+P-A04,Cotton Tee 2-Pack,Apparel,9.00,28.00
+P-G01,Single-Origin Coffee 1kg,Grocery,7.00,19.00
+P-G02,Olive Oil 750ml,Grocery,6.00,16.00
+P-G03,Granola Family Pack,Grocery,4.00,12.00
+P-G04,Sparkling Water 12-Pack,Grocery,5.00,14.00
+P-B01,Vitamin C Serum,Beauty,8.00,26.00
+P-B02,Gentle Cleanser,Beauty,5.00,17.00
+P-B03,Hand Cream Trio,Beauty,4.00,15.00
+P-B04,Mineral Sunscreen,Beauty,6.00,21.00

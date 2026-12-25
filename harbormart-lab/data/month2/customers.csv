@@ -1,0 +1,241 @@
+customer_id,customer_name,city,segment,signup_date
+C0001,Ada Nwosu,Abuja,Small Business,2025-01-08
+C0002,Tunde Okeke,Port Harcourt,Loyalty,2025-01-15
+C0003,Chioma Balogun,Ibadan,Consumer,2025-01-22
+C0004,Kemi Eze,Accra,Small Business,2025-01-29
+C0005,Ife Adebayo,Nairobi,Loyalty,2025-02-05
+C0006,Sade Adeyemi,Lagos,Consumer,2025-02-12
+C0007,Emeka Lawal,Abuja,Small Business,2025-02-19
+C0008,Ngozi Okafor,Port Harcourt,Loyalty,2025-02-26
+C0009,Yemi Nwosu,Ibadan,Consumer,2025-03-05
+C0010,Bola Okeke,Accra,Small Business,2025-03-12
+C0011,Amaka Balogun,Nairobi,Loyalty,2025-03-19
+C0012,Femi Eze,Lagos,Consumer,2025-03-26
+C0013,Ada Adebayo,Abuja,Small Business,2025-04-02
+C0014,Tunde Adeyemi,Port Harcourt,Loyalty,2025-04-09
+C0015,Chioma Lawal,Ibadan,Consumer,2025-04-16
+C0016,Kemi Okafor,Accra,Small Business,2025-04-23
+C0017,Ife Nwosu,Nairobi,Loyalty,2025-04-30
+C0018,Sade Okeke,Lagos,Consumer,2025-05-07
+C0019,Emeka Balogun,Abuja,Small Business,2025-05-14
+C0020,Ngozi Eze,Port Harcourt,Loyalty,2025-05-21
+C0021,Yemi Adebayo,Ibadan,Consumer,2025-05-28
+C0022,Bola Adeyemi,Accra,Small Business,2025-06-04
+C0023,Amaka Lawal,Nairobi,Loyalty,2025-06-11
+C0024,Femi Okafor,Lagos,Consumer,2025-06-18
+C0025,Ada Nwosu,Abuja,Small Business,2025-06-25
+C0026,Tunde Okeke,Port Harcourt,Loyalty,2025-07-02
+C0027,Chioma Balogun,Ibadan,Consumer,2025-07-09
+C0028,Kemi Eze,Accra,Small Business,2025-07-16
+C0029,Ife Adebayo,Nairobi,Loyalty,2025-07-23
+C0030,Sade Adeyemi,Lagos,Consumer,2025-07-30
+C0031,Emeka Lawal,Abuja,Small Business,2025-08-06
+C0032,Ngozi Okafor,Port Harcourt,Loyalty,2025-08-13
+C0033,Yemi Nwosu,Ibadan,Consumer,2025-08-20
+C0034,Bola Okeke,Accra,Small Business,2025-08-27
+C0035,Amaka Balogun,Nairobi,Loyalty,2025-09-03
+C0036,Femi Eze,Lagos,Consumer,2025-09-10
+C0037,Ada Adebayo,Abuja,Small Business,2025-09-17
+C0038,Tunde Adeyemi,Port Harcourt,Loyalty,2025-09-24
+C0039,Chioma Lawal,Ibadan,Consumer,2025-10-01
+C0040,Kemi Okafor,Accra,Small Business,2025-10-08
+C0041,Ife Nwosu,Nairobi,Loyalty,2025-10-15
+C0042,Sade Okeke,Lagos,Consumer,2025-10-22
+C0043,Emeka Balogun,Abuja,Small Business,2025-10-29
+C0044,Ngozi Eze,Port Harcourt,Loyalty,2025-11-05
+C0045,Yemi Adebayo,Ibadan,Consumer,2025-11-12
+C0046,Bola Adeyemi,Accra,Small Business,2025-11-19
+C0047,Amaka Lawal,Nairobi,Loyalty,2025-11-26
+C0048,Femi Okafor,Lagos,Consumer,2025-12-03
+C0049,Ada Nwosu,Abuja,Small Business,2025-12-10
+C0050,Tunde Okeke,Port Harcourt,Loyalty,2025-12-17
+C0051,Chioma Balogun,Ibadan,Consumer,2025-12-24
+C0052,Kemi Eze,Accra,Small Business,2025-12-31
+C0053,Ife Adebayo,Nairobi,Loyalty,2026-01-07
+C0054,Sade Adeyemi,Lagos,Consumer,2026-01-14
+C0055,Emeka Lawal,Abuja,Small Business,2026-01-21
+C0056,Ngozi Okafor,Port Harcourt,Loyalty,2026-01-28
+C0057,Yemi Nwosu,Ibadan,Consumer,2026-02-04
+C0058,Bola Okeke,Accra,Small Business,2026-02-11
+C0059,Amaka Balogun,Nairobi,Loyalty,2026-02-18
+C0060,Femi Eze,Lagos,Consumer,2026-02-25
+C0061,Ada Adebayo,Abuja,Small Business,2026-03-04
+C0062,Tunde Adeyemi,Port Harcourt,Loyalty,2026-03-11
+C0063,Chioma Lawal,Ibadan,Consumer,2026-03-18
+C0064,Kemi Okafor,Accra,Small Business,2026-03-25
+C0065,Ife Nwosu,Nairobi,Loyalty,2026-04-01
+C0066,Sade Okeke,Lagos,Consumer,2026-04-08
+C0067,Emeka Balogun,Abuja,Small Business,2026-04-15
+C0068,Ngozi Eze,Port Harcourt,Loyalty,2026-04-22
+C0069,Yemi Adebayo,Ibadan,Consumer,2026-04-29
+C0070,Bola Adeyemi,Accra,Small Business,2026-05-06
+C0071,Amaka Lawal,Nairobi,Loyalty,2026-05-13
+C0072,Femi Okafor,Lagos,Consumer,2026-05-20
+C0073,Ada Nwosu,Abuja,Small Business,2026-05-27
+C0074,Tunde Okeke,Port Harcourt,Loyalty,2026-06-03
+C0075,Chioma Balogun,Ibadan,Consumer,2026-06-10
+C0076,Kemi Eze,Accra,Small Business,2026-06-17
+C0077,Ife Adebayo,Nairobi,Loyalty,2026-06-24
+C0078,Sade Adeyemi,Lagos,Consumer,2026-07-01
+C0079,Emeka Lawal,Abuja,Small Business,2026-07-08
+C0080,Ngozi Okafor,Port Harcourt,Loyalty,2026-07-15
+C0081,Yemi Nwosu,Ibadan,Consumer,2026-07-22
+C0082,Bola Okeke,Accra,Small Business,2026-07-29
+C0083,Amaka Balogun,Nairobi,Loyalty,2026-08-05
+C0084,Femi Eze,Lagos,Consumer,2026-08-12
+C0085,Ada Adebayo,Abuja,Small Business,2026-08-19
+C0086,Tunde Adeyemi,Port Harcourt,Loyalty,2025-01-03
+C0087,Chioma Lawal,Ibadan,Consumer,2025-01-10
+C0088,Kemi Okafor,Accra,Small Business,2025-01-17
+C0089,Ife Nwosu,Nairobi,Loyalty,2025-01-24
+C0090,Sade Okeke,Lagos,Consumer,2025-01-31
+C0091,Emeka Balogun,Abuja,Small Business,2025-02-07
+C0092,Ngozi Eze,Port Harcourt,Loyalty,2025-02-14
+C0093,Yemi Adebayo,Ibadan,Consumer,2025-02-21
+C0094,Bola Adeyemi,Accra,Small Business,2025-02-28
+C0095,Amaka Lawal,Nairobi,Loyalty,2025-03-07
+C0096,Femi Okafor,Lagos,Consumer,2025-03-14
+C0097,Ada Nwosu,Abuja,Small Business,2025-03-21
+C0098,Tunde Okeke,Port Harcourt,Loyalty,2025-03-28
+C0099,Chioma Balogun,Ibadan,Consumer,2025-04-04
+C0100,Kemi Eze,Accra,Small Business,2025-04-11
+C0101,Ife Adebayo,Nairobi,Loyalty,2025-04-18
+C0102,Sade Adeyemi,Lagos,Consumer,2025-04-25
+C0103,Emeka Lawal,Abuja,Small Business,2025-05-02
+C0104,Ngozi Okafor,Port Harcourt,Loyalty,2025-05-09
+C0105,Yemi Nwosu,Ibadan,Consumer,2025-05-16
+C0106,Bola Okeke,Accra,Small Business,2025-05-23
+C0107,Amaka Balogun,Nairobi,Loyalty,2025-05-30
+C0108,Femi Eze,Lagos,Consumer,2025-06-06
+C0109,Ada Adebayo,Abuja,Small Business,2025-06-13
+C0110,Tunde Adeyemi,Port Harcourt,Loyalty,2025-06-20
+C0111,Chioma Lawal,Ibadan,Consumer,2025-06-27
+C0112,Kemi Okafor,Accra,Small Business,2025-07-04
+C0113,Ife Nwosu,Nairobi,Loyalty,2025-07-11
+C0114,Sade Okeke,Lagos,Consumer,2025-07-18
+C0115,Emeka Balogun,Abuja,Small Business,2025-07-25
+C0116,Ngozi Eze,Port Harcourt,Loyalty,2025-08-01
+C0117,Yemi Adebayo,Ibadan,Consumer,2025-08-08
+C0118,Bola Adeyemi,Accra,Small Business,2025-08-15
+C0119,Amaka Lawal,Nairobi,Loyalty,2025-08-22
+C0120,Femi Okafor,Lagos,Consumer,2025-08-29
+C0121,Ada Nwosu,Abuja,Small Business,2025-09-05
+C0122,Tunde Okeke,Port Harcourt,Loyalty,2025-09-12
+C0123,Chioma Balogun,Ibadan,Consumer,2025-09-19
+C0124,Kemi Eze,Accra,Small Business,2025-09-26
+C0125,Ife Adebayo,Nairobi,Loyalty,2025-10-03
+C0126,Sade Adeyemi,Lagos,Consumer,2025-10-10
+C0127,Emeka Lawal,Abuja,Small Business,2025-10-17
+C0128,Ngozi Okafor,Port Harcourt,Loyalty,2025-10-24
+C0129,Yemi Nwosu,Ibadan,Consumer,2025-10-31
+C0130,Bola Okeke,Accra,Small Business,2025-11-07
+C0131,Amaka Balogun,Nairobi,Loyalty,2025-11-14
+C0132,Femi Eze,Lagos,Consumer,2025-11-21
+C0133,Ada Adebayo,Abuja,Small Business,2025-11-28
+C0134,Tunde Adeyemi,Port Harcourt,Loyalty,2025-12-05
+C0135,Chioma Lawal,Ibadan,Consumer,2025-12-12
+C0136,Kemi Okafor,Accra,Small Business,2025-12-19
+C0137,Ife Nwosu,Nairobi,Loyalty,2025-12-26
+C0138,Sade Okeke,Lagos,Consumer,2026-01-02
+C0139,Emeka Balogun,Abuja,Small Business,2026-01-09
+C0140,Ngozi Eze,Port Harcourt,Loyalty,2026-01-16
+C0141,Yemi Adebayo,Ibadan,Consumer,2026-01-23
+C0142,Bola Adeyemi,Accra,Small Business,2026-01-30
+C0143,Amaka Lawal,Nairobi,Loyalty,2026-02-06
+C0144,Femi Okafor,Lagos,Consumer,2026-02-13
+C0145,Ada Nwosu,Abuja,Small Business,2026-02-20
+C0146,Tunde Okeke,Port Harcourt,Loyalty,2026-02-27
+C0147,Chioma Balogun,Ibadan,Consumer,2026-03-06
+C0148,Kemi Eze,Accra,Small Business,2026-03-13
+C0149,Ife Adebayo,Nairobi,Loyalty,2026-03-20
+C0150,Sade Adeyemi,Lagos,Consumer,2026-03-27
+C0151,Emeka Lawal,Abuja,Small Business,2026-04-03
+C0152,Ngozi Okafor,Port Harcourt,Loyalty,2026-04-10
+C0153,Yemi Nwosu,Ibadan,Consumer,2026-04-17
+C0154,Bola Okeke,Accra,Small Business,2026-04-24
+C0155,Amaka Balogun,Nairobi,Loyalty,2026-05-01
+C0156,Femi Eze,Lagos,Consumer,2026-05-08
+C0157,Ada Adebayo,Abuja,Small Business,2026-05-15
+C0158,Tunde Adeyemi,Port Harcourt,Loyalty,2026-05-22
+C0159,Chioma Lawal,Ibadan,Consumer,2026-05-29
+C0160,Kemi Okafor,Accra,Small Business,2026-06-05
+C0161,Ife Nwosu,Nairobi,Loyalty,2026-06-12
+C0162,Sade Okeke,Lagos,Consumer,2026-06-19
+C0163,Emeka Balogun,Abuja,Small Business,2026-06-26
+C0164,Ngozi Eze,Port Harcourt,Loyalty,2026-07-03
+C0165,Yemi Adebayo,Ibadan,Consumer,2026-07-10
+C0166,Bola Adeyemi,Accra,Small Business,2026-07-17
+C0167,Amaka Lawal,Nairobi,Loyalty,2026-07-24
+C0168,Femi Okafor,Lagos,Consumer,2026-07-31
+C0169,Ada Nwosu,Abuja,Small Business,2026-08-07
+C0170,Tunde Okeke,Port Harcourt,Loyalty,2026-08-14
+C0171,Chioma Balogun,Ibadan,Consumer,2026-08-21
+C0172,Kemi Eze,Accra,Small Business,2025-01-05
+C0173,Ife Adebayo,Nairobi,Loyalty,2025-01-12
+C0174,Sade Adeyemi,Lagos,Consumer,2025-01-19
+C0175,Emeka Lawal,Abuja,Small Business,2025-01-26
+C0176,Ngozi Okafor,Port Harcourt,Loyalty,2025-02-02
+C0177,Yemi Nwosu,Ibadan,Consumer,2025-02-09
+C0178,Bola Okeke,Accra,Small Business,2025-02-16
+C0179,Amaka Balogun,Nairobi,Loyalty,2025-02-23
+C0180,Femi Eze,Lagos,Consumer,2025-03-02
+C0181,Ada Adebayo,Abuja,Small Business,2025-03-09
+C0182,Tunde Adeyemi,Port Harcourt,Loyalty,2025-03-16
+C0183,Chioma Lawal,Ibadan,Consumer,2025-03-23
+C0184,Kemi Okafor,Accra,Small Business,2025-03-30
+C0185,Ife Nwosu,Nairobi,Loyalty,2025-04-06
+C0186,Sade Okeke,Lagos,Consumer,2025-04-13
+C0187,Emeka Balogun,Abuja,Small Business,2025-04-20
+C0188,Ngozi Eze,Port Harcourt,Loyalty,2025-04-27
+C0189,Yemi Adebayo,Ibadan,Consumer,2025-05-04
+C0190,Bola Adeyemi,Accra,Small Business,2025-05-11
+C0191,Amaka Lawal,Nairobi,Loyalty,2025-05-18
+C0192,Femi Okafor,Lagos,Consumer,2025-05-25
+C0193,Ada Nwosu,Abuja,Small Business,2025-06-01
+C0194,Tunde Okeke,Port Harcourt,Loyalty,2025-06-08
+C0195,Chioma Balogun,Ibadan,Consumer,2025-06-15
+C0196,Kemi Eze,Accra,Small Business,2025-06-22
+C0197,Ife Adebayo,Nairobi,Loyalty,2025-06-29
+C0198,Sade Adeyemi,Lagos,Consumer,2025-07-06
+C0199,Emeka Lawal,Abuja,Small Business,2025-07-13
+C0200,Ngozi Okafor,Port Harcourt,Loyalty,2025-07-20
+C0201,Yemi Nwosu,Ibadan,Consumer,2025-07-27
+C0202,Bola Okeke,Accra,Small Business,2025-08-03
+C0203,Amaka Balogun,Nairobi,Loyalty,2025-08-10
+C0204,Femi Eze,Lagos,Consumer,2025-08-17
+C0205,Ada Adebayo,Abuja,Small Business,2025-08-24
+C0206,Tunde Adeyemi,Port Harcourt,Loyalty,2025-08-31
+C0207,Chioma Lawal,Ibadan,Consumer,2025-09-07
+C0208,Kemi Okafor,Accra,Small Business,2025-09-14
+C0209,Ife Nwosu,Nairobi,Loyalty,2025-09-21
+C0210,Sade Okeke,Lagos,Consumer,2025-09-28
+C0211,Emeka Balogun,Abuja,Small Business,2025-10-05
+C0212,Ngozi Eze,Port Harcourt,Loyalty,2025-10-12
+C0213,Yemi Adebayo,Ibadan,Consumer,2025-10-19
+C0214,Bola Adeyemi,Accra,Small Business,2025-10-26
+C0215,Amaka Lawal,Nairobi,Loyalty,2025-11-02
+C0216,Femi Okafor,Lagos,Consumer,2025-11-09
+C0217,Ada Nwosu,Abuja,Small Business,2025-11-16
+C0218,Tunde Okeke,Port Harcourt,Loyalty,2025-11-23
+C0219,Chioma Balogun,Ibadan,Consumer,2025-11-30
+C0220,Kemi Eze,Accra,Small Business,2025-12-07
+C0221,Ife Adebayo,Nairobi,Loyalty,2025-12-14
+C0222,Sade Adeyemi,Lagos,Consumer,2025-12-21
+C0223,Emeka Lawal,Abuja,Small Business,2025-12-28
+C0224,Ngozi Okafor,Port Harcourt,Loyalty,2026-01-04
+C0225,Yemi Nwosu,Ibadan,Consumer,2026-01-11
+C0226,Bola Okeke,Accra,Small Business,2026-01-18
+C0227,Amaka Balogun,Nairobi,Loyalty,2026-01-25
+C0228,Femi Eze,Lagos,Consumer,2026-02-01
+C0229,Ada Adebayo,Abuja,Small Business,2026-02-08
+C0230,Tunde Adeyemi,Port Harcourt,Loyalty,2026-02-15
+C0231,Chioma Lawal,Ibadan,Consumer,2026-02-22
+C0232,Kemi Okafor,Accra,Small Business,2026-03-01
+C0233,Ife Nwosu,Nairobi,Loyalty,2026-03-08
+C0234,Sade Okeke,Lagos,Consumer,2026-03-15
+C0235,Emeka Balogun,Abuja,Small Business,2026-03-22
+C0236,Ngozi Eze,Port Harcourt,Loyalty,2026-03-29
+C0237,Yemi Adebayo,Ibadan,Consumer,2026-04-05
+C0238,Bola Adeyemi,Accra,Small Business,2026-04-12
+C0239,Amaka Lawal,Nairobi,Loyalty,2026-04-19
+C0240,Femi Okafor,Lagos,Consumer,2026-04-26

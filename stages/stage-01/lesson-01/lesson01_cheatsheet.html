@@ -1,0 +1,68 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lesson 1 Cheat Sheet</title>
+<style>
+  @page { size: letter; margin: 0.55in; }
+  body { font-family: "DejaVu Sans", sans-serif; color: #0f1b33; margin: 0; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 16px 0 6px; color: #0e7490; }
+  p, li { font-size: 12px; line-height: 1.4; }
+  .sub { color: #334155; font-size: 12px; margin-bottom: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #0f1b33; color: white; }
+  .note { background: #f8fafc; border-left: 4px solid #0e7490; padding: 8px 10px; }
+</style>
+</head>
+<body>
+  <h1>Lesson 1 Cheat Sheet — Business Question to Decision</h1>
+  <p class="sub">Data Analysis 2027: SQL, Spreadsheets &amp; AI · HarborMart Retail · Emmanuel Corels Academy</p>
+
+  <h2>The 2027 analyst loop</h2>
+  <ol>
+    <li><strong>Business question.</strong> What decision is someone trying to make?</li>
+    <li><strong>Data question.</strong> Which rows, which period, and which metric answer it?</li>
+    <li><strong>Checked evidence.</strong> Confirm the number in SQL and in the spreadsheet. Treat AI output as a suggestion until a control total agrees.</li>
+    <li><strong>Actionable decision.</strong> Recommend the next action, and say what would change that recommendation.</li>
+  </ol>
+
+  <h2>Turn a vague worry into a measurable question</h2>
+  <p>A cafe owner says, “Sales felt weak this month.” An analyst pins down four things: <strong>who</strong> is counted, <strong>which period</strong>, <strong>which metric</strong>, and <strong>what result would change the decision</strong>.</p>
+
+  <h2>HarborMart control totals</h2>
+  <table>
+    <tr><th>Metric</th><th>November 2026</th><th>December 2026</th><th>Change</th></tr>
+    <tr><td>Gross sales</td><td>$480,000</td><td>$492,000</td><td>+2.50%</td></tr>
+    <tr><td>Discounts</td><td>$24,000</td><td>$41,000</td><td>+$17,000</td></tr>
+    <tr><td>Returns</td><td>$18,000</td><td>$46,000</td><td>+$28,000</td></tr>
+    <tr><td>Net revenue</td><td>$438,000</td><td>$405,000</td><td>−7.53%</td></tr>
+  </table>
+
+  <h2>Definitions</h2>
+  <ul>
+    <li>Gross sales = quantity × unit price on completed order lines.</li>
+    <li>Net revenue = gross sales − discounts − returns.</li>
+    <li>Returns are attributed to the month of the original order.</li>
+  </ul>
+
+  <h2>Where the net decline sits</h2>
+  <table>
+    <tr><th>Category</th><th>November net</th><th>December net</th><th>Net change</th></tr>
+    <tr><td>Apparel</td><td>$99,000</td><td>$64,000</td><td>−$35,000</td></tr>
+    <tr><td>Beauty</td><td>$54,500</td><td>$51,500</td><td>−$3,000</td></tr>
+    <tr><td>Grocery</td><td>$72,500</td><td>$72,500</td><td>$0</td></tr>
+    <tr><td>Home</td><td>$83,000</td><td>$84,000</td><td>+$1,000</td></tr>
+    <tr><td>Electronics</td><td>$129,000</td><td>$133,000</td><td>+$4,000</td></tr>
+  </table>
+  <p>Apparel December returns rose from $4,000 to $28,000. Apparel December discounts rose from $7,000 to $20,000.</p>
+
+  <h2>Checked AI habit</h2>
+  <p class="note">A vague prompt such as “Did sales grow in December?” can answer from gross sales and miss the net decline. A schema-aware prompt names the tables, the metric definition, the period, and asks for the category bridge. Verify the answer against the SQL control total before you recommend an action.</p>
+
+  <h2>Decision</h2>
+  <p>Do not repeat the December promotion across every category. Review Apparel sizing, product descriptions, and the Apparel promotion, then recheck net revenue.</p>
+</body>
+</html>
