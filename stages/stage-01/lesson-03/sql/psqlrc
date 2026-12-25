@@ -1,0 +1,9 @@
+-- Lesson 3 clean psql settings (course downloadable resource: sql/psqlrc)
+-- Load it for one session with:  psql -d harbormart
+-- after copying it to ~/.psqlrc, or point PSQLRC at this file.
+\set QUIET off
+\pset null '(null)'
+\pset footer on
+\timing off
+SET search_path TO lesson03;
+\set ON_ERROR_STOP off

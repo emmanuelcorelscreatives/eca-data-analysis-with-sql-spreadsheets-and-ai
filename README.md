@@ -16,6 +16,7 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 
 - [Stage 1, Lesson 1: What Modern Data Analysts Actually Do in 2027](stages/stage-01/lesson-01/README.md) — HarborMart lab in [`harbormart-lab/`](harbormart-lab/README.md), plus [Lesson 1 cheat sheet](stages/stage-01/lesson-01/Lesson_01_Cheat_Sheet.pdf)
 - [Stage 1, Lesson 2: Tables, Keys, Grain & Data Types](stages/stage-01/lesson-02/README.md) — SQL, workbook, mini-challenge, and [Lesson 2 cheat sheet](stages/stage-01/lesson-02/Lesson_02_Cheat_Sheet.pdf)
+- [Stage 1, Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)](stages/stage-01/lesson-03/README.md) — 4-folder workspace, PostgreSQL 19 + DuckDB 2.0 LTS + Calc verification scripts, and [Lesson 3 cheat sheet](stages/stage-01/lesson-03/Lesson_03_Cheat_Sheet.pdf)
 
 ## Start here
 

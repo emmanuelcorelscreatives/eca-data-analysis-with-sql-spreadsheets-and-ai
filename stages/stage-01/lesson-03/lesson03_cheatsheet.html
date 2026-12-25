@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 3 Cheat Sheet — Set Up Your 2027 Analysis Workspace</title>
+<style>
+  @page { size: letter; margin: 0.45in; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; font-size: 11px; line-height: 1.38; }
+  .hdr { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0f1b33; padding-bottom: 8px; margin-bottom: 10px; }
+  .hdr h1 { margin: 0; font-size: 18px; color: #0f1b33; }
+  .hdr .sub { color: #475569; font-size: 11px; margin-top: 2px; }
+  .hdr .brand { text-align: right; font-weight: 700; color: #0f1b33; font-size: 12px; }
+  .hdr .brand span { display: block; font-weight: 400; color: #475569; font-size: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; background: #f8fafc; }
+  .box h2 { margin: 0 0 6px 0; font-size: 12.5px; color: #0f1b33; border-bottom: 1px solid #e2e8f0; padding-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  th, td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; }
+  th { background: #0f1b33; color: #fff; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 6px 8px; border-radius: 6px; font-size: 9.8px; overflow-x: auto; margin: 4px 0; white-space: pre-wrap; }
+  ul { margin: 4px 0 0 16px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .full { grid-column: 1 / -1; }
+  .ok { color: #047857; font-weight: 700; }
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Lesson 3 Cheat Sheet: Set Up Your 2027 Analysis Workspace</h1>
+      <div class="sub">Data Analysis 2027: SQL, Spreadsheets &amp; AI &bull; Stage 1, Lesson 3</div>
+    </div>
+    <div class="brand">Emmanuel Corels Academy<span>Instructor: Emmanuel Corels</span></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h2>1. The 4-Folder Workspace Layout (Mise en Place)</h2>
+      <table>
+        <tr><th>Folder</th><th>Rule</th><th>Kitchen Station</th></tr>
+        <tr><td><b>raw/</b></td><td>Read-only, never edited</td><td>Cold storage</td></tr>
+        <tr><td><b>working/</b></td><td>Copies you may edit</td><td>Prep counter</td></tr>
+        <tr><td><b>sql/</b></td><td>Repeatable versioned scripts</td><td>Recipe book</td></tr>
+        <tr><td><b>outputs/</b></td><td>Regenerable exports</td><td>Plating pass</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>2. Official Tool Provenance &amp; Role</h2>
+      <table>
+        <tr><th>Tool</th><th>Role</th><th>Official URL</th></tr>
+        <tr><td><b>PostgreSQL 19</b></td><td>Shared relational tables</td><td>postgresql.org/download/</td></tr>
+        <tr><td><b>DuckDB 2.0 LTS</b></td><td>Instant local CSV/Parquet</td><td>duckdb.org/docs/installation/</td></tr>
+        <tr><td><b>Calc / Sheets</b></td><td>Stakeholder review</td><td>libreoffice.org/download/</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h2>3. PostgreSQL 19 Setup &amp; Smoke Test</h2>
+      <pre>psql --version   # PostgreSQL 19.0
+psql -d harbormart -f sql/lesson03_setup.sql
+PSQLRC=sql/psqlrc psql -d harbormart -c '\dt'
+PSQLRC=sql/psqlrc psql -d harbormart -f sql/lesson03_smoke_test.sql</pre>
+      <ul>
+        <li><b>Expected rows:</b> customers 250, orders 1,000, order_items 2,400.</li>
+        <li><b>Control total:</b> <span class="ok">$212,471.00</span> (1,000 distinct orders).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>4. DuckDB 2.0.1 LTS Direct CSV Query &amp; Export</h2>
+      <pre>duckdb --version   # v2.0.1 (Cyanoptera)
+duckdb -f sql/lesson03_duckdb_check.sql
+cat outputs/lesson03_channel_check.csv
+duckdb -c "SELECT * FROM 'outputs/lesson03_control_total.parquet';"</pre>
+      <ul>
+        <li>Queries <code>raw/orders.csv</code> in place with zero ETL.</li>
+        <li>App: 333 ($72,529.00) &bull; Store: 333 ($65,934.00) &bull; Web: 334 ($74,008.00).</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>5. Spreadsheet Discipline (Calc / Google Sheets)</h2>
+      <ul>
+        <li>Import CSVs as <b>Unicode (UTF-8)</b>, separated by <b>Comma</b>.</li>
+        <li>Lock <code>raw_orders</code> as read-only; edit only on <code>working_orders</code>.</li>
+        <li>Verify <code>Control_Check</code>: <code>=COUNTA(working_orders!A2:A1001)</code> = 1,000 and <code>=SUM(working_orders!F2:F1001)</code> = <span class="ok">212,471.00</span>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>6. Production Reality Check &amp; Verification</h2>
+      <ul>
+        <li><b>Pin tool versions</b> so upgrades never silently shift numbers.</li>
+        <li><b>Keep secrets in <code>.env</code></b> (listed in <code>.gitignore</code>, never committed).</li>
+        <li>Query <b>read-only replicas</b> for production; use local DuckDB sandboxes.</li>
+        <li>Run <code>bash verify_workspace.sh</code> before sharing any report.</li>
+      </ul>
+    </div>
+    <div class="box full">
+      <h2>Three-Tool Control-Total Proof (Must Agree to the Cent Before Analysis Starts)</h2>
+      <table>
+        <tr><th>Engine</th><th>Source</th><th>Order Rows</th><th>Control Total</th><th>Status</th></tr>
+        <tr><td>PostgreSQL 19.0</td><td><code>lesson03.orders</code></td><td>1,000</td><td><b>$212,471.00</b></td><td class="ok">MATCH</td></tr>
+        <tr><td>DuckDB 2.0.1 LTS</td><td><code>raw/orders.csv</code></td><td>1,000</td><td><b>$212,471.00</b></td><td class="ok">MATCH</td></tr>
+        <tr><td>LibreOffice Calc</td><td><code>harbormart_l03_workspace.xlsx</code></td><td>1,000</td><td><b>$212,471.00</b></td><td class="ok">MATCH</td></tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
