@@ -22,6 +22,7 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 ### Stage 2: Spreadsheet Foundations & Clean Data Models
 
 - [Stage 2, Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References](stages/stage-02/lesson-05/README.md) — clean and broken HarborMart order workbooks, DuckDB 2.0.1 LTS cross-check, and [Lesson 5 cheat sheet](stages/stage-02/lesson-05/Lesson_05_Cheat_Sheet.pdf)
+- [Stage 2, Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Categories, Dates & Numeric Strings)](stages/stage-02/lesson-06/README.md) — messy HarborMart retail export, Calc + DuckDB 2.0.1 LTS cleaning audit, mini-challenge, and [Lesson 6 cheat sheet](stages/stage-02/lesson-06/Lesson_06_Cheat_Sheet.pdf)
 
 ## Start here
 
