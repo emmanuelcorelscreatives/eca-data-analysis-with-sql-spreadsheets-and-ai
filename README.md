@@ -29,6 +29,7 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 ### Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1
 
 - [Stage 3, Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET](stages/stage-03/lesson-09/README.md) — HarborMart dynamic LET + SORT(UNIQUE) summaries, Region x Channel cross-tab, Excel 365 GROUPBY/PIVOTBY reference, DuckDB 2.0.1 LTS GROUP BY ROLLUP and PIVOT parity, mini-challenge, and [Lesson 9 cheat sheet](stages/stage-03/lesson-09/Lesson_09_Cheat_Sheet.pdf)
+- [Stage 3, Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps](stages/stage-03/lesson-10/README.md) — HarborMart pivot traps (stale range, hidden West filter, text-typed Count vs Sum), 4-point audit checklist, DuckDB 2.0.1 LTS PIVOT parity, mini-challenge, and [Lesson 10 cheat sheet](stages/stage-03/lesson-10/Lesson_10_Cheat_Sheet.pdf)
 
 ## Start here
 
