@@ -1,0 +1,11 @@
+order_id,order_date,sku_id,region,category,units,net_amount,channel
+FS-101,2027-01-04,SKU-101,West,Electronics,2,42.00,Online
+FS-102,2027-01-04,SKU-502,East,Home Goods,3,72.00,Store
+FS-103,2027-01-05,SKU-304,North,Office,4,60.00,Online
+FS-104,2027-01-05,SKU-208,South,Apparel,2,44.00,Store
+FS-105,2027-01-06,SKU-101,West,Electronics,5,210.00,B2B_Direct
+FS-106,2027-01-06,SKU-OLD-7,East,Office,2,36.00,Online
+FS-107,2027-01-07,SKU-502,North,Home Goods,2,48.00,Online
+FS-108,2027-01-07,SKU-304,West,Office,6,90.00,B2B_Direct
+FS-109,2027-01-08,SKU-208,South,Apparel,3,66.00,Online
+FS-110,2027-01-08,SKU-101,East,Electronics,1,42.00,Store

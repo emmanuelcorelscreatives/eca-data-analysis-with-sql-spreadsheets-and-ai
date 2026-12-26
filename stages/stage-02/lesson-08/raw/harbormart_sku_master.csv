@@ -1,0 +1,13 @@
+sku_id,sku_name,supplier_code,category,unit_cost,margin_tier
+SKU-308,ErgoMesh Task Chair,SUP-01,Office,48.0,Core
+SKU-114,USB-C Dock Pro 11-in-1,SUP-01,Electronics,62.5,High
+SKU-412,Ceramic Pour-Over Set,SUP-02,Home Goods,31.0,Core
+SKU-205,Merino Travel Hoodie,SUP-02,Apparel,34.5,Core
+SKU-102,Mechanical Keyboard 75%,SUP-03,Electronics,54.0,High
+SKU-301,Standing Desk Converter,SUP-03,Office,58.0,High
+SKU-403,Linen Throw Blanket,SUP-04,Home Goods,27.5,Value
+SKU-219,All-Weather Shell Jacket,SUP-04,Apparel,42.0,High
+SKU-315,Monitor Arm Dual Clamp,SUP-05,Office,39.0,Core
+SKU-127,Noise-Canceling Headset,SUP-05,Electronics,71.0,High
+SKU-421,Smart LED Desk Lamp,SUP-06,Home Goods,29.5,Value
+SKU-209,Commuter Chino Pant,SUP-06,Apparel,28.0,Value

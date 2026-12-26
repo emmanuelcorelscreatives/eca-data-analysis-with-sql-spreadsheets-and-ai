@@ -1,0 +1,5 @@
+sku_id,sku_name,supplier_code,category,unit_cost
+SKU-502,Travel Mug 16oz,SUP-02,Home Goods,11.00
+SKU-101,USB-C Fast Charger,SUP-01,Electronics,18.00
+SKU-304,Notebook Grid Pack,SUP-03,Office,6.50
+SKU-208,Canvas Tote Bag,SUP-02,Apparel,9.00
