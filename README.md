@@ -19,6 +19,10 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 - [Stage 1, Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)](stages/stage-01/lesson-03/README.md) — 4-folder workspace, PostgreSQL 19 + DuckDB 2.0 LTS + Calc verification scripts, and [Lesson 3 cheat sheet](stages/stage-01/lesson-03/Lesson_03_Cheat_Sheet.pdf)
 - [Stage 1, Lesson 4: Data Privacy, Raw-vs-Working Folders & First End-to-End Check](stages/stage-01/lesson-04/README.md) — Stage 1 Finale privacy lab, raw-vs-working SHA-256 checks, masked working exports, verify_stage1_e2e.sh, [Stage 1 mini-challenge](stages/stage-01/lesson-04/challenge/README.md) + [solution](stages/stage-01/lesson-04/solution/README.md), and [Lesson 4 cheat sheet](stages/stage-01/lesson-04/Lesson_04_Cheat_Sheet.pdf)
 
+### Stage 2: Spreadsheet Foundations & Clean Data Models
+
+- [Stage 2, Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References](stages/stage-02/lesson-05/README.md) — clean and broken HarborMart order workbooks, DuckDB 2.0.1 LTS cross-check, and [Lesson 5 cheat sheet](stages/stage-02/lesson-05/Lesson_05_Cheat_Sheet.pdf)
+
 ## Start here
 
 Download the complete repository using GitHub's **Code → Download ZIP** and extract it, or clone it. Keep the folder structure intact so lesson links and relative file paths work. Run terminal commands from the extracted repository root unless a lesson says otherwise.
