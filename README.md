@@ -26,6 +26,10 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 - [Stage 2, Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls](stages/stage-02/lesson-07/README.md) — HarborMart Q4 duplicate, missing-value, and outlier audit, Calc + DuckDB 2.0.1 LTS reconciliation bridge, mini-challenge, and [Lesson 7 cheat sheet](stages/stage-02/lesson-07/Lesson_07_Cheat_Sheet.pdf)
 - [Stage 2, Lesson 8: Essential Formulas, Lookups & Dynamic Arrays for Analysis](stages/stage-02/lesson-08/README.md) — HarborMart Q4 XLOOKUP, SUMIFS KPI matrices, UNIQUE/SORT/FILTER dynamic arrays, DuckDB 2.0.1 LTS parity, mini-challenge, and [Lesson 8 cheat sheet](stages/stage-02/lesson-08/Lesson_08_Cheat_Sheet.pdf)
 
+### Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1
+
+- [Stage 3, Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET](stages/stage-03/lesson-09/README.md) — HarborMart dynamic LET + SORT(UNIQUE) summaries, Region x Channel cross-tab, Excel 365 GROUPBY/PIVOTBY reference, DuckDB 2.0.1 LTS GROUP BY ROLLUP and PIVOT parity, mini-challenge, and [Lesson 9 cheat sheet](stages/stage-03/lesson-09/Lesson_09_Cheat_Sheet.pdf)
+
 ## Start here
 
 Download the complete repository using GitHub's **Code → Download ZIP** and extract it, or clone it. Keep the folder structure intact so lesson links and relative file paths work. Run terminal commands from the extracted repository root unless a lesson says otherwise.
