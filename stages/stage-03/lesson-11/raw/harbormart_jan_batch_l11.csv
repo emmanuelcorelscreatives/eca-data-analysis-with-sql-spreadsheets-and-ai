@@ -1,0 +1,13 @@
+order_id,order_date,order_month,region,channel,category,sku_id,sku_name,units,net_amount,unit_cost,cogs,gross_margin
+HM-7235,2027-01-03,2027-01,Southwest,Online,Smart Home,SKU-501,Matter Smart Thermostat,2,398.0,82.0,164.0,234.0
+HM-7236,2027-01-04,2027-01,Southwest,Store,Smart Home,SKU-502,Wi-Fi 7 Mesh Sensor Kit,1,249.0,96.0,96.0,153.0
+HM-7237,2027-01-05,2027-01,Southwest,B2B_Direct,Electronics,SKU-114,USB-C Dock Pro 11-in-1,4,580.0,62.5,250.0,330.0
+HM-7238,2027-01-06,2027-01,Southwest,Online,Office,SKU-308,ErgoMesh Task Chair,2,358.0,48.0,96.0,262.0
+HM-7239,2027-01-07,2027-01,Southwest,Store,Smart Home,SKU-503,Smart Doorbell 4K Pro,2,378.0,79.0,158.0,220.0
+HM-7240,2027-01-08,2027-01,Southwest,B2B_Direct,Smart Home,SKU-501,Matter Smart Thermostat,3,567.0,82.0,246.0,321.0
+HM-7241,2027-01-09,2027-01,Southwest,Online,Home Goods,SKU-421,Smart LED Desk Lamp,2,168.0,29.5,59.0,109.0
+HM-7242,2027-01-10,2027-01,Southwest,Store,Apparel,SKU-219,All-Weather Shell Jacket,2,232.0,42.0,84.0,148.0
+HM-7243,2027-01-11,2027-01,East,Online,Smart Home,SKU-502,Wi-Fi 7 Mesh Sensor Kit,2,498.0,96.0,192.0,306.0
+HM-7244,2027-01-12,2027-01,North,B2B_Direct,Smart Home,SKU-503,Smart Doorbell 4K Pro,3,540.0,79.0,237.0,303.0
+HM-7245,2027-01-13,2027-01,West,Store,Electronics,SKU-127,Noise-Canceling Headset,2,340.0,71.0,142.0,198.0
+HM-7246,2027-01-14,2027-01,South,Online,Office,SKU-301,Standing Desk Converter,2,292.0,58.0,116.0,176.0

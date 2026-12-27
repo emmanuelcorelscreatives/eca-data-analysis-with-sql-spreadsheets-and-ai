@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HarborMart Misleading Charts (3 Traps)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0B1220; color: #F8FAFC; font-family: 'DejaVu Sans', Arial, sans-serif; padding: 36px 44px; width: 1920px; height: 1080px; overflow: hidden; }
+  h1 { font-size: 38px; font-weight: 800; color: #F87171; letter-spacing: -0.5px; margin-bottom: 6px; }
+  .sub { font-size: 20px; color: #94A3B8; margin-bottom: 24px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; height: 870px; }
+  .card { background: #111A2E; border: 2px solid #EF4444; border-radius: 16px; padding: 22px; display: flex; flex-direction: column; }
+  .tag { font-size: 16px; font-weight: 800; color: #FCA5A5; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .ctitle { font-size: 24px; font-weight: 700; color: #FFFFFF; margin-bottom: 8px; }
+  .note { font-size: 17px; color: #CBD5E1; margin-top: auto; padding-top: 12px; border-top: 1px solid #334155; line-height: 1.45; }
+  .hi { color: #F87171; font-weight: 800; }
+</style></head><body>
+  <h1>3 MISLEADING CHARTS FROM THE SAME 246 HARBORMART ORDERS</h1>
+  <div class="sub">HarborMart Retail ($45,095.24 verified total) — Zero formula errors, yet every chart deceives an executive in 3 seconds</div>
+  <div class="grid">
+    <div class="card">
+      <div class="tag">Trap 1 — Truncated Y-Axis ($13,500 Floor)</div>
+      <div class="ctitle">Electronics Looks +65% Bigger Than Office</div>
+      <svg viewBox="0 0 540 540" width="100%" height="540">
+        <rect x="0" y="0" width="540" height="540" fill="#0F172A" rx="10"/>
+        <line x1="90" y1="60" x2="90" y2="450" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="90" y1="450" x2="500" y2="450" stroke="#94A3B8" stroke-width="2"/>
+        <text x="80" y="70" fill="#94A3B8" font-size="16" text-anchor="end">$14,000</text>
+        <text x="80" y="260" fill="#94A3B8" font-size="16" text-anchor="end">$13,750</text>
+        <text x="80" y="455" fill="#F87171" font-size="17" font-weight="bold" text-anchor="end">$13,500!</text>
+        <rect x="150" y="157" width="110" height="293" fill="#EF4444" rx="4"/>
+        <text x="205" y="142" fill="#FFFFFF" font-size="19" font-weight="bold" text-anchor="middle">$13,875.17</text>
+        <text x="205" y="485" fill="#E2E8F0" font-size="19" font-weight="bold" text-anchor="middle">Electronics</text>
+        <rect x="330" y="273" width="110" height="177" fill="#64748B" rx="4"/>
+        <text x="385" y="258" fill="#FFFFFF" font-size="19" font-weight="bold" text-anchor="middle">$13,727.25</text>
+        <text x="385" y="485" fill="#E2E8F0" font-size="19" font-weight="bold" text-anchor="middle">Office</text>
+        <rect x="65" y="16" width="440" height="44" fill="#7F1D1D" stroke="#F87171" stroke-width="2" rx="8"/>
+        <text x="285" y="44" fill="#FEE2E2" font-size="16" font-weight="bold" text-anchor="middle">LIE FACTOR = 60.4x (Real gap: +1.08%)</text>
+      </svg>
+      <div class="note">Real difference is only <span class="hi">$147.92 (+1.08%)</span>, but cutting the Y-axis at $13,500 makes the red bar <span class="hi">65.1% taller</span>.</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Trap 2 — 3D Tilted Pie Chart (6 Regions)</div>
+      <div class="ctitle">Perspective Tilt Distorts South vs East</div>
+      <svg viewBox="0 0 540 540" width="100%" height="540">
+        <rect x="0" y="0" width="540" height="540" fill="#0F172A" rx="10"/>
+        <ellipse cx="270" cy="285" rx="190" ry="105" fill="#1E293B"/>
+        <path d="M270,255 L460,255 A190,105 0 0,1 200,352 Z" fill="#3B82F6"/>
+        <path d="M270,255 L200,352 A190,105 0 0,1 85,275 Z" fill="#F59E0B"/>
+        <path d="M270,255 L85,275 A190,105 0 0,1 160,170 Z" fill="#10B981"/>
+        <path d="M270,255 L160,170 A190,105 0 0,1 350,162 Z" fill="#EC4899"/>
+        <path d="M270,255 L350,162 A190,105 0 0,1 445,220 Z" fill="#8B5CF6"/>
+        <path d="M270,255 L445,220 A190,105 0 0,1 460,255 Z" fill="#EF4444"/>
+        <text x="50" y="425" fill="#3B82F6" font-size="16" font-weight="bold">■ West 31.4%</text>
+        <text x="200" y="425" fill="#F59E0B" font-size="16" font-weight="bold">■ North 26.4%</text>
+        <text x="360" y="425" fill="#10B981" font-size="16" font-weight="bold">■ South 17.2%</text>
+        <text x="50" y="460" fill="#EC4899" font-size="16" font-weight="bold">■ East 16.8%</text>
+        <text x="200" y="460" fill="#8B5CF6" font-size="16" font-weight="bold">■ SW 6.5%</text>
+        <text x="360" y="460" fill="#EF4444" font-size="16" font-weight="bold">■ Unknown 1.8%</text>
+        <text x="270" y="65" fill="#FCA5A5" font-size="18" font-weight="bold" text-anchor="middle">6 Rainbow Slices + 3D Depth = Unreadable</text>
+      </svg>
+      <div class="note">South ($7,751.54) and East ($7,551.26) differ by just <span class="hi">$200.28</span>, yet 3D foreshortening &amp; legend hunting hide the true rank.</div>
+    </div>
+
+    <div class="card">
+      <div class="tag">Trap 3 — Partial-Month Revenue Cliff</div>
+      <div class="ctitle">Solid Line Screams "-70.1% Jan Crash!"</div>
+      <svg viewBox="0 0 540 540" width="100%" height="540">
+        <rect x="0" y="0" width="540" height="540" fill="#0F172A" rx="10"/>
+        <line x1="85" y1="70" x2="85" y2="440" stroke="#94A3B8" stroke-width="2"/>
+        <line x1="85" y1="440" x2="500" y2="440" stroke="#94A3B8" stroke-width="2"/>
+        <text x="75" y="80" fill="#94A3B8" font-size="15" text-anchor="end">$18k</text>
+        <text x="75" y="260" fill="#94A3B8" font-size="15" text-anchor="end">$9k</text>
+        <text x="75" y="445" fill="#94A3B8" font-size="15" text-anchor="end">$0</text>
+        <polyline points="140,119 250,245 360,124 470,345" fill="none" stroke="#EF4444" stroke-width="5"/>
+        <circle cx="140" cy="119" r="7" fill="#EF4444"/><text x="140" y="102" fill="#FFF" font-size="15" text-anchor="middle">$15.6k</text>
+        <circle cx="250" cy="245" r="7" fill="#EF4444"/><text x="250" y="228" fill="#FFF" font-size="15" text-anchor="middle">$9.5k</text>
+        <circle cx="360" cy="124" r="7" fill="#EF4444"/><text x="360" y="107" fill="#FFF" font-size="15" text-anchor="middle">$15.4k</text>
+        <circle cx="470" cy="345" r="9" fill="#FACC15"/><text x="450" y="385" fill="#F87171" font-size="16" font-weight="bold" text-anchor="middle">$4.6k (-70.1%!)</text>
+        <text x="140" y="475" fill="#CBD5E1" font-size="16" text-anchor="middle">2026-10</text>
+        <text x="250" y="475" fill="#CBD5E1" font-size="16" text-anchor="middle">2026-11</text>
+        <text x="360" y="475" fill="#CBD5E1" font-size="16" text-anchor="middle">2026-12</text>
+        <text x="470" y="475" fill="#F87171" font-size="16" font-weight="bold" text-anchor="middle">2027-01</text>
+      </svg>
+      <div class="note">2027-01 only holds <span class="hi">12 orders (Jan 3-14)</span>. Plotting a partial month on a solid line invents a fake <span class="hi">-70.1% collapse</span>.</div>
+    </div>
+  </div>
+</body></html>
