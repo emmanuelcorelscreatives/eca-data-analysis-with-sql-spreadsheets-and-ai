@@ -1,0 +1,8 @@
+source_row,order_id,rule,disposition,raw_value,explanation
+,,RENAMED_COLUMN,FILE_FIXED,net_amount,Header says net_amount; the contract requires net_revenue.
+1,,DECIMAL_FORMAT,FILE_FIXED,"214,84",Money uses a decimal comma and a dot thousands separator. Convert to a decimal point before casting.
+13,HM-5013,LATE_ARRIVAL,ACCEPTED_LATE,2027-05-26,order_date 2027-05-26 is before June 2027 but arrived in the June file. Accepted and flagged.
+14,HM-5014,LATE_ARRIVAL,ACCEPTED_LATE,2027-05-29,order_date 2027-05-29 is before June 2027 but arrived in the June file. Accepted and flagged.
+15,HM-5002,DUPLICATE_IN_FILE,REJECTED,HM-5002,order_id HM-5002 already appeared at source row 2. The repeat is rejected.
+16,HM-5005,DUPLICATE_IN_FILE,REJECTED,HM-5005,order_id HM-5005 already appeared at source row 5. The repeat is rejected.
+17,HM-5015,NULL_REQUIRED,REJECTED,(blank),"A required field is blank, so the row is kept in the exception table and not loaded."

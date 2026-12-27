@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-33 (Stages 1-8 + Stage 9 Lesson 33). Lessons 34-40 (Stages 9-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-34 (Stages 1-8 + Stage 9 Lessons 33-34). Lessons 35-40 (Stages 9-10) will be appended as they are built.
 
 ## Contents
 
@@ -54,7 +54,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 32: Catching AI Hallucinations: Golden Tests, Fabricated Columns & Narrative Audits
 - Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027) (Lessons 33-36)
   - Lesson 33: Clean SQL Exports & Refreshable Workbooks (IMPORTCSV, Power Query & Refresh Runbooks)
-- [Lessons 34-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
+  - Lesson 34: Automated Control Totals, Exception Tables & Month-2 Data Refresh Stress Test
+- [Lessons 35-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -6791,9 +6792,496 @@ COPY (
 - **Excel-only pieces:** `excel/IMPORTCSV_reviewed_formula.txt` and `excel/power_query_clean_csv_reviewed.m` are reviewed Excel code, labeled as not executed on the lab machine; the equivalent reload logic is verified with pandas, openpyxl and LibreOffice headless.
 - **Runbook (`runbook/REFRESH_RUNBOOK.md`):** six numbered refresh steps, the totals that must match after each refresh, and what to do on FAIL.
 
-## Lessons 34-40 (coming as they are built)
+## Lesson 34: Automated Control Totals, Exception Tables & Month-2 Data Refresh Stress Test
 
-This guide grows with the course. Lessons 34-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Continuing Lesson 33: automated control totals (row count, distinct keys, sums and date ranges) checked SQL-side against the workbook, an exception table that captures and explains rows that fail rules instead of silently dropping them, and a month-2 refresh stress test whose late rows, duplicates, renamed column, nulls and currency format are all caught, fixed and re-run.
+
+### Commands
+
+```bash
+cd stages/stage-09/lesson-34
+bash scripts/reset_lab.sh
+psql -d harbormart_l34 -f sql/01_control_totals_postgres.sql
+python3 scripts/show_naive_month2_failure.py
+psql -d harbormart_l34 -f sql/02_stage_month2_raw_postgres.sql
+psql -d harbormart_l34 -f sql/04_build_exception_table_postgres.sql
+psql -d harbormart_l34 -f sql/05_apply_month2_fix_postgres.sql
+psql -d harbormart_l34 -f sql/06_reconciliation_postgres.sql
+psql -d harbormart_l34 -f sql/07_export_clean_postgres.sql
+python3 scripts/build_controls_workbook.py
+python3 scripts/refresh_controls_workbook.py exports/harbormart_orders_clean_pg.csv workbook/harbormart_controls.xlsx month2_fixed
+python3 verify_lesson34.py
+```
+
+Expected: baseline **204** orders / **204** distinct keys / **74,830.05** / 2027-01-01 .. 2027-04-30; the naive month-2 load fails on currency text and leaves the baseline unchanged; the exception table records the renamed column, the currency format, 2 nulls, 2 in-file duplicates, 1 already-loaded duplicate and 3 late rows; after the fix **225** orders / **225** distinct keys / **90,340.27** / through 2027-05-31; 21 accepted + 5 rejected = 26 raw rows, **RECONCILED**; workbook **CONTROL CHECK: PASS**; June challenge **14** accepted / **8,417.43**, **CHALLENGE PASSED!**.
+
+### Control totals (`sql/01_control_totals_postgres.sql`)
+
+```sql
+-- Lesson 34: automated control totals, computed on the SQL side.
+-- Four controls, always together:
+--   row_count      how many rows the table holds
+--   distinct_keys  how many different order_id values (must equal row_count, or a key is duplicated)
+--   net_revenue    the money total
+--   first_day / last_day  the date range the data actually covers
+SELECT count(*) AS row_count,
+       count(DISTINCT order_id) AS distinct_keys,
+       round(sum(net_revenue), 2) AS net_revenue,
+       min(order_date) AS first_day,
+       max(order_date) AS last_day
+FROM harbormart_orders;
+```
+
+### Exception table (`sql/04_build_exception_table_postgres.sql`)
+
+```sql
+-- Lesson 34: build the exception table for the month-2 file.
+-- Every row that breaks a rule is COPIED here with the rule name and a plain-English reason.
+-- Nothing is deleted from month2_raw, and nothing disappears without a reason.
+DROP TABLE IF EXISTS month2_exceptions;
+CREATE TABLE month2_exceptions (
+    exception_id  INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    source_row    INTEGER,
+    order_id      TEXT,
+    rule          TEXT NOT NULL,
+    explanation   TEXT NOT NULL,
+    disposition   TEXT NOT NULL,
+    raw_value     TEXT
+);
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT NULL, NULL, 'RENAMED_COLUMN',
+       'Header says net_sales; the export contract requires net_revenue. Map net_sales -> net_revenue before loading.',
+       'FILE_FIXED', 'net_sales'
+WHERE EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'month2_raw' AND column_name = 'net_sales'
+);
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT min(source_row), NULL, 'CURRENCY_FORMAT',
+       'net_sales and gross_margin contain a currency symbol and thousands separators, for example $1,328.42. Strip $ and commas, then cast to NUMERIC(12,2).',
+       'FILE_FIXED', min(net_sales)
+FROM month2_raw
+WHERE net_sales LIKE '%$%' OR net_sales LIKE '%,%' OR gross_margin LIKE '%$%' OR gross_margin LIKE '%,%'
+HAVING count(*) > 0;
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT source_row, order_id, 'NULL_REQUIRED',
+       CASE
+         WHEN coalesce(net_sales, '') = '' THEN 'net_sales is blank, so the order has no revenue and cannot be totalled.'
+         WHEN coalesce(region, '') = '' THEN 'region is blank, so the order cannot be placed in a regional total.'
+         ELSE 'A required field is blank.'
+       END,
+       'REJECTED',
+       CASE WHEN coalesce(net_sales, '') = '' THEN '(blank net_sales)' ELSE '(blank region)' END
+FROM month2_raw
+WHERE coalesce(order_id, '') = '' OR coalesce(order_date, '') = '' OR coalesce(region, '') = ''
+   OR coalesce(channel, '') = '' OR coalesce(category, '') = '' OR coalesce(units_sold, '') = ''
+   OR coalesce(net_sales, '') = '' OR coalesce(gross_margin, '') = '';
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT r.source_row, r.order_id, 'DUPLICATE_IN_FILE',
+       'order_id ' || r.order_id || ' already appeared earlier in the month-2 file (source row ' || f.first_row || '). The repeat is rejected so revenue is not counted twice.',
+       'REJECTED', r.order_id
+FROM month2_raw r
+JOIN (
+    SELECT order_id, min(source_row) AS first_row
+    FROM month2_raw
+    GROUP BY order_id
+    HAVING count(*) > 1
+) f ON f.order_id = r.order_id AND r.source_row > f.first_row;
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT r.source_row, r.order_id, 'DUPLICATE_ALREADY_LOADED',
+       'order_id ' || r.order_id || ' is already in harbormart_orders from the April refresh. Loading it again would double-count it.',
+       'REJECTED', r.order_id
+FROM month2_raw r
+JOIN harbormart_orders o ON o.order_id = r.order_id;
+
+INSERT INTO month2_exceptions (source_row, order_id, rule, explanation, disposition, raw_value)
+SELECT r.source_row, r.order_id, 'LATE_ARRIVAL',
+       'order_date ' || r.order_date || ' is before the May 2027 month-2 window, but the row arrived in the May file. It is a real order, so it is accepted and flagged.',
+       'ACCEPTED_LATE', r.order_date
+FROM month2_raw r
+WHERE r.order_date < '2027-05-01'
+  AND NOT EXISTS (SELECT 1 FROM harbormart_orders o WHERE o.order_id = r.order_id)
+  AND coalesce(r.region, '') <> '' AND coalesce(r.net_sales, '') <> '';
+
+SELECT rule, disposition, count(*) AS rows
+FROM month2_exceptions
+GROUP BY rule, disposition
+ORDER BY rule;
+```
+
+### Fix and load accepted rows (`sql/05_apply_month2_fix_postgres.sql`)
+
+```sql
+-- Lesson 34: apply the fix and load only the rows that passed every rejection rule.
+-- 1. The rename is handled by reading net_sales and writing net_revenue.
+-- 2. Currency text is cleaned with replace(): remove '$' and ',' then cast to NUMERIC(12,2).
+-- 3. Rows listed as REJECTED in month2_exceptions stay out of the table, but they remain in the exception table.
+-- 4. Late rows are loaded, because they are real orders.
+INSERT INTO harbormart_orders (order_id, order_date, region, channel, category, units_sold, net_revenue, gross_margin)
+SELECT r.order_id,
+       r.order_date::date,
+       r.region,
+       r.channel,
+       r.category,
+       r.units_sold::integer,
+       replace(replace(r.net_sales, '$', ''), ',', '')::numeric(12, 2),
+       replace(replace(r.gross_margin, '$', ''), ',', '')::numeric(12, 2)
+FROM month2_raw r
+WHERE NOT EXISTS (
+    SELECT 1 FROM month2_exceptions e
+    WHERE e.source_row = r.source_row AND e.disposition = 'REJECTED'
+)
+ORDER BY r.source_row;
+
+SELECT count(*) AS row_count,
+       count(DISTINCT order_id) AS distinct_keys,
+       round(sum(net_revenue), 2) AS net_revenue,
+       min(order_date) AS first_day,
+       max(order_date) AS last_day
+FROM harbormart_orders;
+```
+
+### Reconciliation (`sql/06_reconciliation_postgres.sql`)
+
+```sql
+-- Lesson 34: reconciliation after the fix.
+-- Accepted rows + rejected rows must equal the raw file rows.
+-- Late rows are accepted, so they are counted inside accepted rows, not added again.
+WITH raw AS (
+    SELECT count(*) AS raw_rows FROM month2_raw
+),
+rejected AS (
+    SELECT count(*) AS rejected_rows FROM month2_exceptions WHERE disposition = 'REJECTED'
+),
+late AS (
+    SELECT count(*) AS late_rows FROM month2_exceptions WHERE disposition = 'ACCEPTED_LATE'
+),
+loaded AS (
+    SELECT count(*) AS loaded_rows
+    FROM month2_raw r
+    WHERE NOT EXISTS (
+        SELECT 1 FROM month2_exceptions e
+        WHERE e.source_row = r.source_row AND e.disposition = 'REJECTED'
+    )
+)
+SELECT raw.raw_rows,
+       loaded.loaded_rows AS accepted_rows,
+       rejected.rejected_rows,
+       late.late_rows,
+       loaded.loaded_rows + rejected.rejected_rows AS accepted_plus_rejected,
+       CASE WHEN loaded.loaded_rows + rejected.rejected_rows = raw.raw_rows
+            THEN 'RECONCILED' ELSE 'NOT RECONCILED' END AS reconciliation
+FROM raw, rejected, late, loaded;
+
+SELECT source_row, order_id, rule, disposition, explanation
+FROM month2_exceptions
+ORDER BY exception_id;
+```
+
+### Workbook control check (`scripts/refresh_controls_workbook.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 34: refresh the workbook from a clean SQL export and check every control total.
+
+1. Read the clean export.
+2. Replace the orders sheet.
+3. Write the SQL-side control totals onto the controls sheet.
+4. Recalculate with LibreOffice headless.
+5. Read the calculated controls back and compare SQL side with workbook side.
+6. Append the refresh log.
+"""
+import sys
+from datetime import datetime, date
+from pathlib import Path
+from openpyxl import load_workbook
+
+LAB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAB / "scripts"))
+from recalc_libreoffice import recalc
+from build_controls_workbook import HEADERS, load_export, add_controls_sheet, sql_controls_from_export
+
+def as_date(v):
+    if isinstance(v, datetime):
+        return v.date()
+    if isinstance(v, date):
+        return v
+    return v
+
+def refresh(export_csv: Path, workbook: Path, label: str) -> bool:
+    df = load_export(export_csv)
+    sql = sql_controls_from_export(export_csv)
+    wb = load_workbook(workbook)
+    ws = wb["orders"]
+    ws.delete_rows(2, ws.max_row)
+    for row in df.itertuples(index=False):
+        ws.append([row.order_id, row.order_date.date(), row.region, row.channel, row.category,
+                   int(row.units_sold), float(row.net_revenue), float(row.gross_margin)])
+    for r in range(2, ws.max_row + 1):
+        ws.cell(r, 2).number_format = "yyyy-mm-dd"
+        ws.cell(r, 7).number_format = "0.00"
+        ws.cell(r, 8).number_format = "0.00"
+    add_controls_sheet(wb, sql)
+    wb.save(workbook)
+
+    recalced = recalc(workbook, LAB / "workbook" / "recalculated")
+    calc = load_workbook(recalced, data_only=True)
+    c = calc["controls"]
+    print(f"Refresh '{label}' from {export_csv.name}: loaded {len(df)} rows")
+    print("  control            sql_side        workbook_side   status")
+    ok = True
+    for r in range(4, 10):
+        name, sql_v, wb_v, status = c.cell(r, 1).value, c.cell(r, 2).value, c.cell(r, 3).value, c.cell(r, 5).value
+        if name in ("first_order_date", "last_order_date"):
+            sql_s = str(as_date(sql_v))
+            wb_s = str(as_date(wb_v))
+        elif name == "net_revenue":
+            sql_s = f"{float(sql_v):.2f}"
+            wb_s = f"{float(wb_v):.2f}"
+        else:
+            sql_s = str(int(round(float(sql_v))))
+            wb_s = str(int(round(float(wb_v)))) if wb_v is not None else "None"
+        print(f"  {name:<18} {sql_s:<15} {wb_s:<15} {status}")
+        if status != "PASS":
+            ok = False
+    overall = c["A12"].value
+    print(f"  overall: {overall}")
+    ok = ok and str(overall).startswith("PASS")
+
+    log = wb["refresh_log"]
+    summary = calc["summary"]
+    log.append([label, export_csv.name, len(df), int(summary["B8"].value), round(float(summary["C8"].value), 2),
+                sql["row_count"], sql["net_revenue"], "PASS" if ok else "FAIL"])
+    wb.save(workbook)
+    calc.save(LAB / "workbook" / f"harbormart_controls_calculated_{label}.xlsx")
+    print("  CONTROL CHECK:", "PASS" if ok else "FAIL")
+    return ok
+
+if __name__ == "__main__":
+    export = LAB / (sys.argv[1] if len(sys.argv) > 1 else "exports/harbormart_orders_clean_pg.csv")
+    book = LAB / (sys.argv[2] if len(sys.argv) > 2 else "workbook/harbormart_controls.xlsx")
+    label = sys.argv[3] if len(sys.argv) > 3 else "refresh"
+    sys.exit(0 if refresh(export, book, label) else 1)
+```
+
+### Mini-challenge solution (`solution/challenge_solution.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 34 challenge solution: audit the June 2027 file the same way as month 2.
+
+June problems:
+  - revenue column renamed to net_amount
+  - decimal comma and dot thousands separator, for example 1.168,82
+  - two late May rows
+  - two duplicate order_ids inside the file
+  - one blank net_amount
+
+The challenge is checked against the accepted May result already in the clean export.
+This script does not load June into the production table; it builds the exception
+report and the accepted June rows, then checks the reconciliation.
+"""
+import csv
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent.parent
+src = LAB / "challenge/june_2027_month3_refresh.csv"
+out_exc = LAB / "challenge/june_exceptions.csv"
+out_ok = LAB / "challenge/june_accepted.csv"
+
+rows = list(csv.DictReader(src.open()))
+headers = list(rows[0].keys())
+exceptions = []
+
+if "net_revenue" not in headers and "net_amount" in headers:
+    exceptions.append({
+        "source_row": "", "order_id": "", "rule": "RENAMED_COLUMN",
+        "disposition": "FILE_FIXED", "raw_value": "net_amount",
+        "explanation": "Header says net_amount; the contract requires net_revenue.",
+    })
+
+def parse_euro(text):
+    if text is None or text == "":
+        return None
+    # 1.168,82 -> 1168.82
+    return float(text.replace(".", "").replace(",", "."))
+
+if any("," in (r.get("net_amount") or "") for r in rows):
+    exceptions.append({
+        "source_row": "1", "order_id": "", "rule": "DECIMAL_FORMAT",
+        "disposition": "FILE_FIXED", "raw_value": next(r["net_amount"] for r in rows if "," in r["net_amount"]),
+        "explanation": "Money uses a decimal comma and a dot thousands separator. Convert to a decimal point before casting.",
+    })
+
+seen = {}
+accepted = []
+for i, r in enumerate(rows, start=1):
+    oid = r["order_id"]
+    amount = r.get("net_amount", "")
+    if amount == "" or r.get("region", "") == "":
+        exceptions.append({
+            "source_row": str(i), "order_id": oid, "rule": "NULL_REQUIRED",
+            "disposition": "REJECTED", "raw_value": "(blank)",
+            "explanation": "A required field is blank, so the row is kept in the exception table and not loaded.",
+        })
+        continue
+    if oid in seen:
+        exceptions.append({
+            "source_row": str(i), "order_id": oid, "rule": "DUPLICATE_IN_FILE",
+            "disposition": "REJECTED", "raw_value": oid,
+            "explanation": f"order_id {oid} already appeared at source row {seen[oid]}. The repeat is rejected.",
+        })
+        continue
+    seen[oid] = i
+    revenue = parse_euro(amount)
+    margin = parse_euro(r["gross_margin"])
+    late = r["order_date"] < "2027-06-01"
+    if late:
+        exceptions.append({
+            "source_row": str(i), "order_id": oid, "rule": "LATE_ARRIVAL",
+            "disposition": "ACCEPTED_LATE", "raw_value": r["order_date"],
+            "explanation": f"order_date {r['order_date']} is before June 2027 but arrived in the June file. Accepted and flagged.",
+        })
+    accepted.append({
+        "order_id": oid, "order_date": r["order_date"], "region": r["region"],
+        "channel": r["channel"], "category": r["category"], "units_sold": r["units_sold"],
+        "net_revenue": f"{revenue:.2f}", "gross_margin": f"{margin:.2f}",
+    })
+
+rejected = sum(1 for e in exceptions if e["disposition"] == "REJECTED")
+late_n = sum(1 for e in exceptions if e["disposition"] == "ACCEPTED_LATE")
+fields = ["source_row", "order_id", "rule", "disposition", "raw_value", "explanation"]
+with out_exc.open("w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=fields)
+    w.writeheader()
+    w.writerows(exceptions)
+with out_ok.open("w", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["order_id", "order_date", "region", "channel", "category", "units_sold", "net_revenue", "gross_margin"])
+    w.writeheader()
+    w.writerows(accepted)
+
+total = round(sum(float(r["net_revenue"]) for r in accepted), 2)
+print(f"June raw rows: {len(rows)}")
+print(f"June accepted rows: {len(accepted)}")
+print(f"June rejected rows: {rejected}")
+print(f"June late rows accepted and flagged: {late_n}")
+print(f"June accepted net_revenue: {total:.2f}")
+print(f"June distinct accepted keys: {len({r['order_id'] for r in accepted})}")
+recon = len(accepted) + rejected == len(rows)
+print("June reconciliation:", "RECONCILED" if recon else "NOT RECONCILED")
+rules = sorted({e["rule"] for e in exceptions})
+print("June rules caught:", ", ".join(rules))
+ok = recon and {"RENAMED_COLUMN", "DECIMAL_FORMAT", "NULL_REQUIRED", "DUPLICATE_IN_FILE", "LATE_ARRIVAL"} <= set(rules)
+print("CHALLENGE PASSED!" if ok else "CHALLENGE FAILED")
+raise SystemExit(0 if ok else 1)
+```
+
+### Verification script (`scripts/reset_lab.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 34: reset to the Lesson 33 ending point: 204 orders through 2027-04-30.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p exports workbook
+rm -f exports/* workbook/*.xlsx workbook/recalculated/*.xlsx 2>/dev/null || true
+dropdb --if-exists harbormart_l34 >/dev/null 2>&1 || true
+createdb harbormart_l34
+psql -q -d harbormart_l34 -f sql/00_load_baseline_postgres.sql >/dev/null
+echo "Lab reset: PostgreSQL harbormart_l34 holds the 204 orders through April 2027 (Lesson 33 ending point)."
+```
+
+### Script (`sql/00_load_baseline_postgres.sql`)
+
+```sql
+-- Lesson 34: rebuild the Lesson 33 baseline (Q1 2027 + the April 2027 refresh) in PostgreSQL 19.
+-- Run from the lab folder:  psql -d harbormart_l34 -f sql/00_load_baseline_postgres.sql
+DROP TABLE IF EXISTS harbormart_orders;
+CREATE TABLE harbormart_orders (
+    order_id     TEXT PRIMARY KEY,
+    order_date   DATE           NOT NULL,
+    region       TEXT           NOT NULL,
+    channel      TEXT           NOT NULL,
+    category     TEXT           NOT NULL,
+    units_sold   INTEGER        NOT NULL,
+    net_revenue  NUMERIC(12, 2) NOT NULL,
+    gross_margin NUMERIC(12, 2) NOT NULL
+);
+
+\copy harbormart_orders FROM 'data/harbormart_q1_2027_orders.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+\copy harbormart_orders FROM 'data/harbormart_april_2027_refresh_batch.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+SELECT count(*) AS row_count,
+       count(DISTINCT order_id) AS distinct_keys,
+       round(sum(net_revenue), 2) AS net_revenue,
+       min(order_date) AS first_day,
+       max(order_date) AS last_day
+FROM harbormart_orders;
+```
+
+### Script (`sql/02_stage_month2_raw_postgres.sql`)
+
+```sql
+-- Lesson 34: land the raw month-2 file exactly as it arrived, every column as TEXT.
+-- Why TEXT: the file has a renamed column (net_sales) and currency text ("$1,234.56").
+-- Loading it straight into typed columns would fail or, worse, coerce values silently.
+-- Staging as text keeps every raw character so the exception rules can explain each problem.
+DROP TABLE IF EXISTS month2_raw;
+CREATE TABLE month2_raw (
+    source_row   INTEGER GENERATED ALWAYS AS IDENTITY,
+    order_id     TEXT,
+    order_date   TEXT,
+    region       TEXT,
+    channel      TEXT,
+    category     TEXT,
+    units_sold   TEXT,
+    net_sales    TEXT,
+    gross_margin TEXT
+);
+
+\copy month2_raw (order_id, order_date, region, channel, category, units_sold, net_sales, gross_margin) FROM 'data/harbormart_may_2027_month2_refresh.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+SELECT count(*) AS raw_rows FROM month2_raw;
+```
+
+### Script (`sql/03_naive_load_month2_postgres.sql`)
+
+```sql
+-- Lesson 34: the naive refresh. Append the month-2 file straight into the typed table.
+-- This is expected to FAIL, and the failure is the lesson:
+-- the header says net_sales, so the contract column net_revenue is missing.
+\copy harbormart_orders (order_id, order_date, region, channel, category, units_sold, net_revenue, gross_margin) FROM 'data/harbormart_may_2027_month2_refresh.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+```
+
+### Script (`sql/07_export_clean_postgres.sql`)
+
+```sql
+-- Lesson 34: clean export of the accepted orders, same contract as Lesson 33.
+\copy (SELECT order_id, order_date, region, channel, category, units_sold, net_revenue, gross_margin FROM harbormart_orders ORDER BY order_id) TO 'exports/harbormart_orders_clean_pg.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+\copy (SELECT source_row, order_id, rule, disposition, raw_value, explanation FROM month2_exceptions ORDER BY exception_id) TO 'exports/month2_exceptions.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+```
+
+### How it works, line by line
+
+- **Baseline (`sql/00_load_baseline_postgres.sql`):** reloads the Lesson 33 ending point, Q1 plus the April batch: **204** rows, **204** distinct keys, **74,830.05**, 2027-01-01 through 2027-04-30.
+- **Control totals (`sql/01_control_totals_postgres.sql`):** `count(*)` is the row count, `count(DISTINCT order_id)` is the distinct key count, `sum(net_revenue)` is the money total, and `min`/`max(order_date)` are the date range. If distinct keys are smaller than the row count, a key is duplicated.
+- **Naive month-2 load (`scripts/show_naive_month2_failure.py`):** pandas looks up `net_revenue` by header and raises `KeyError` because the file renamed it to `net_sales`. PostgreSQL copy maps by position, so the rename does not stop it, but the currency text `$1,328.42` cannot enter `NUMERIC(12,2)` and the load stops. The baseline stays at 204.
+- **Staging (`sql/02_stage_month2_raw_postgres.sql`):** the raw file is landed as TEXT, including the renamed header, so every raw character is kept for the rules to explain.
+- **Exception table (`sql/04_build_exception_table_postgres.sql`):** each broken rule inserts a row with the rule, a plain-English explanation and a disposition. `REJECTED` rows stay out of the orders table but remain in the exception table. `ACCEPTED_LATE` rows are real orders that arrived after their month, so they are loaded and flagged. `FILE_FIXED` records the renamed column and the currency format.
+- **Fix (`sql/05_apply_month2_fix_postgres.sql`):** reads `net_sales` into `net_revenue`, removes `$` and commas with `replace`, casts to `NUMERIC(12,2)`, skips rows whose exception disposition is `REJECTED`, and loads late rows. Result: **225** orders, **90,340.27**, through 2027-05-31.
+- **Reconciliation (`sql/06_reconciliation_postgres.sql`):** 21 accepted + 5 rejected = 26 raw rows, **RECONCILED**. The 3 late rows are inside the 21 accepted rows.
+- **Workbook (`scripts/refresh_controls_workbook.py`):** the controls sheet stores the SQL-side values and calculates the workbook side with `COUNTA`, a distinct-key `SUMPRODUCT`, `SUM`, `MIN` and `MAX`. LibreOffice headless recalculates them. All six lines and the overall check say PASS.
+- **Challenge (`solution/challenge_solution.py`):** the June file renames revenue to `net_amount` and uses a decimal comma (`1.168,82`). The solution records those file-level problems, rejects 2 in-file duplicates and 1 null, accepts and flags 2 late May rows, and reconciles 14 accepted + 3 rejected = 17 raw rows. Accepted June net revenue is **8,417.43**.
+
+## Lessons 35-40 (coming as they are built)
+
+This guide grows with the course. Lessons 35-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 

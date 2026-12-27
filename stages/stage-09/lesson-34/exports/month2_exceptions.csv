@@ -1,0 +1,11 @@
+source_row,order_id,rule,disposition,raw_value,explanation
+,,RENAMED_COLUMN,FILE_FIXED,net_sales,Header says net_sales; the export contract requires net_revenue. Map net_sales -> net_revenue before loading.
+1,,CURRENCY_FORMAT,FILE_FIXED,"$1,132.34","net_sales and gross_margin contain a currency symbol and thousands separators, for example $1,328.42. Strip $ and commas, then cast to NUMERIC(12,2)."
+25,HM-4022,NULL_REQUIRED,REJECTED,(blank net_sales),"net_sales is blank, so the order has no revenue and cannot be totalled."
+26,HM-4023,NULL_REQUIRED,REJECTED,(blank region),"region is blank, so the order cannot be placed in a regional total."
+22,HM-4003,DUPLICATE_IN_FILE,REJECTED,HM-4003,order_id HM-4003 already appeared earlier in the month-2 file (source row 3). The repeat is rejected so revenue is not counted twice.
+23,HM-4007,DUPLICATE_IN_FILE,REJECTED,HM-4007,order_id HM-4007 already appeared earlier in the month-2 file (source row 7). The repeat is rejected so revenue is not counted twice.
+24,HM-3016,DUPLICATE_ALREADY_LOADED,REJECTED,HM-3016,order_id HM-3016 is already in harbormart_orders from the April refresh. Loading it again would double-count it.
+19,HM-4019,LATE_ARRIVAL,ACCEPTED_LATE,2027-04-27,"order_date 2027-04-27 is before the May 2027 month-2 window, but the row arrived in the May file. It is a real order, so it is accepted and flagged."
+20,HM-4020,LATE_ARRIVAL,ACCEPTED_LATE,2027-04-28,"order_date 2027-04-28 is before the May 2027 month-2 window, but the row arrived in the May file. It is a real order, so it is accepted and flagged."
+21,HM-4021,LATE_ARRIVAL,ACCEPTED_LATE,2027-04-30,"order_date 2027-04-30 is before the May 2027 month-2 window, but the row arrived in the May file. It is a real order, so it is accepted and flagged."
