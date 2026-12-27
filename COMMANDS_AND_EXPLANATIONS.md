@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-28 (Stages 1-7 complete). Lessons 29-40 (Stages 8-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 30-40 (Stages 8-10) will be appended as they are built.
 
 ## Contents
 
@@ -47,7 +47,9 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)
   - Lesson 27: Distributions, Mean vs Median, Segmentation & Simpson's Paradox
   - Lesson 28: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty
-- [Lessons 29-40 (coming as they are built)](#lessons-29-40-coming-as-they-are-built)
+- Stage 8: Checked AI-Assisted Analysis in 2027 (Lessons 29-32)
+  - Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction)
+- [Lessons 30-40 (coming as they are built)](#lessons-30-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -143,7 +145,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-28 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-29 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -5563,9 +5565,166 @@ ORDER BY n, arm;
 - **Spurious correlation and confounders:** `CORR(iced_coffee_sales, sunscreen_sales)` is **+0.9495** overall, but `avg_temp_c` correlates at **+0.9652** and **+0.9724** with both products. Grouping by `temp_band` holds weather roughly constant and drops the within-band correlation to **0.15-0.35**.
 - **95% confidence intervals in SQL:** the `arms` CTE computes sample size `n` and conversion rate `p` for Control and Promo; `paired` computes the difference `t.p - c.p` and standard error `SQRT(c.p*(1-c.p)/c.n + t.p*(1-t.p)/t.n)`, multiplying by `1.96` for a 95% margin of error. `Pilot_Small` (`n=40/arm`) has a **±18.58 pp** margin of error and crosses zero (**[-11.08, +26.08]**), while `Scale_Large` (`n=2,000/arm`) has a **±2.56 pp** margin of error and sits strictly above zero (**[+1.44, +6.56]**).
 
-## Lessons 29-40 (coming as they are built)
+# Stage 8: Checked AI-Assisted Analysis in 2027
 
-This guide grows with the course. Lessons 29-40 (Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+## Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction)
+
+Folder: `stages/stage-08/lesson-29/`
+
+### Commands
+
+```bash
+cd stages/stage-08/lesson-29
+duckdb -no-agent -c ".read sql/01_export_schema_only_ddl.sql"
+python3 scripts/redact_harbormart_pii.py
+python3 scripts/scan_pii_leaks.py redacted/harbormart_orders_redacted_l29.csv prompts/schema_aware_prompt.txt
+duckdb -no-agent -c ".read sql/02_verify_redaction_parity.sql"
+python3 scripts/run_schema_aware_prompt.py
+duckdb -no-agent -c ".read sql/ai_generated_region_summary.sql"
+duckdb -no-agent -c ".read sql/03_golden_answer_verification.sql"
+duckdb -no-agent -c ".read solution/challenge_solution.sql"
+python3 verify_lesson29.py
+```
+
+Expected: raw CSV triggers PII leak gate (**250** emails, **250** phones, **250** addresses); redacted CSV and schema-aware prompt scan **CLEAN (0 leaks)**; redaction parity holds (**250** orders, **40** distinct customers, **53,322.25** revenue, **25,221.84** margin, **0.00** variance); AI-generated DuckDB SQL matches the golden baseline row-for-row across all 4 regions.
+
+### Schema-only DDL extraction (`sql/01_export_schema_only_ddl.sql`)
+
+```sql
+-- Lesson 29, Script 1: Extract Schema-Only Metadata (ZERO Customer Rows, ZERO PII)
+-- Give an AI assistant exact column names, types, and non-PII domain values — never raw customer records.
+
+.mode box
+
+-- 1. Exact column names and types (schema-only DDL context)
+DESCRIBE SELECT * FROM read_csv(
+    'raw/harbormart_customers_orders_l29.csv',
+    header = true,
+    types = {'net_revenue': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+);
+
+-- 2. Safe non-PII categorical domain values & date range (zero emails, phones, names, or addresses)
+SELECT
+    COUNT(*)                              AS total_rows,
+    MIN(order_date)                       AS min_order_date,
+    MAX(order_date)                       AS max_order_date,
+    STRING_AGG(DISTINCT region, ', ' ORDER BY region)     AS valid_regions,
+    STRING_AGG(DISTINCT channel, ', ' ORDER BY channel)   AS valid_channels,
+    STRING_AGG(DISTINCT category, ', ' ORDER BY category) AS valid_categories
+FROM read_csv('raw/harbormart_customers_orders_l29.csv', header = true);
+```
+
+### Redaction control-total parity (`sql/02_verify_redaction_parity.sql`)
+
+```sql
+-- Lesson 29, Script 2: Verify Redaction Control-Total Parity ($0.00 Variance)
+-- Dropping and pseudonymizing PII must NEVER change order count, distinct customers, revenue, or margin.
+
+.mode box
+
+WITH raw_totals AS (
+    SELECT
+        'RAW_WITH_PII'                 AS source_dataset,
+        COUNT(*)                       AS orders,
+        COUNT(DISTINCT customer_id)    AS distinct_customers,
+        SUM(net_revenue)               AS total_revenue,
+        SUM(gross_margin)              AS total_margin
+    FROM read_csv(
+        'raw/harbormart_customers_orders_l29.csv',
+        header = true,
+        types = {'net_revenue': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+    )
+),
+red_totals AS (
+    SELECT
+        'REDACTED_SAFE'                AS source_dataset,
+        COUNT(*)                       AS orders,
+        COUNT(DISTINCT customer_token) AS distinct_customers,
+        SUM(net_revenue)               AS total_revenue,
+        SUM(gross_margin)              AS total_margin
+    FROM read_csv(
+        'redacted/harbormart_orders_redacted_l29.csv',
+        header = true,
+        types = {'net_revenue': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+    )
+)
+SELECT * FROM raw_totals
+UNION ALL
+SELECT * FROM red_totals
+UNION ALL
+SELECT
+    'VARIANCE (RAW - REDACTED)'        AS source_dataset,
+    r.orders - d.orders                AS orders,
+    r.distinct_customers - d.distinct_customers AS distinct_customers,
+    r.total_revenue - d.total_revenue  AS total_revenue,
+    r.total_margin - d.total_margin    AS total_margin
+FROM raw_totals r CROSS JOIN red_totals d;
+```
+
+### Golden-answer verification query (`sql/03_golden_answer_verification.sql`)
+
+```sql
+-- Lesson 29, Script 3: Known-Answer Golden Baseline for AI SQL Verification
+-- Always verify AI-generated SQL against a known-answer control check before trusting it.
+
+.mode box
+
+SELECT
+    region,
+    COUNT(*)                                                               AS order_count,
+    COUNT(DISTINCT customer_token)                                         AS distinct_customers,
+    ROUND(SUM(net_revenue), 2)                                             AS total_revenue,
+    ROUND(SUM(gross_margin), 2)                                            AS total_margin,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2)      AS margin_pct
+FROM read_csv(
+    'redacted/harbormart_orders_redacted_l29.csv',
+    header = true,
+    types = {'net_revenue': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+)
+GROUP BY region
+ORDER BY region ASC;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 29 Mini-Challenge Solution: Schema-Aware Category Margin Audit (Redacted Data)
+.mode box
+
+SELECT
+    category,
+    COUNT(*)                                                               AS order_count,
+    COUNT(DISTINCT customer_token)                                         AS distinct_customers,
+    ROUND(SUM(net_revenue), 2)                                             AS total_revenue,
+    ROUND(SUM(gross_margin), 2)                                            AS total_margin,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2)      AS margin_pct
+FROM read_csv(
+    'redacted/harbormart_orders_redacted_l29.csv',
+    header = true,
+    types = {'net_revenue': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+)
+GROUP BY category
+ORDER BY total_revenue DESC;
+```
+
+### Script (`sql/ai_generated_region_summary.sql`)
+
+```sql
+-- Generated live by schema-aware prompt (ZERO PII sent)
+.mode box
+SELECT region, COUNT(*) AS order_count, COUNT(DISTINCT customer_token) AS distinct_customers, ROUND(SUM(net_revenue), 2) AS total_revenue, ROUND(SUM(gross_margin), 2) AS total_margin, ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2) AS margin_pct FROM read_csv('redacted/harbormart_orders_redacted_l29.csv', header=true, columns={'order_id':'VARCHAR','order_date':'DATE','customer_token':'VARCHAR','region':'VARCHAR','channel':'VARCHAR','category':'VARCHAR','units':'BIGINT','net_revenue':'DECIMAL(10,2)','gross_margin':'DECIMAL(10,2)'}) GROUP BY region ORDER BY region ASC;
+```
+
+### How it works, line by line
+
+- **Schema-only context:** `DESCRIBE SELECT * FROM read_csv(..., types={'net_revenue':'DECIMAL(10,2)','gross_margin':'DECIMAL(10,2)'})` plus `STRING_AGG(DISTINCT ...)` gives an AI model exact column names, fixed-point types, and allowed categorical values with **zero customer rows**.
+- **Deterministic SHA-256 redaction:** `scripts/redact_harbormart_pii.py` drops `customer_name`, `customer_email`, `customer_phone`, and `street_address`, and hashes `customer_id` with a local salt into `ANON_...` tokens so `COUNT(DISTINCT customer_token)` still equals **40**.
+- **Pre-flight PII gate:** `scripts/scan_pii_leaks.py` scans prompts and CSVs with regexes for emails, phone numbers, and street addresses, aborting with exit code 1 before any model call if a leak is present.
+- **Local-first AI + golden reconciliation:** `scripts/run_schema_aware_prompt.py` auto-detects local Ollama (`http://127.0.0.1:11434/v1`) first or uses a configured OpenAI-compatible endpoint after the PII gate passes, saves the returned SQL, and `verify_lesson29.py` proves row-for-row equality against the golden baseline.
+
+## Lessons 30-40 (coming as they are built)
+
+This guide grows with the course. Lessons 30-40 (Stage 8 Lessons 30-32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
