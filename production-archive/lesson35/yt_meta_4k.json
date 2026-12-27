@@ -1,0 +1,17 @@
+{
+  "title": "Data Analysis 2027 — Lesson 35: Executive Dashboards & Evidence-Backed Memos",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nMay net revenue is lower than April. Is each order smaller, or are there fewer orders, and which region explains the drop?\n\nIn Lesson 35 of Data Analysis 2027 (Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards), we build on the Lesson 34 controlled refresh:\n- Choosing a few decision metrics for one executive question\n- A spreadsheet dashboard fed by SQL tables, with KPIs that tie back to control totals\n- A line chart for the monthly trend and a column chart for the April versus May comparison by region\n- An evidence link from each claim back to the query and the row count\n- A one-page memo with the finding, the numbers, the caveats, and the recommendation\n\nTimestamps:\n00:00 A Checked Table Is Not Yet a Decision\n01:06 Choosing a Few Decision Metrics\n02:10 Live: Load the Controlled Table and Read the Decision Metrics\n04:07 Live: Which Region Explains the Drop, and the Evidence Table\n06:13 Live: Dashboard Layout and KPIs That Tie Back to Control Totals\n07:55 Charts, Evidence Links, and the One-Page Memo\n09:47 Verification, the Channel Challenge, and Production Reality\n11:08 Stage 9 Continues: Lesson 36 Project 3\n\n#dataanalysis #sql #postgresql #spreadsheets #dashboard #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "executive dashboard",
+    "business memo",
+    "postgresql 19",
+    "spreadsheets",
+    "evidence",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "pinned_comment": "When May revenue falls, do you check whether orders got smaller or whether there were fewer orders? Share how you tie a dashboard KPI back to a control total, or ask your Lesson 35 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

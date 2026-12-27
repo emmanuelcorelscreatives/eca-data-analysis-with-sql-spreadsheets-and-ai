@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.600
+Welcome back, I'm Emmanuel Corels. Lesson 34 left us with a checked table. 225 orders,
+
+00:00:08.220 --> 00:00:18.240
+225 distinct keys, and $90,340.27 of net revenue from the 1st of January through the 31st of May.
+
+00:00:19.160 --> 00:00:24.680
+That table is trustworthy. It is not yet a decision. An executive does not want 225
+
+00:00:25.400 --> 00:00:30.620
+rows. An executive wants an answer to one question. Today the question is this.
+
+00:00:31.360 --> 00:00:36.880
+May net revenue is lower than April. Is each order smaller, or are there fewer orders,
+
+00:00:37.420 --> 00:00:42.580
+and which region explains the drop? Lesson 35 designs a focused executive dashboard,
+
+00:00:43.200 --> 00:00:46.460
+and an evidence-backed business memo on top of that controlled refresh.
+
+00:00:47.220 --> 00:00:51.740
+We will choose a few decision metrics, lay them out in a spreadsheet fed by SQL,
+
+00:00:52.540 --> 00:00:57.200
+tie every KPI back to the control totals, choose the chart that fits each question,
+
+00:00:57.680 --> 00:01:02.280
+link every claim to its query and row count, and write a one-page memo with the finding,
+
+00:01:02.800 --> 00:01:08.300
+the numbers, the caveats, and the recommendation. Start with the question, not with the chart.
+
+00:01:09.080 --> 00:01:13.400
+If the question is whether each order got smaller, we need average order value.
+
+00:01:14.060 --> 00:01:17.980
+If the question is whether there were fewer orders, we need the order count.
+
+00:01:18.620 --> 00:01:22.700
+And we still need net revenue, because that is a number leadership noticed.
+
+00:01:23.560 --> 00:01:30.040
+Three metrics and no more answer this question. A dashboard that shows every column in the table
+
+00:01:30.040 --> 00:01:35.760
+forces the reader to do the analysis again. A focused dashboard does that analysis once,
+
+00:01:36.240 --> 00:01:42.080
+and shows only the measures that change the decision. There is a simple test for each metric
+
+00:01:42.080 --> 00:01:47.900
+ask. If this number moved, would the recommendation change? If the answer is no,
+
+00:01:48.440 --> 00:01:52.800
+leave it off the executive page. Channel and category can wait for the challenge.
+
+00:01:53.660 --> 00:01:58.620
+The control totals stay on the page, not as a decision metric, but as the proof that the
+
+00:01:58.620 --> 00:02:03.320
+dashboard is reading the checked table. So the decision metrics are monthly net revenue,
+
+00:02:04.000 --> 00:02:09.500
+the monthly order count, and the monthly average order value, plus the April to May change by region.
+
+00:02:10.140 --> 00:02:15.900
+Let us run this live. All of the lab files for this lesson live in the lesson 35 lab folder of
+
+00:02:15.900 --> 00:02:22.240
+the course resources. So you can run every command yourself. First, we reset the lab with bash scripts
+
+00:02:22.780 --> 00:02:29.980
+slash reset lab dot sh. That loads the lesson 34 controlled export into PostgreSQL 19.
+
+00:02:30.820 --> 00:02:36.180
+Exports the dashboard tables and rebuilds the workbook. Now read the control totals with p
+
+00:02:36.180 --> 00:02:45.380
+SQL dash D, HarborMart L 35 dash F SQL slash 01 control totals PostgreSQL .sql. Count
+
+00:02:45.380 --> 00:02:54.800
+star is the row count 225 count distinct order ID is also 225. So no key is repeated. The sum of net
+
+00:02:54.800 --> 00:03:02.860
+revenue is 90,340.27. The first order date is the first of January, and the last is the 31st of May.
+
+00:03:03.500 --> 00:03:08.880
+Every KPI we put on the dashboard must tie back to these four controls. Next, the monthly decision
+
+00:03:08.880 --> 00:03:17.860
+metrics with p SQL dash D HarborMart L 35 dash F SQL slash 02 monthly decision metrics PostgreSQL
+
+00:03:17.860 --> 00:03:24.220
+.sql read the select list line by line to chart of order date with the pattern year and month
+
+00:03:24.220 --> 00:03:31.720
+turns each date into a month label such as 2027 dash 04 count star counts the orders in that
+
+00:03:31.720 --> 00:03:37.620
+month. Some of net revenue adds the money round of that sum divided by the count to two decimal
+
+00:03:37.620 --> 00:03:46.460
+places is the average order value puts the months in calendar order. April has 27 orders and 17,209.73
+
+00:03:47.080 --> 00:03:56.800
+of net revenue. So the average order is 637.40 May has 18 orders and 13,379.69. So the average
+
+00:03:56.800 --> 00:04:04.620
+order is 743.32 revenue fell and the order count fell but the average order rose smaller. May is
+
+00:04:04.620 --> 00:04:11.100
+lower because there were fewer orders. Now ask which region explains the drop with p SQL dash D
+
+00:04:11.680 --> 00:04:22.260
+HarborMart L 35 dash F SQL slash 03 region April May PostgreSQL .sql. This query uses conditional
+
+00:04:22.260 --> 00:04:29.460
+aggregation count star filter where the order date is on or after the first of April and before the
+
+00:04:29.460 --> 00:04:36.400
+first of May counts April orders for that region. The matching sum filter adds April revenue. The
+
+00:04:36.400 --> 00:04:43.280
+same pair with May dates counts and sums may COALESCE turns a missing month into zero. So a
+
+00:04:43.280 --> 00:04:48.900
+region with no orders in one month still appears. The last column subtracts April revenue from
+
+00:04:48.900 --> 00:04:54.600
+May revenue and that difference is the revenue change. Order by revenue change puts the largest
+
+00:04:54.600 --> 00:05:02.580
+drop first. East changed by minus 4,500.96 from 10 orders to 4. South and West moved only a little.
+
+00:05:03.400 --> 00:05:13.200
+North rose by 1,450.68. The regional changes add up to minus 3,830.04 which is exactly May minus April.
+
+00:05:13.920 --> 00:05:19.800
+East fell by more than the net drop because North rose and offset part of it. Next the evidence
+
+00:05:19.800 --> 00:05:29.140
+table with p SQL dash D HarborMart L 35 dash F SQL slash 04 evidence claims PostgreSQL .sql.
+
+00:05:29.600 --> 00:05:35.720
+Each row is one claim. It stores the claim text, the number of source rows behind it and the SQL
+
+00:05:35.720 --> 00:05:43.600
+file that produce those rows. The control claim uses 225 source rows. April uses 27. May uses 18.
+
+00:05:44.540 --> 00:05:50.120
+East uses 14 East rows across April and May. A claim with no query and no row count is not ready
+
+00:05:50.120 --> 00:05:59.580
+for the memo. Finally export the SQL fed tables with p SQL dash D HarborMart L 35 dash F SQL slash 05
+
+00:05:59.580 --> 00:06:05.240
+export dashboard tables PostgreSQL .sql. The monthly metrics, the region comparison
+
+00:06:05.980 --> 00:06:11.400
+and the order rows are written as CSV files. So the spreadsheet reads SQL output instead of a
+
+00:06:11.400 --> 00:06:17.320
+pasted copy. Now build the dashboard with Python 3 script slash build executive dashboard dot
+
+00:06:17.320 --> 00:06:25.160
+py. The script uses openpyxl. It reads the three exported CSV files and writes one workbook.
+
+00:06:25.880 --> 00:06:31.460
+The order sheet holds every control order. The monthly sheet holds the monthly decision metrics.
+
+00:06:32.400 --> 00:06:38.340
+The region compares sheet holds April and May by region. The dashboard sheet is the executive page.
+
+00:06:38.920 --> 00:06:44.060
+Read this formulas because a typed number can drift away from the data while a formula cannot.
+
+00:06:44.920 --> 00:06:52.260
+The control rows tile counts the order IDs on the order sheet and it shows 225. The control net
+
+00:06:52.260 --> 00:07:01.020
+revenue tile sums net revenue on the order sheet and it shows 90,340.27. April net revenue looks up
+
+00:07:01.020 --> 00:07:06.860
+April on the monthly sheet and May net revenue looks up May. The change tile subtracts April
+
+00:07:06.860 --> 00:07:14.480
+from May and it shows minus 3830.04. The ties to control tile compares the sum of the monthly
+
+00:07:14.480 --> 00:07:20.780
+revenue with the control revenue. If they match, it says pass. April orders and May orders come
+
+00:07:20.780 --> 00:07:27.580
+from the monthly sheet 27 and 18. The average order tiles divide revenue by orders. The
+
+00:07:27.580 --> 00:07:32.900
+east change looks up east on the region compares sheet. Then LibreOffice recalculates the workbook
+
+00:07:32.900 --> 00:07:39.080
+headlessly so the saved file holds the calculated values, not just the formulas. The layout is
+
+00:07:39.080 --> 00:07:45.200
+deliberate. The question is the title. The control totals sit on the first row of tiles so the
+
+00:07:45.200 --> 00:07:49.840
+reader sees the proof before the comparison. The decision metrics sit on the second row.
+
+00:07:49.840 --> 00:07:54.420
+The charts sit underneath, each with a caption that says which question it answers.
+
+00:07:55.140 --> 00:08:00.580
+Choose the chart for the question, not for decoration. Net revenue across five months is a
+
+00:08:00.580 --> 00:08:06.680
+trend over time so it is a line chart. The eye follows the line from January to May and sees the
+
+00:08:06.680 --> 00:08:13.040
+decline into May. April versus May by region is a comparison of categories so it is a clustered
+
+00:08:13.040 --> 00:08:20.240
+column chart. Each region has two columns, April and May side by side. East is the pair where May
+
+00:08:20.240 --> 00:08:26.000
+is much shorter than April. North is the pair where May is taller. A pie chart would hide that
+
+00:08:26.000 --> 00:08:30.480
+comparison and a line chart by region would pretend the regions are points on the timeline.
+
+00:08:31.420 --> 00:08:36.560
+Now the evidence sheet. Each claim points at the dashboard formula, the number of source rows
+
+00:08:36.560 --> 00:08:42.040
+and the SQL file. The check column compares the dashboard value with the SQL value.
+
+00:08:42.040 --> 00:08:50.580
+All six claims control. April may change east and average order value say tied. That is the
+
+00:08:50.580 --> 00:08:56.460
+evidence link. A reader can go from the sentence to the tile to the query and to the row count.
+
+00:08:57.200 --> 00:09:03.140
+Then the memo. It is one page and it has four parts. The finding may net revenue fell because
+
+00:09:03.140 --> 00:09:08.140
+there were fewer orders not because orders got smaller and the drop is concentrated in east.
+
+00:09:08.140 --> 00:09:22.860
+The numbers April 27 orders and 17,209.73 May 18 orders and 13,379.69. The change is minus 3830.04.
+
+00:09:23.320 --> 00:09:30.580
+East change by minus 4,500.96. The caveats. April and May have fewer orders than the earlier months.
+
+00:09:31.140 --> 00:09:36.400
+North rose and offsets part of the east drop and this memo does not explain why east orders fell.
+
+00:09:36.400 --> 00:09:42.680
+The recommendation review east order volume for May before changing prices. Average order value
+
+00:09:42.680 --> 00:09:49.860
+rows so a price cut is not supported by these numbers. Run python 3 verify lesson 35 dot py.
+
+00:09:50.840 --> 00:09:58.000
+It resets the lab, checks the four control totals, checks April and May orders, revenue and average
+
+00:09:58.000 --> 00:10:03.660
+order value. Checks that the monthly revenue sums to the control total, checks the east change
+
+00:10:04.220 --> 00:10:07.460
+and checks that the regional changes add up to the April to May change.
+
+00:10:08.240 --> 00:10:13.120
+Then it opens the recalculated workbook and checks every dashboard tile. The PASS result,
+
+00:10:13.780 --> 00:10:19.120
+the two charts and the six TIED evidence checks. It also checks that the memo contains the finding,
+
+00:10:19.540 --> 00:10:25.280
+the numbers, the caveats, the recommendation and the source query. The challenge asks a second
+
+00:10:25.280 --> 00:10:31.140
+question. Did the May drop come from one sales channel? The channel query compares April and May
+
+00:10:31.140 --> 00:10:40.500
+for web, mobile and store. Store has the largest drop, minus 2310.36. Mobile also fell. Web rows
+
+00:10:40.500 --> 00:10:49.800
+by 389.28. The three channel changes sum to minus 3830.04. The same dashboard change. So the drop is
+
+00:10:49.800 --> 00:10:55.460
+shared by store and mobile and it is not a web problem. A production reality check. A dashboard
+
+00:10:55.460 --> 00:11:00.600
+can look polished and still be wrong if a KPI was typed by hand or if a claim has no query
+
+00:11:00.600 --> 00:11:05.880
+behind it. Keep the control tie and the evidence link on the page and a reviewer can check the
+
+00:11:05.880 --> 00:11:11.440
+memo without rebuilding the analysis. You have turned a checked table into a focused executive
+
+00:11:11.440 --> 00:11:17.980
+dashboard and a one page memo with every claim tied to its query and row count. Next,
+
+00:11:18.360 --> 00:11:24.320
+lesson 36 is project three. Publish a review ready interactive retail dashboard and stakeholder
+
+00:11:24.320 --> 00:11:30.620
+brief. Keep the decision question, the control totals and the evidence links beside every dashboard
+
+00:11:31.200 --> 00:11:32.820
+and I will see you in the next lesson.

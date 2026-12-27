@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson35/audio/lesson35_master.wav",
+  "audio_dur": 693.3617,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson35/lesson35_4k.mp4",
+  "master": null,
+  "total_frames": 20801,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 693.3667,
+      "frames": 20801
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 66.2,
+      "frame_start": 0,
+      "frame_end": 1986,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back i'm"
+    },
+    {
+      "idx": 1,
+      "start": 66.2,
+      "end": 130.14,
+      "frame_start": 1986,
+      "frame_end": 3904,
+      "placed_start": 66.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "start with the"
+    },
+    {
+      "idx": 2,
+      "start": 130.14,
+      "end": 247.0,
+      "frame_start": 3904,
+      "frame_end": 7410,
+      "placed_start": 130.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 247.0,
+      "end": 372.66,
+      "frame_start": 7410,
+      "frame_end": 11180,
+      "placed_start": 247.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now ask which"
+    },
+    {
+      "idx": 4,
+      "start": 372.66,
+      "end": 475.14,
+      "frame_start": 11180,
+      "frame_end": 14254,
+      "placed_start": 372.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "now build the"
+    },
+    {
+      "idx": 5,
+      "start": 475.14,
+      "end": 586.5,
+      "frame_start": 14254,
+      "frame_end": 17595,
+      "placed_start": 475.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "choose the chart"
+    },
+    {
+      "idx": 6,
+      "start": 586.5,
+      "end": 668.46,
+      "frame_start": 17595,
+      "frame_end": 20054,
+      "placed_start": 586.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "ron python 3"
+    },
+    {
+      "idx": 7,
+      "start": 668.46,
+      "end": 693.362,
+      "frame_start": 20054,
+      "frame_end": 20801,
+      "placed_start": 668.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "you have turned"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 20306,
+    "copied_frames": 495
+  }
+}

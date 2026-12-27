@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 66.2,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s02_prep.mp4",
+      "start": 66.2,
+      "end": 130.14,
+      "transition": "wipeleft",
+      "cue_phrase": "start with the",
+      "cue_time": 66.2
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s03_prep.mp4",
+      "start": 130.14,
+      "end": 247.0,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 130.14
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s04_prep.mp4",
+      "start": 247.0,
+      "end": 372.66,
+      "transition": "smoothright",
+      "cue_phrase": "now ask which",
+      "cue_time": 247.0
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s05_prep.mp4",
+      "start": 372.66,
+      "end": 475.14,
+      "transition": "wiperight",
+      "cue_phrase": "now build the",
+      "cue_time": 372.66
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s06_prep.mp4",
+      "start": 475.14,
+      "end": 586.5,
+      "transition": "circleopen",
+      "cue_phrase": "choose the chart",
+      "cue_time": 475.14
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/s07_prep.mp4",
+      "start": 586.5,
+      "end": 668.46,
+      "transition": "slideup",
+      "cue_phrase": "ron python 3",
+      "cue_time": 586.5
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson35/scenes/prepped/outro_4k.mp4",
+      "start": 668.46,
+      "end": 693.362,
+      "transition": "fadeblack",
+      "cue_phrase": "you have turned",
+      "cue_time": 668.46
+    }
+  ],
+  "audio_duration": 693.362
+}
