@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-25 (Stages 1-6 + Stage 7 Lesson 25). Lessons 26-40 (Stages 7-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-26 (Stages 1-6 + Stage 7 Lessons 25-26). Lessons 27-40 (Stages 7-10) will be appended as they are built.
 
 ## Contents
 
@@ -44,7 +44,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 24: Project 2: Deliver a Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
 - Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment (Lessons 25-28)
   - Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS
-- [Lessons 26-40 (coming as they are built)](#lessons-26-40-coming-as-they-are-built)
+  - Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)
+- [Lessons 27-40 (coming as they are built)](#lessons-27-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -140,7 +141,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-25 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-26 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -4952,9 +4953,201 @@ FROM orders;
 - **Nested JSON structs:** `read_json` automatically infers `shipping_meta` as `STRUCT(carrier VARCHAR, expedited BOOLEAN)`, letting SQL filter `WHERE shipping_meta.expedited = true` and group by `shipping_meta.carrier` with dot notation (**63** orders, **9,013.82** revenue, **4,580.82** margin).
 - **Why columnar Parquet beats CSV:** exporting 50,000 event rows with `COPY ... (FORMAT PARQUET, COMPRESSION ZSTD)` shrinks **4.99 MB** CSV down to **94.1 KB** (53x smaller), and projection pushdown reads only `category` and `net_amount`, skipping `extra_payload` completely.
 
-## Lessons 26-40 (coming as they are built)
+## Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)
 
-This guide grows with the course. Lessons 26-40 (Stage 7 Lessons 26-28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Folder: `stages/stage-07/lesson-26/`
+
+### Commands
+
+```bash
+cd stages/stage-07/lesson-26
+psql -d harbormart -f sql/01_setup_pg19_bridge_schema.sql
+duckdb -no-agent -c ".read sql/02_duckdb_pg_attach_bridge.sql"
+duckdb -no-agent -c ".read sql/03_copy_pipeline_and_parity.sql"
+duckdb -no-agent -c ".read solution/challenge_solution.sql"
+python3 verify_lesson26.py
+```
+
+Expected: 249 orders, **10** NULL-region orders (**796.73**), **45,095.24** net revenue, **25,136.24** gross margin across PG19 raw orders, PG19 `channel_region_mart`, and local ZSTD Parquet (**0.00** variance).
+
+### Zero-ETL ATTACH bridge, type mapping and NULL trap (`sql/02_duckdb_pg_attach_bridge.sql`)
+
+```sql
+-- Stage 7, Lesson 26: Zero-ETL ATTACH Bridge, Type Mapping & NULL-Handling Trap
+LOAD postgres;
+ATTACH 'dbname=harbormart host=/var/run/postgresql' AS pg (TYPE POSTGRES, READ_ONLY);
+
+-- 1. LIVE TYPE MAPPING CHECK: DuckDB maps PG19 NUMERIC(10,2) directly to exact DECIMAL(10,2)
+DESCRIBE SELECT order_id, order_date, region, units, net_amount, gross_margin
+FROM pg.lesson26.orders;
+
+-- 2. EXPORT LIVE PG19 TABLE TO PARQUET (preserves DECIMAL + true SQL NULLs) vs CSV
+COPY (SELECT * FROM pg.lesson26.orders) TO 'exports/orders_from_pg.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);
+COPY (SELECT * FROM pg.lesson26.orders) TO 'exports/orders_from_pg.csv' (HEADER, DELIMITER ',');
+
+-- 3. FAILURE-FIRST NULL TRAP: CSV read with nullstr='__NONE__' turns empty '' into phantom strings (0 NULLs!)
+SELECT 'PARQUET_TRUE_NULLS' AS check_name,
+       COUNT(*) AS total_orders,
+       COUNT(*) FILTER (WHERE region IS NULL) AS null_region_orders,
+       ROUND(SUM(net_amount) FILTER (WHERE region IS NULL), 2) AS null_region_rev
+FROM read_parquet('exports/orders_from_pg.parquet')
+UNION ALL
+SELECT 'CSV_BROKEN_NULLSTR',
+       COUNT(*),
+       COUNT(*) FILTER (WHERE region IS NULL),
+       COALESCE(ROUND(SUM(net_amount) FILTER (WHERE region IS NULL), 2), 0.00)
+FROM read_csv('exports/orders_from_pg.csv', header=true, nullstr='__NONE__', types={'net_amount':'DECIMAL(10,2)'});
+
+-- 4. CROSS-ENGINE JOIN: Live PostgreSQL 19 orders joined to local CSV regions in one SQL query!
+SELECT
+    COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+    COUNT(*) AS orders,
+    ROUND(SUM(o.net_amount), 2) AS net_rev,
+    ROUND(SUM(o.gross_margin), 2) AS gross_margin
+FROM pg.lesson26.orders o
+LEFT JOIN read_csv('raw/harbormart_regions_l26.csv', header=true) r
+  ON r.region = o.region
+GROUP BY 1
+ORDER BY net_rev DESC;
+```
+
+### Bidirectional write-back pipeline and 3-way parity (`sql/03_copy_pipeline_and_parity.sql`)
+
+```sql
+-- Stage 7, Lesson 26: Bidirectional Bridge Pipeline (DuckDB -> PG19 Mart + Parquet) & 3-Way Parity
+LOAD postgres;
+ATTACH 'dbname=harbormart host=/var/run/postgresql' AS pg (TYPE POSTGRES);
+
+-- 1. Build clean channel-region mart from Parquet snapshot and write back to PG19 + Parquet
+DELETE FROM pg.lesson26.channel_region_mart;
+
+INSERT INTO pg.lesson26.channel_region_mart
+SELECT
+    channel,
+    COALESCE(region, 'Unassigned') AS region_clean,
+    COUNT(*)::INT AS orders,
+    ROUND(SUM(net_amount), 2) AS net_rev,
+    ROUND(SUM(gross_margin), 2) AS gross_margin,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS margin_pct
+FROM read_parquet('exports/orders_from_pg.parquet')
+GROUP BY 1, 2;
+
+COPY (SELECT * FROM pg.lesson26.channel_region_mart ORDER BY net_rev DESC)
+TO 'exports/channel_region_mart.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);
+
+-- 2. 3-WAY CONTROL-TOTAL PARITY GATE (PG19 Raw vs PG19 Mart vs Local Parquet)
+WITH parity AS (
+    SELECT 'PG19_RAW_ORDERS' AS source, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS net_rev, ROUND(SUM(gross_margin), 2) AS gross_margin
+    FROM pg.lesson26.orders
+    UNION ALL
+    SELECT 'PG19_MART_TABLE', SUM(orders), ROUND(SUM(net_rev), 2), ROUND(SUM(gross_margin), 2)
+    FROM pg.lesson26.channel_region_mart
+    UNION ALL
+    SELECT 'LOCAL_PARQUET_MART', SUM(orders), ROUND(SUM(net_rev), 2), ROUND(SUM(gross_margin), 2)
+    FROM read_parquet('exports/channel_region_mart.parquet')
+)
+SELECT
+    source,
+    orders,
+    net_rev,
+    gross_margin,
+    ROUND(net_rev - 45095.24, 2) AS rev_variance,
+    ROUND(gross_margin - 25136.24, 2) AS margin_variance
+FROM parity;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Stage 7, Lesson 26 Mini-Challenge Solution (DuckDB -> PG19 READ_ONLY ATTACH)
+LOAD postgres;
+ATTACH 'dbname=harbormart host=/var/run/postgresql' AS pg (TYPE POSTGRES, READ_ONLY);
+
+WITH cat_audit AS (
+    SELECT
+        category,
+        COUNT(*) AS orders,
+        COUNT(*) FILTER (WHERE region IS NULL) AS null_region_orders,
+        ROUND(SUM(net_amount), 2) AS net_rev,
+        ROUND(SUM(gross_margin), 2) AS gross_margin
+    FROM pg.lesson26.orders
+    GROUP BY category
+)
+SELECT
+    category,
+    orders,
+    null_region_orders,
+    net_rev,
+    gross_margin,
+    SUM(orders) OVER () AS total_orders,
+    SUM(null_region_orders) OVER () AS total_null_regions,
+    ROUND(SUM(net_rev) OVER (), 2) AS total_rev
+FROM cat_audit
+ORDER BY net_rev DESC;
+```
+
+### Script (`sql/01_setup_pg19_bridge_schema.sql`)
+
+```sql
+-- Stage 7, Lesson 26: PostgreSQL 19 Source & Target Mart Schema for DuckDB Bridge
+CREATE SCHEMA IF NOT EXISTS lesson26;
+SET search_path TO lesson26, public;
+
+DROP TABLE IF EXISTS channel_region_mart CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS regions CASCADE;
+
+CREATE TABLE regions (
+    region TEXT PRIMARY KEY,
+    region_manager TEXT NOT NULL,
+    warehouse_hub TEXT NOT NULL
+);
+
+CREATE TABLE orders (
+    order_id TEXT PRIMARY KEY,
+    order_date DATE NOT NULL,
+    order_month TEXT NOT NULL,
+    region TEXT,
+    channel TEXT NOT NULL,
+    category TEXT NOT NULL,
+    sku_id TEXT NOT NULL,
+    sku_name TEXT NOT NULL,
+    units INT NOT NULL,
+    net_amount NUMERIC(10,2) NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL,
+    cogs NUMERIC(10,2) NOT NULL,
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE channel_region_mart (
+    channel TEXT NOT NULL,
+    region_clean TEXT NOT NULL,
+    orders INT NOT NULL,
+    net_rev NUMERIC(12,2) NOT NULL,
+    gross_margin NUMERIC(12,2) NOT NULL,
+    margin_pct NUMERIC(6,2)
+);
+
+\copy regions FROM 'raw/harbormart_regions_l26.csv' CSV HEADER
+\copy orders FROM 'raw/harbormart_orders_l26.csv' CSV HEADER
+
+SELECT COUNT(*) AS orders,
+       COUNT(*) FILTER (WHERE region IS NULL) AS null_region_orders,
+       ROUND(SUM(net_amount), 2) AS net_rev,
+       ROUND(SUM(gross_margin), 2) AS gross_margin
+FROM orders;
+```
+
+### How it works, line by line
+
+- **Live `ATTACH` connection:** `LOAD postgres; ATTACH 'dbname=harbormart host=/var/run/postgresql' AS pg (TYPE POSTGRES, READ_ONLY);` connects DuckDB 2.0.1 LTS straight to PostgreSQL 19 over the local Linux Unix socket. `READ_ONLY` prevents accidental writes during exploration, and `DESCRIBE` confirms PostgreSQL `NUMERIC(10,2)` maps directly to exact DuckDB `DECIMAL(10,2)`.
+- **Parquet vs CSV NULL-handling trap:** HarborMart has **10** orders with a SQL `NULL` region (**796.73**). Exporting to ZSTD Parquet preserves all 10 true SQL `NULL`s via Parquet's binary validity bitmap, whereas reading an exported CSV with a mismatched `nullstr` silently turns blank fields into empty strings (`0` NULLs detected, hiding 796.73 without throwing an error).
+- **Cross-engine join:** `FROM pg.lesson26.orders o LEFT JOIN read_csv('raw/harbormart_regions_l26.csv', header=true) r ON r.region = o.region` joins a live PostgreSQL 19 table to a local CSV file in a single query with zero database upload.
+- **Bidirectional write-back & 3-way parity:** attaching PG19 read-write lets DuckDB aggregate `orders_from_pg.parquet` and run `INSERT INTO pg.lesson26.channel_region_mart` plus `COPY ... TO 'exports/channel_region_mart.parquet'`. The 3-way `UNION ALL` proves PG19 Raw, PG19 Mart, and Local Parquet all equal **249** orders, **45,095.24** net revenue, and **25,136.24** gross margin (**0.00** variance).
+
+## Lessons 27-40 (coming as they are built)
+
+This guide grows with the course. Lessons 27-40 (Stage 7 Lessons 27-28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
