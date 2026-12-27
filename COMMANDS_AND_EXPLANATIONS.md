@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-27 (Stages 1-6 + Stage 7 Lessons 25-27). Lessons 28-40 (Stages 7-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-28 (Stages 1-7 complete). Lessons 29-40 (Stages 8-10) will be appended as they are built.
 
 ## Contents
 
@@ -46,7 +46,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS
   - Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)
   - Lesson 27: Distributions, Mean vs Median, Segmentation & Simpson's Paradox
-- [Lessons 28-40 (coming as they are built)](#lessons-28-40-coming-as-they-are-built)
+  - Lesson 28: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty
+- [Lessons 29-40 (coming as they are built)](#lessons-29-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -142,7 +143,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-27 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-28 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -5368,9 +5369,203 @@ ORDER BY variant DESC;
 - **Simpson's Paradox:** the naive `GROUP BY variant` shows New_Checkout at **25.0%** versus Old_Checkout at **35.0%**. Grouping by `device_segment, variant` reverses the story: New_Checkout wins by **+5.00 pp** on Desktop (**45.0%** vs **40.0%**) and by **+5.00 pp** on Mobile (**20.0%** vs **15.0%**). `SUM(sessions) OVER (PARTITION BY variant)` exposes the confounder: Old_Checkout is 80% Desktop, New_Checkout is 80% Mobile.
 - **Mix-adjusted rate:** `device_weights` computes each device's share of all sessions (50/50). `seg_rates` computes each variant's rate inside each device. `SUM(seg_rate * combined_weight)` puts both variants on the same mix: Old_Checkout **27.5%**, New_Checkout **32.5%**, recovering the true **+5.00 pp** lift.
 
-## Lessons 28-40 (coming as they are built)
+## Lesson 28: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty
 
-This guide grows with the course. Lessons 28-40 (Stage 7 Lesson 28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Folder: `stages/stage-07/lesson-28/`
+
+### Commands
+
+```bash
+cd stages/stage-07/lesson-28
+duckdb -no-agent -c ".read sql/01_fair_period_comparisons.sql"
+duckdb -no-agent -c ".read sql/02_correlation_vs_causation.sql"
+duckdb -no-agent -c ".read sql/03_uncertainty_and_confidence_intervals.sql"
+duckdb -no-agent -c ".read solution/challenge_solution.sql"
+python3 verify_lesson28.py
+```
+
+Expected: raw totals show fake **-8.04%** (Feb 28d) and **-35.0%** (Mar 18d partial) drops, while daily run-rate (**+1.81% / +1.11%**) and 4/7 Weekday + 3/7 Weekend standardized rate (**+2.85% / +2.89%**) prove steady growth. Overall `CORR(iced_coffee_sales, sunscreen_sales)` = **+0.9495** collapses to **0.15-0.35** inside temperature bands. Promo A/B: `Pilot_Small` (**n=40/arm**, +7.50 pp, 95% CI **[-11.08, +26.08]**) is inconclusive, while `Scale_Large` (**n=2,000/arm**, +4.00 pp, 95% CI **[+1.44, +6.56]**) is a statistically clear win.
+
+### Fair period comparisons (`sql/01_fair_period_comparisons.sql`)
+
+```sql
+-- Lesson 28, Script 1: Fair Period Comparisons in DuckDB 2.0 LTS
+-- Why raw month totals mislead (31d vs 28d vs 18d partial) and how run-rates, MTD, and weekday-weighting fix them.
+
+.mode box
+
+-- 1. NAIVE MONTH TOTALS vs DAILY RUN-RATE (fixes 31d vs 28d vs 18d partial month!)
+WITH monthly AS (
+    SELECT
+        sale_month,
+        COUNT(*)                                         AS days_in_data,
+        SUM(CASE WHEN day_type = 'Weekend' THEN 1 ELSE 0 END) AS weekend_days,
+        ROUND(SUM(daily_revenue), 2)                     AS raw_total_revenue,
+        ROUND(SUM(daily_revenue) / COUNT(*), 2)          AS daily_run_rate
+    FROM read_csv('raw/harbormart_daily_sales_l28.csv', header = true)
+    GROUP BY sale_month
+)
+SELECT
+    sale_month,
+    days_in_data,
+    weekend_days,
+    raw_total_revenue,
+    ROUND(100.0 * (raw_total_revenue / LAG(raw_total_revenue) OVER (ORDER BY sale_month) - 1), 2) AS naive_mom_pct,
+    daily_run_rate,
+    ROUND(100.0 * (daily_run_rate / LAG(daily_run_rate) OVER (ORDER BY sale_month) - 1), 2)       AS run_rate_mom_pct
+FROM monthly
+ORDER BY sale_month;
+
+-- 2. LIKE-FOR-LIKE MTD (Days 1-18 across Jan, Feb, and Mar) + WEEKDAY-STANDARDIZED RATE (4/7 Weekday + 3/7 Weekend)
+WITH mtd AS (
+    SELECT
+        sale_month,
+        COUNT(*)                        AS mtd_days,
+        ROUND(SUM(daily_revenue), 2)    AS mtd_1_to_18_rev
+    FROM read_csv('raw/harbormart_daily_sales_l28.csv', header = true)
+    WHERE day_of_month <= 18
+    GROUP BY sale_month
+),
+day_type_avg AS (
+    SELECT
+        sale_month,
+        AVG(CASE WHEN day_type = 'Weekday' THEN daily_revenue END) AS wkdy_avg,
+        AVG(CASE WHEN day_type = 'Weekend' THEN daily_revenue END) AS wknd_avg
+    FROM read_csv('raw/harbormart_daily_sales_l28.csv', header = true)
+    GROUP BY sale_month
+)
+SELECT
+    m.sale_month,
+    m.mtd_days,
+    m.mtd_1_to_18_rev,
+    ROUND(100.0 * (m.mtd_1_to_18_rev / LAG(m.mtd_1_to_18_rev) OVER (ORDER BY m.sale_month) - 1), 2) AS mtd_mom_pct,
+    ROUND((4.0 / 7.0) * d.wkdy_avg + (3.0 / 7.0) * d.wknd_avg, 2)                                   AS std_daily_rate,
+    ROUND(100.0 * (((4.0/7.0)*d.wkdy_avg + (3.0/7.0)*d.wknd_avg)
+          / LAG((4.0/7.0)*d.wkdy_avg + (3.0/7.0)*d.wknd_avg) OVER (ORDER BY m.sale_month) - 1), 2)  AS std_rate_mom_pct
+FROM mtd m
+JOIN day_type_avg d ON d.sale_month = m.sale_month
+ORDER BY m.sale_month;
+```
+
+### Correlation vs causation and confounders (`sql/02_correlation_vs_causation.sql`)
+
+```sql
+-- Lesson 28, Script 2: Correlation vs Causation & Confounders in DuckDB 2.0 LTS
+-- Overall correlation r > +0.90 between iced coffee and sunscreen collapses to ~0 once we control for temperature.
+
+.mode box
+
+-- 1. OVERALL (UNCONTROLLED) CORRELATIONS: looks like iced coffee and sunscreen move together!
+SELECT
+    COUNT(*)                                                  AS obs_days,
+    ROUND(CORR(iced_coffee_sales, sunscreen_sales), 4)        AS r_coffee_vs_sunscreen,
+    ROUND(CORR(avg_temp_c, iced_coffee_sales), 4)             AS r_temp_vs_coffee,
+    ROUND(CORR(avg_temp_c, sunscreen_sales), 4)               AS r_temp_vs_sunscreen
+FROM read_csv('raw/harbormart_marketing_weather_l28.csv', header = true);
+
+-- 2. STRATIFIED BY CONFOUNDER (temp_band): inside each band, the spurious correlation disappears!
+SELECT
+    temp_band,
+    COUNT(*)                                                  AS obs_days,
+    ROUND(AVG(avg_temp_c), 1)                                 AS mean_temp_c,
+    ROUND(AVG(iced_coffee_sales), 2)                          AS mean_coffee,
+    ROUND(AVG(sunscreen_sales), 2)                            AS mean_sunscreen,
+    ROUND(CORR(iced_coffee_sales, sunscreen_sales), 4)        AS within_band_corr
+FROM read_csv('raw/harbormart_marketing_weather_l28.csv', header = true)
+GROUP BY temp_band
+ORDER BY temp_band;
+```
+
+### Communicating uncertainty with 95% confidence intervals (`sql/03_uncertainty_and_confidence_intervals.sql`)
+
+```sql
+-- Lesson 28, Script 3: Communicating Uncertainty — Sample Size & 95% Confidence Intervals
+-- Why a +7.50 pp lift on n=40/arm is noise, while a +4.00 pp lift on n=2,000/arm is a clear win.
+
+.mode box
+
+WITH arms AS (
+    SELECT
+        experiment_name,
+        arm,
+        COUNT(*)                         AS n,
+        SUM(converted)                   AS conv,
+        AVG(converted)                   AS p
+    FROM read_csv('raw/harbormart_promo_ab_l28.csv', header = true)
+    GROUP BY experiment_name, arm
+),
+paired AS (
+    SELECT
+        c.experiment_name,
+        c.n                                                               AS n_per_arm,
+        ROUND(100.0 * c.p, 2)                                             AS control_pct,
+        ROUND(100.0 * t.p, 2)                                             AS promo_pct,
+        ROUND(100.0 * (t.p - c.p), 2)                                     AS lift_pp,
+        ROUND(100.0 * 1.96 * SQRT(c.p*(1-c.p)/c.n + t.p*(1-t.p)/t.n), 2)  AS margin_of_error_pp,
+        ROUND(100.0 * ((t.p - c.p) - 1.96 * SQRT(c.p*(1-c.p)/c.n + t.p*(1-t.p)/t.n)), 2) AS ci95_low_pp,
+        ROUND(100.0 * ((t.p - c.p) + 1.96 * SQRT(c.p*(1-c.p)/c.n + t.p*(1-t.p)/t.n)), 2) AS ci95_high_pp
+    FROM arms c
+    JOIN arms t ON t.experiment_name = c.experiment_name AND c.arm = 'Control' AND t.arm = 'Promo'
+)
+SELECT
+    experiment_name,
+    n_per_arm,
+    control_pct,
+    promo_pct,
+    lift_pp,
+    margin_of_error_pp,
+    ci95_low_pp,
+    ci95_high_pp,
+    CASE
+        WHEN ci95_low_pp > 0 THEN 'STATISTICALLY_CLEAR_WIN'
+        ELSE 'INCONCLUSIVE_CROSSES_ZERO'
+    END AS decision_status
+FROM paired
+ORDER BY n_per_arm;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 28 Mini-Challenge Solution: Like-for-Like MTD Orders & Per-Arm 95% CIs
+.mode box
+
+-- Part A: Like-for-like Days 1-18 order count & revenue across Jan, Feb, and Mar 2026
+SELECT
+    sale_month,
+    COUNT(*)                     AS mtd_days,
+    SUM(order_count)             AS mtd_orders,
+    ROUND(SUM(daily_revenue), 2) AS mtd_revenue,
+    ROUND(AVG(daily_revenue), 2) AS mtd_avg_daily_rev
+FROM read_csv('raw/harbormart_daily_sales_l28.csv', header = true)
+WHERE day_of_month <= 18
+GROUP BY sale_month
+ORDER BY sale_month;
+
+-- Part B: Per-arm 95% confidence interval (p +/- 1.96 * SE) showing how n shrinks uncertainty
+SELECT
+    experiment_name,
+    arm,
+    COUNT(*)                                                                  AS n,
+    ROUND(100.0 * AVG(converted), 2)                                          AS rate_pct,
+    ROUND(100.0 * 1.96 * SQRT(AVG(converted)*(1-AVG(converted))/COUNT(*)), 2) AS half_width_pp,
+    ROUND(100.0 * (AVG(converted) - 1.96 * SQRT(AVG(converted)*(1-AVG(converted))/COUNT(*))), 2) AS ci95_low_pct,
+    ROUND(100.0 * (AVG(converted) + 1.96 * SQRT(AVG(converted)*(1-AVG(converted))/COUNT(*))), 2) AS ci95_high_pct
+FROM read_csv('raw/harbormart_promo_ab_l28.csv', header = true)
+GROUP BY experiment_name, arm
+ORDER BY n, arm;
+```
+
+### How it works, line by line
+
+- **Why raw period totals mislead:** January has **31** days (14 weekend days), February has **28** days (12 weekend days), and March is a partial **18-day** month (7 weekend days). Comparing raw sums creates fake drops of **-8.04%** and **-35.0%**. Dividing `SUM(daily_revenue) / COUNT(*)` produces the daily run-rate (**+1.81%** Feb, **+1.11%** Mar).
+- **Like-for-like MTD and weekday standardization:** `WHERE day_of_month <= 18` compares exact Days 1-18 across all three months, and `(4.0/7.0) * wkdy_avg + (3.0/7.0) * wknd_avg` removes weekend-count differences to reveal steady underlying growth (**+2.85%** Feb, **+2.89%** Mar).
+- **Spurious correlation and confounders:** `CORR(iced_coffee_sales, sunscreen_sales)` is **+0.9495** overall, but `avg_temp_c` correlates at **+0.9652** and **+0.9724** with both products. Grouping by `temp_band` holds weather roughly constant and drops the within-band correlation to **0.15-0.35**.
+- **95% confidence intervals in SQL:** the `arms` CTE computes sample size `n` and conversion rate `p` for Control and Promo; `paired` computes the difference `t.p - c.p` and standard error `SQRT(c.p*(1-c.p)/c.n + t.p*(1-t.p)/t.n)`, multiplying by `1.96` for a 95% margin of error. `Pilot_Small` (`n=40/arm`) has a **±18.58 pp** margin of error and crosses zero (**[-11.08, +26.08]**), while `Scale_Large` (`n=2,000/arm`) has a **±2.56 pp** margin of error and sits strictly above zero (**[+1.44, +6.56]**).
+
+## Lessons 29-40 (coming as they are built)
+
+This guide grows with the course. Lessons 29-40 (Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
