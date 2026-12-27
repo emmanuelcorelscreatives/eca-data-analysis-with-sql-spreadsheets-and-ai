@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 33: Clean SQL Exports & Refreshable Workbooks (2027)",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "description": "Open Stage 9 by learning why ad-hoc copy-paste exports break, then export clean typed CSV and Parquet from PostgreSQL 19 and DuckDB 2.0 LTS with explicit column order, ISO dates, plain decimals, UTF-8 and stable headers. Build a refreshable workbook with pandas and openpyxl, recalculate it with LibreOffice headless, review the Excel-only IMPORTCSV formula and Power Query M code, and follow a written refresh runbook that checks workbook totals against SQL after every refresh."
+}

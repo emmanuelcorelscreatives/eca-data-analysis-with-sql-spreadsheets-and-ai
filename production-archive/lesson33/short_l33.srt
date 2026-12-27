@@ -1,0 +1,111 @@
+1
+00:00:00,000 --> 00:00:01,380
+Your SQL was right,
+
+2
+00:00:01,800 --> 00:00:02,520
+but the spreadsheet
+
+3
+00:00:02,520 --> 00:00:03,520
+total was wrong!
+
+4
+00:00:04,500 --> 00:00:05,720
+A copy-paste export
+
+5
+00:00:05,720 --> 00:00:06,560
+added thousands
+
+6
+00:00:06,560 --> 00:00:07,280
+separators,
+
+7
+00:00:07,780 --> 00:00:09,100
+so revenue arrived as
+
+8
+00:00:09,100 --> 00:00:10,040
+text and the total
+
+9
+00:00:10,040 --> 00:00:10,920
+quietly dropped.
+
+10
+00:00:11,860 --> 00:00:13,240
+In Lesson 33 of Data
+
+11
+00:00:13,240 --> 00:00:14,860
+Analysis 2027,
+
+12
+00:00:15,420 --> 00:00:16,680
+we export clean typed
+
+13
+00:00:16,680 --> 00:00:18,440
+CSV and Parquet from
+
+14
+00:00:18,440 --> 00:00:20,660
+PostgreSQL and DuckDB,
+
+15
+00:00:21,380 --> 00:00:22,320
+with ISO dates,
+
+16
+00:00:23,060 --> 00:00:23,680
+plain decimals,
+
+17
+00:00:24,360 --> 00:00:24,940
+and stable headers.
+
+18
+00:00:25,900 --> 00:00:26,680
+Then a refreshable
+
+19
+00:00:26,680 --> 00:00:27,840
+workbook reloads the
+
+20
+00:00:27,840 --> 00:00:29,380
+export, LibreOffice
+
+21
+00:00:29,380 --> 00:00:30,360
+recalculates the
+
+22
+00:00:30,360 --> 00:00:31,760
+formulas, and a totals
+
+23
+00:00:31,760 --> 00:00:32,814
+check confirms two
+
+24
+00:00:32,814 --> 00:00:34,680
+hundred four orders and
+
+25
+00:00:34,680 --> 00:00:35,320
+seventy-four thousand
+
+26
+00:00:35,320 --> 00:00:35,941
+eight hundred thirty
+
+27
+00:00:35,941 --> 00:00:36,280
+dollars
+
+28
+00:00:37,240 --> 00:00:38,500
+after the April refresh!

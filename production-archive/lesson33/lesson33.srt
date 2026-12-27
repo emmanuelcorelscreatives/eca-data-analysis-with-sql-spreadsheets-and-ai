@@ -1,0 +1,487 @@
+1
+00:00:00,000 --> 00:00:03,420
+Your SQL is correct, the query ran without a single error.
+
+2
+00:00:03,960 --> 00:00:12,220
+And yet the spreadsheet built from it reports $58,625 instead of $59,750.85.
+
+3
+00:00:13,140 --> 00:00:16,540
+Nobody changed the data. The damage happened in the export.
+
+4
+00:00:17,720 --> 00:00:20,360
+Welcome to stage 9 of Data Analysis 2027.
+
+5
+00:00:20,960 --> 00:00:25,540
+Repeatable SQL to spreadsheet pipelines, dashboards and project 3.
+
+6
+00:00:26,100 --> 00:00:28,780
+I am Emmanuel Corels and this is lesson 33.
+
+7
+00:00:29,420 --> 00:00:32,200
+Clean SQL exports and refreshable workbooks.
+
+8
+00:00:32,680 --> 00:00:36,800
+Covering IMPORTCSV, Power Query and refresh runbooks.
+
+9
+00:00:37,640 --> 00:00:40,140
+In stage 8 we learned to check AI Assisted Analysis.
+
+10
+00:00:41,100 --> 00:00:43,780
+Now we make sure the hand-off from the database to the spreadsheet
+
+11
+00:00:44,340 --> 00:00:48,060
+is just as trustworthy. Every single time someone refreshes it.
+
+12
+00:00:48,480 --> 00:00:52,820
+In this lesson we will see exactly why ad hoc copy paste exports break.
+
+13
+00:00:52,820 --> 00:01:00,060
+Export clean typed CSV and Parquet files from PostgreSQL 19 and DuckDB 2.0 LTS.
+
+14
+00:01:00,660 --> 00:01:06,380
+Build a refreshable workbook and write a refresh runbook with a total check that runs after every refresh.
+
+15
+00:01:06,980 --> 00:01:10,740
+Before we touch a command let us understand why copy paste breaks.
+
+16
+00:01:11,580 --> 00:01:12,720
+Think of a shipping label.
+
+17
+00:01:13,600 --> 00:01:19,100
+If one warehouse writes the date as day slash month and another reads it as month slash day,
+
+18
+00:01:19,660 --> 00:01:25,220
+the parcel still travels but it arrives at the wrong place and nobody notices until a customer
+
+19
+00:01:25,220 --> 00:01:29,000
+complains. Spreadsheet exports fail the same quiet way.
+
+20
+00:01:29,760 --> 00:01:34,220
+When someone copies a nicely formatted grid the display formatting travels with it.
+
+21
+00:01:34,860 --> 00:01:44,680
+A revenue of $1,125.80 becomes the text 1,125.80 and a spreadsheet may treat that text as words
+
+22
+00:01:44,680 --> 00:01:50,600
+instead of a number. Dates written as 10 slash 01 slash 2027 are ambiguous
+
+23
+00:01:51,320 --> 00:01:56,440
+and if a colleague rearranges columns before pasting formulas quietly point at the wrong field.
+
+24
+00:01:57,100 --> 00:02:03,040
+So we agree on a clean export contract. First UTF-8 encoding a comma delimiter
+
+25
+00:02:03,040 --> 00:02:07,780
+and exactly one header row. Second stable headers in a fixed order.
+
+26
+00:02:07,780 --> 00:02:16,000
+Order ID, order date, region, channel, category, units sold, net revenue and gross margin.
+
+27
+00:02:16,520 --> 00:02:24,140
+Third dates in ISO 8601 format, year dash month dash day which sorts correctly and can never be
+
+28
+00:02:24,140 --> 00:02:30,300
+misread. Fourth money has plain decimals with exactly two decimal places. A decimal point,
+
+29
+00:02:30,820 --> 00:02:37,600
+no thousand separators and no currency symbols. Fifth rows sorted by order ID so the same data
+
+30
+00:02:37,600 --> 00:02:43,680
+always produces the same file and sixth a Parquet copy that stores the column types inside the file
+
+31
+00:02:43,680 --> 00:02:48,180
+so a reload never has to guess them. Let us watch the failure happen live.
+
+32
+00:02:48,980 --> 00:02:53,900
+All of the lab files for this lesson live in the lesson 33 lab folder of the course resources
+
+33
+00:02:54,720 --> 00:02:59,680
+so you can run every command yourself. First we reset the lab with bash scripts
+
+34
+00:03:00,560 --> 00:03:09,800
+reset lab.sh which loads the 180 anonymized HarborMart Q1 2027 orders into PostgreSQL 19.
+
+35
+00:03:10,840 --> 00:03:19,380
+Now look at SQL slash 01 naive formatted export PostgreSQL.sql. It uses backslash copy which writes
+
+36
+00:03:19,380 --> 00:03:25,220
+the file from the client side but look at the select list to char on order date with the
+
+37
+00:03:25,220 --> 00:03:32,920
+pattern DD slash MM slash Y Y Y Y writes day first dates and to char on net revenue with the
+
+38
+00:03:32,920 --> 00:03:41,260
+format 999 G 999 D00 adds a thousand separator because that is how a person likes to read a report.
+
+39
+00:03:42,000 --> 00:03:48,440
+Next Python 3 scripts slash show copy paste breakage.py loads both exports with pandas.
+
+40
+00:03:48,880 --> 00:03:54,700
+Look at the naive result. The net revenue column has a text data type. The first value is the
+
+41
+00:03:54,700 --> 00:04:01,020
+string 1 comma 125.80 and summing the column glues the text together instead of adding it.
+
+42
+00:04:01,620 --> 00:04:06,460
+When we force conversion with to numeric and coerce the values with thousands separators
+
+43
+00:04:06,460 --> 00:04:16,540
+become missing and the silent wrong sum is 58,625.05. No error was raised. Now look at SQL slash 0 to
+
+44
+00:04:16,540 --> 00:04:23,880
+clean export PostgreSQL.sql line by line. The select lists all eight columns explicitly in the contract
+
+45
+00:04:23,880 --> 00:04:30,660
+order so headers never drift. Order date is selected as a real date so PostgreSQL writes it as
+
+46
+00:04:30,660 --> 00:04:38,280
+ISO 2027 dash 0 1 dash 10. Net revenue and gross margin are numeric 12 comma 2 printed as plain
+
+47
+00:04:38,280 --> 00:04:45,580
+1 1 2 5.80. Order by order ID makes the file stable and the width clause sets format CSV,
+
+48
+00:04:46,200 --> 00:04:53,000
+header true and encoding UTF 8. The clean export loads as numbers and its sum is the correct 59
+
+49
+00:04:53,560 --> 00:05:00,640
+750 dollars and 85 cents. Now let us produce the same clean export from DuckDB 2.0 LTS
+
+50
+00:05:01,400 --> 00:05:08,360
+and add the typed Parquet version. Open SQL slash 0 3 clean export DuckDB .sql.
+
+51
+00:05:09,160 --> 00:05:15,340
+The copy statement wraps a select and that select those three important things. It lists the columns
+
+52
+00:05:15,340 --> 00:05:21,580
+explicitly in the contract order. It casts net revenue and gross margin to decimal 12 comma 2
+
+53
+00:05:22,140 --> 00:05:26,440
+so every amount keeps exactly two decimal places instead of floating point noise
+
+54
+00:05:27,180 --> 00:05:33,460
+and is sought with order by order ID. After the closing parentheses the two clause names the
+
+55
+00:05:33,460 --> 00:05:40,080
+output file and the options do the rest. Format CSV chooses the file type header writes the
+
+56
+00:05:40,080 --> 00:05:46,260
+stable header row DELIMITER comma fixes the separator and date format percent y dash percent
+
+57
+00:05:46,260 --> 00:05:53,160
+m dash percent d forces ISO dates. The second copy uses the same select but writes format
+
+58
+00:05:53,160 --> 00:06:00,060
+Parquet. Why bother with Parquet? Because the CSV is only text and every tool that reads it has to
+
+59
+00:06:00,060 --> 00:06:05,760
+guess the types again. Parquet stores the types beside the data. Before we run the contract check
+
+60
+00:06:05,760 --> 00:06:12,100
+pause the video for a moment and predict. Will the PostgreSQL export and the DuckDB export be
+
+61
+00:06:12,100 --> 00:06:19,040
+exactly identical byte for byte? Let us see. Python 3 script slash check export contract dot
+
+62
+00:06:19,040 --> 00:06:26,920
+py checks both CSV files rule by rule. No byte order mark valid UTF 8 headers equal to the contract
+
+63
+00:06:27,460 --> 00:06:35,140
+ISO dates integer units plain to decimal money sorted unique order IDs. Both files report contract
+
+64
+00:06:35,140 --> 00:06:42,840
+okay with 180 data rows and PostgreSQL export equals DuckDB export byte identical is true.
+
+65
+00:06:43,500 --> 00:06:49,180
+Then it runs describe on the Parquet file order date is date and net revenue and gross margin
+
+66
+00:06:49,180 --> 00:06:55,660
+are decimal 12 comma 2. The Parquet totals reconciled with the CSV and the result is export contract
+
+67
+00:06:55,660 --> 00:07:01,980
+passed. For contrast the naive formatted export fills the same check listing the day first dates
+
+68
+00:07:01,980 --> 00:07:08,580
+and the thousand separator a clean export is only half the pipeline the workbook must reload that
+
+69
+00:07:08,580 --> 00:07:16,640
+export without anyone pasting anything in Excel for Microsoft 365 the IMPORTCSV function returns a
+
+70
+00:07:16,640 --> 00:07:24,760
+CSV file as a dynamic array is syntax is IMPORTCSV with the path optional skip rows optional take
+
+71
+00:07:24,760 --> 00:07:31,720
+rows and an optional locale our reviewed formula points at the clean PostgreSQL export and sets
+
+72
+00:07:31,720 --> 00:07:38,520
+the locale to en-US which pins the decimal point an ISO date parsing so a colleague whose
+
+73
+00:07:38,520 --> 00:07:44,780
+computer uses a comma as the decimal separator reads the numbers the same way one important detail
+
+74
+00:07:45,320 --> 00:07:51,900
+import functions do not refresh automatically you use refresh all on the data tab power query gives
+
+75
+00:07:51,900 --> 00:08:01,700
+more control in the reviewed m code CSV document reads the file with a comma delimiter encoding
+
+76
+00:08:02,500 --> 00:08:08,620
+and CSV code rules table dot promote headers turns the first row into headers table dot select
+
+77
+00:08:08,620 --> 00:08:14,160
+columns logs the column order and uses missing field dot error so a renamed or missing header
+
+78
+00:08:14,160 --> 00:08:20,100
+fails loudly instead of silently shifting columns then table dot transform column types sets each
+
+79
+00:08:20,100 --> 00:08:26,840
+type explicitly with the en-us culture excel is not installed on this lab machine so we show these
+
+80
+00:08:26,840 --> 00:08:32,980
+two pieces honestly as reviewed code and we never fake an excel screen instead we verify the equivalent
+
+81
+00:08:32,980 --> 00:08:39,580
+logic with tools that really run here script slash build refreshable workbook dot py uses pandas to
+
+82
+00:08:39,580 --> 00:08:44,480
+read the clean export checks the header contract and converts order date with the exact format
+
+83
+00:08:44,480 --> 00:08:51,840
+year month day openpyxl writes three sheets orders holding the typed rows summary with COUNTIFS and SUMIFS
+
+84
+00:08:51,840 --> 00:08:58,240
+formulas by region the SQL control totals and a refresh check formula that says
+
+85
+00:08:58,240 --> 00:09:03,800
+pass only when the workbook orders equal the SQL orders and the revenue agrees within half a cent
+
+86
+00:09:03,800 --> 00:09:09,840
+and refresh log which records every refresh LibreOffice headless then recalculates the formulas
+
+87
+00:09:09,840 --> 00:09:17,340
+for real let us build and refresh the workbook live python 3 scripts slash build refreshable
+
+88
+00:09:17,340 --> 00:09:27,240
+workbook dot py reports 180 order rows summary formulas and a refresh log then python 3 scripts
+
+89
+00:09:27,240 --> 00:09:34,980
+slash refresh workbook dot py reloads the clean PostgreSQL export recalculates with LibreOffice
+
+90
+00:09:34,980 --> 00:09:43,200
+headless and reads the calculated summary back the workbook totals are 180 orders and 59,750
+
+91
+00:09:43,200 --> 00:09:50,860
+dollars and 85 cents the SQL control totals match exactly the summary check formula says pass
+
+92
+00:09:51,520 --> 00:09:57,340
+workbook totals match SQL and the date range is January 1st through March 31st,
+
+93
+00:09:57,500 --> 00:10:06,220
+2027 now the real test new data arrives bash scripts slash export refresh dot s h appends the April
+
+94
+00:10:06,220 --> 00:10:13,640
+2027 refresh batch 24 new orders to the PostgreSQL table and rewrites the clean exports from
+
+95
+00:10:13,640 --> 00:10:20,600
+PostgreSQL and from DuckDB which stacks the q1 file and the April batch with union all by name
+
+96
+00:10:20,600 --> 00:10:27,220
+the contract check passes again for 204 rows now we refresh the workbook from the DuckDB export
+
+97
+00:10:27,860 --> 00:10:36,860
+look at the output loaded 204 rows workbook totals 204 orders and 74,830 dollars and 5 cents
+
+98
+00:10:36,860 --> 00:10:43,000
+SQL control totals exactly the same the check formula says pass and the date range now runs
+
+99
+00:10:43,000 --> 00:10:50,240
+through April 30th, 2027 notice why the formulas matter we did not retype any totals the county
+
+100
+00:10:50,240 --> 00:10:55,800
+COUNTIFS and SUMIFS formulas simply recalculated over the new rows and the check compared them
+
+101
+00:10:55,800 --> 00:11:01,840
+with the independent SQL totals a pipeline is only repeatable if someone else can run it correctly
+
+102
+00:11:01,840 --> 00:11:09,200
+next month that is what runbook slash refresh runbook dot md is for it writes down the export
+
+103
+00:11:09,200 --> 00:11:16,340
+contract then six numbered steps load the new batch write clean exports check the export contract
+
+104
+00:11:16,340 --> 00:11:22,180
+reload and recalculate the workbook run the totals check after the refresh and record the
+
+105
+00:11:22,180 --> 00:11:30,400
+refresh in the log it lists the totals that must match 180 orders and 59,750 dollars and 85
+
+106
+00:11:30,400 --> 00:11:39,500
+cents for q1 and 204 orders and 74,830 dollars and 5 cents after April and it says what to do on
+
+107
+00:11:39,500 --> 00:11:45,400
+fail do not send the workbook read the first contract violation re export with the clean SQL
+
+108
+00:11:45,400 --> 00:11:52,280
+and never fix numbers by hand in the sheet a quick production reality check on a shared drive file
+
+109
+00:11:52,280 --> 00:11:58,200
+paths change someone may open the CSV in a spreadsheet and re-save it with locale formatting and
+
+110
+00:11:58,200 --> 00:12:03,140
+scheduled refreshes can run before the export finishes writing that is why the contract check
+
+111
+00:12:03,140 --> 00:12:09,560
+and the totals check belong in the runbook not in someone's memory finally python3 verify_lesson33.py runs the whole lesson
+
+112
+00:12:09,560 --> 00:12:16,760
+end to end reset naive breakage contract checks workbook build both
+
+113
+00:12:16,760 --> 00:12:22,380
+refreshes the refresh log the honest labels on the excel only reviewed code and the challenge
+
+114
+00:12:22,920 --> 00:12:27,320
+in the challenge you reject a deliberately broken channel export with reordered headers
+
+115
+00:12:27,320 --> 00:12:39,540
+build a clean channel summary with DuckDB and prove a channel workbook recalculated by LibreOffice totals 204 orders and $74,830.05.
+
+116
+00:12:39,540 --> 00:12:45,840
+ALL LESSON 33 CHECKS PASSED! you have just opened stage nine by turning a fragile copy paste habit into a
+
+117
+00:12:45,840 --> 00:12:53,060
+repeatable pipeline remember the chain agree on a clean export contract export typed CSV and
+
+118
+00:12:53,060 --> 00:13:01,220
+Parquet from PostgreSQL and DuckDB with explicit columns ISO dates and plain decimals reload a
+
+119
+00:13:01,220 --> 00:13:06,700
+workbook whose formulas do the summarizing and check the totals against SQL after every refresh
+
+120
+00:13:06,700 --> 00:13:11,960
+following a written runbook keep the cheat sheet and the commands and explanations guide beside
+
+121
+00:13:11,960 --> 00:13:18,500
+you when you practice in lesson 34 we go further with automated control totals exception tables
+
+122
+00:13:18,500 --> 00:13:24,980
+and a month-two data refresh stress test that tries to break this pipeline on purpose see you in lesson 34

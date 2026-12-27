@@ -1,0 +1,126 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson33/audio/lesson33_master.wav",
+  "audio_dur": 805.636,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson33/lesson33_4k.mp4",
+  "master": null,
+  "total_frames": 24169,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 8,
+      "start": 0.0,
+      "end": 805.6333,
+      "frames": 24169
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 66.98,
+      "frame_start": 0,
+      "frame_end": 2009,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "your sql is"
+    },
+    {
+      "idx": 1,
+      "start": 66.98,
+      "end": 119.68,
+      "frame_start": 2009,
+      "frame_end": 3590,
+      "placed_start": 66.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s02a_prep.mp4",
+      "cue_phrase": "before we touch"
+    },
+    {
+      "idx": 2,
+      "start": 119.68,
+      "end": 166.26,
+      "frame_start": 3590,
+      "frame_end": 4988,
+      "placed_start": 119.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s02b_prep.mp4",
+      "cue_phrase": "first utf 8"
+    },
+    {
+      "idx": 3,
+      "start": 166.26,
+      "end": 296.18,
+      "frame_start": 4988,
+      "frame_end": 8885,
+      "placed_start": 166.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us watch"
+    },
+    {
+      "idx": 4,
+      "start": 296.18,
+      "end": 424.38,
+      "frame_start": 8885,
+      "frame_end": 12731,
+      "placed_start": 296.1667,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 5,
+      "start": 424.38,
+      "end": 551.5,
+      "frame_start": 12731,
+      "frame_end": 16545,
+      "placed_start": 424.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "clean export is"
+    },
+    {
+      "idx": 6,
+      "start": 551.5,
+      "end": 658.6,
+      "frame_start": 16545,
+      "frame_end": 19758,
+      "placed_start": 551.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "us build and"
+    },
+    {
+      "idx": 7,
+      "start": 658.6,
+      "end": 761.6,
+      "frame_start": 19758,
+      "frame_end": 22848,
+      "placed_start": 658.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "pipeline is only"
+    },
+    {
+      "idx": 8,
+      "start": 761.6,
+      "end": 805.636,
+      "frame_start": 22848,
+      "frame_end": 24169,
+      "placed_start": 761.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "have just opened"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    8
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 8,
+    "encoded_frames": 20123,
+    "copied_frames": 4046
+  }
+}

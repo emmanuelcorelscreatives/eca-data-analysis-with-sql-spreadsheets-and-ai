@@ -1,0 +1,20 @@
+{
+  "title": "Data Analysis 2027 — Lesson 33: Clean SQL Exports & Refreshable Workbooks",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nYour SQL was right, but the spreadsheet total was wrong. Ad-hoc copy-paste exports carry display formatting: thousands separators turn numbers into text, DD/MM/YYYY dates are ambiguous, and column order drifts.\n\nIn Lesson 33, the Stage 9 opener of Data Analysis 2027 (Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards), we build a clean export contract and a refreshable workbook:\n- Why ad-hoc copy-paste exports break (a silent wrong sum of 58,625.05 instead of 59,750.85)\n- Clean typed CSV and Parquet exports from PostgreSQL 19 and DuckDB 2.0 LTS: COPY, explicit column order, ISO dates, plain decimals, UTF-8, stable headers\n- An export contract check, with byte-identical PostgreSQL and DuckDB exports\n- A refreshable workbook built with pandas and openpyxl and recalculated for real with LibreOffice headless\n- Excel IMPORTCSV and Power Query M shown honestly as reviewed code\n- A written refresh runbook with a totals check after every refresh (180 orders / 59,750.85, then 204 orders / 74,830.05 after the April 2027 batch)\n\nTimestamps:\n00:00 Stage 9 Opener: The Monday Morning Export That Quietly Broke\n01:07 Why Copy-Paste Breaks & The Clean Export Contract\n02:46 Live: The Naive Formatted Export vs the Clean PostgreSQL Export\n04:56 Live: DuckDB CSV & Parquet Exports and the Contract Check\n07:04 Refreshable Workbooks: IMPORTCSV, Power Query M & the LibreOffice Equivalent\n09:11 Live: Build, Refresh with the April Batch & Check the Totals\n10:58 The Refresh Runbook, verify_lesson33.py & the Channel Challenge\n12:41 Stage 9 Continues: Lesson 34 Control Totals & Refresh Stress Test\n\n#dataanalysis #sql #duckdb #postgresql #spreadsheets #powerquery #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "clean sql exports",
+    "refreshable workbook",
+    "importcsv",
+    "power query",
+    "duckdb 2.0",
+    "postgresql 19",
+    "csv export",
+    "parquet",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "pinned_comment": "Have you ever had a spreadsheet total go wrong because of a copy-paste export, a thousands separator, or an ambiguous date? Share what broke or ask your Lesson 33 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

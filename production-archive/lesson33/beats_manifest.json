@@ -1,0 +1,86 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 66.98,
+      "transition": "smoothleft",
+      "cue_phrase": "your sql is",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s02a_prep.mp4",
+      "start": 66.98,
+      "end": 119.68,
+      "transition": "wipeleft",
+      "cue_phrase": "before we touch",
+      "cue_time": 66.98
+    },
+    {
+      "id": "s02b",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s02b_prep.mp4",
+      "start": 119.68,
+      "end": 166.26,
+      "transition": "slideleft",
+      "cue_phrase": "first utf 8",
+      "cue_time": 119.68
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s03_prep.mp4",
+      "start": 166.26,
+      "end": 296.18,
+      "transition": "slideleft",
+      "cue_phrase": "let us watch",
+      "cue_time": 166.26
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s04_prep.mp4",
+      "start": 296.18,
+      "end": 424.38,
+      "transition": "smoothright",
+      "cue_phrase": "now let us",
+      "cue_time": 296.18
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s05_prep.mp4",
+      "start": 424.38,
+      "end": 551.5,
+      "transition": "wiperight",
+      "cue_phrase": "clean export is",
+      "cue_time": 424.38
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s06_prep.mp4",
+      "start": 551.5,
+      "end": 658.6,
+      "transition": "circleopen",
+      "cue_phrase": "us build and",
+      "cue_time": 551.5
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/s07_prep.mp4",
+      "start": 658.6,
+      "end": 761.6,
+      "transition": "slideup",
+      "cue_phrase": "pipeline is only",
+      "cue_time": 658.6
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson33/scenes/prepped/outro_4k.mp4",
+      "start": 761.6,
+      "end": 805.636,
+      "transition": "fadeblack",
+      "cue_phrase": "have just opened",
+      "cue_time": 761.6
+    }
+  ],
+  "audio_duration": 805.636
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Right SQL, Wrong Total? Clean SQL Exports & Refresh Checks (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA copy-paste export added thousands separators, revenue arrived as text, and the total quietly dropped. Export clean typed CSV and Parquet from PostgreSQL and DuckDB, reload a refreshable workbook, and check totals after every refresh.\n\nFrom Stage 9, Lesson 33 of Data Analysis 2027.\n\n#dataanalysis #sql #duckdb #spreadsheets #shorts",
+  "tags": [
+    "sql exports",
+    "data analysis 2027",
+    "duckdb",
+    "spreadsheets",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}
