@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 60.24,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back to",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s02_prep.mp4",
+      "start": 60.24,
+      "end": 120.5,
+      "transition": "wipeleft",
+      "cue_phrase": "suppose an executive",
+      "cue_time": 60.24
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s03_prep.mp4",
+      "start": 120.5,
+      "end": 208.84,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 120.5
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s04_prep.mp4",
+      "start": 208.84,
+      "end": 287.68,
+      "transition": "smoothright",
+      "cue_phrase": "next let us",
+      "cue_time": 208.84
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s05_prep.mp4",
+      "start": 287.68,
+      "end": 396.68,
+      "transition": "wiperight",
+      "cue_phrase": "our third habit",
+      "cue_time": 287.68
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s06_prep.mp4",
+      "start": 396.68,
+      "end": 463.52,
+      "transition": "circleopen",
+      "cue_phrase": "now try the",
+      "cue_time": 396.68
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s07_prep.mp4",
+      "start": 463.52,
+      "end": 512.28,
+      "transition": "slideup",
+      "cue_phrase": "congratulations on finishing",
+      "cue_time": 463.52
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/outro_4k.mp4",
+      "start": 512.28,
+      "end": 529.835,
+      "transition": "fadeblack",
+      "cue_phrase": "thank you for",
+      "cue_time": 512.28
+    }
+  ],
+  "audio_duration": 529.835
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 28: Fair Comparisons, Causation & Uncertainty in SQL (2027)",
+  "udemy_section_title": "Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment",
+  "description": "Finish Stage 7 with three essential exploratory judgment skills in DuckDB 2.0 LTS: normalize unequal months and weekday mixes with run-rates and 4/7+3/7 weighting, expose spurious correlations by stratifying on confounders, and compute 95% confidence intervals in SQL to separate real A/B lifts from small-sample noise."
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Why +7.5% Lift Lost to +4.0% Lift! Confidence Intervals in SQL (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhich A/B test should you ship: +7.5% lift on 40 users per arm, or +4.0% lift on 2,000 users per arm? Computing the 95% confidence interval in DuckDB 2.0 LTS proves +7.5% crosses zero (-11.1% to +26.1%) while +4.0% is a rock-solid win (+1.4% to +6.6%)!\n\nFrom Stage 7 Finale (Lesson 28) of Data Analysis 2027: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty.\n\n#dataanalysis #sql #duckdb #abtesting #confidenceintervals #statistics #shorts",
+  "tags": [
+    "confidence intervals",
+    "ab testing",
+    "duckdb",
+    "sql",
+    "data analysis 2027",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}

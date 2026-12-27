@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson28/audio/lesson28_master.wav",
+  "audio_dur": 529.8352,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson28/lesson28_4k.mp4",
+  "master": null,
+  "total_frames": 15895,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 529.8333,
+      "frames": 15895
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 60.24,
+      "frame_start": 0,
+      "frame_end": 1807,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back to"
+    },
+    {
+      "idx": 1,
+      "start": 60.24,
+      "end": 120.5,
+      "frame_start": 1807,
+      "frame_end": 3615,
+      "placed_start": 60.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "suppose an executive"
+    },
+    {
+      "idx": 2,
+      "start": 120.5,
+      "end": 208.84,
+      "frame_start": 3615,
+      "frame_end": 6265,
+      "placed_start": 120.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 208.84,
+      "end": 287.68,
+      "frame_start": 6265,
+      "frame_end": 8630,
+      "placed_start": 208.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next let us"
+    },
+    {
+      "idx": 4,
+      "start": 287.68,
+      "end": 396.68,
+      "frame_start": 8630,
+      "frame_end": 11900,
+      "placed_start": 287.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "our third habit"
+    },
+    {
+      "idx": 5,
+      "start": 396.68,
+      "end": 463.52,
+      "frame_start": 11900,
+      "frame_end": 13906,
+      "placed_start": 396.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "now try the"
+    },
+    {
+      "idx": 6,
+      "start": 463.52,
+      "end": 512.28,
+      "frame_start": 13906,
+      "frame_end": 15368,
+      "placed_start": 463.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "congratulations on finishing"
+    },
+    {
+      "idx": 7,
+      "start": 512.28,
+      "end": 529.835,
+      "frame_start": 15368,
+      "frame_end": 15895,
+      "placed_start": 512.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson28/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "thank you for"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 15620,
+    "copied_frames": 275
+  }
+}

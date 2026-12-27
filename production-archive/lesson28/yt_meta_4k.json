@@ -1,0 +1,18 @@
+{
+  "title": "Data Analysis 2027 — Lesson 28: Fair Comparisons, Causation & Uncertainty",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 7 Finale (Lesson 28) of Data Analysis 2027: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty (DuckDB 2.0 LTS).\n\nBefore we move into AI-assisted analysis in Stage 8, every analyst needs three judgment habits that no SQL compiler will ever check for you: fair period comparisons, separating correlation from causation, and quantifying uncertainty with sample size and confidence intervals.\n\nWhat you will prove live in DuckDB 2.0 LTS:\n- Why raw month totals show a fake -8.04% February drop (28 vs 31 days) and a fake -35.00% March crash (18-day partial month), and how daily run-rates (+1.81% / +1.11%), like-for-like Days 1-18 MTD, and 4/7 Weekday + 3/7 Weekend standardization (+2.85% / +2.89%) reveal true steady growth\n- Why a +0.9495 correlation between iced coffee sales and sunscreen sales is spurious once you check the temperature confounder (r = +0.9652 and +0.9724) and stratify by temperature band (collapsing to 0.15-0.35)\n- Why a +7.50 percentage point A/B lift on n=40 per arm is inconclusive (95% CI -11.08 to +26.08 pp), while a +4.00 percentage point lift on n=2,000 per arm is a statistically clear win (95% CI +1.44 to +6.56 pp)\n\nAll copy-pasteable commands, SQL scripts, line-by-line explanations, and Lesson_28_Cheat_Sheet.pdf are included in the course companion materials.\n\n#dataanalysis #duckdb #sql #correlationvscausation #confidenceintervals #analytics #dataanalytics2027",
+  "tags": [
+    "data analysis 2027",
+    "duckdb",
+    "fair period comparison",
+    "correlation vs causation",
+    "confidence intervals",
+    "sql analytics",
+    "exploratory judgment",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment",
+  "pinned_comment": "Have you ever seen a partial-month report or a tiny A/B pilot fool a team into the wrong call? Drop your story or Lesson 28 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, dataset, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

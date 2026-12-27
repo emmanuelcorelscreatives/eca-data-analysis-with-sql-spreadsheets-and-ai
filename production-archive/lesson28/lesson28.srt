@@ -1,0 +1,295 @@
+1
+00:00:00,000 --> 00:00:07,000
+Welcome back to Data Analysis 2027. I am Emmanuel Corels and this is our Stage 7 Finale,
+
+2
+00:00:07,720 --> 00:00:14,880
+Lesson 28. Fair period comparisons, correlation versus causation and communicating on certainty.
+
+3
+00:00:16,020 --> 00:00:21,640
+In Lesson 27, we saw how right-scued whales break their arithmetic mean and how an
+
+4
+00:00:21,640 --> 00:00:27,780
+imbalanced traffic mix creates Simpson's paradox. Today, we lock in the final three judgment habits
+
+5
+00:00:27,780 --> 00:00:34,240
+every walking analyst needs before we bring AI tools into Stage 8. Comparing on equal time
+
+6
+00:00:34,240 --> 00:00:39,980
+periods fairly, refusing to mistake correlation for causation, and pairing every estimate with
+
+7
+00:00:39,980 --> 00:00:48,140
+sample size and a 95% confidence interval. Every command, SQL script, and line-by-line note is ready
+
+8
+00:00:48,140 --> 00:00:54,100
+to copy from the course repository. The commands and explanations guide and Lesson 28 cheat sheet
+
+9
+00:00:54,100 --> 00:00:59,800
+PDF. So let us focus completely on how and why every line walks in DuckDB 2.0.
+
+10
+00:01:00,240 --> 00:01:05,840
+Suppose an executive opens a monthly dashboard and sees February revenue down 8%
+
+11
+00:01:06,500 --> 00:01:14,060
+and March down 35%. Before anyone panics, an analyst asks three calendar questions. First,
+
+12
+00:01:14,500 --> 00:01:22,140
+do both periods have the same number of days? January has 31 days, February has 28, and if today is
+
+13
+00:01:22,140 --> 00:01:28,620
+March 18th, March only has 18 days of data. Comparing Ross Sums guarantees a fake collapse.
+
+14
+00:01:29,460 --> 00:01:34,700
+Second, do both periods have the same weekday mix? Retail revenue spikes on Fridays,
+
+15
+00:01:35,360 --> 00:01:42,020
+Saturdays, and Sundays. A month with 14 weekend days naturally outends a month with 12, even when
+
+16
+00:01:42,020 --> 00:01:48,140
+underlying demand is rising. Third, are we comparing the same slice of the month? To make a fair
+
+17
+00:01:48,140 --> 00:01:54,940
+comparison, we normalize to daily run rates, match exact months to date windows, like days 1-18,
+
+18
+00:01:55,580 --> 00:01:59,840
+and wait weekdays and weekends to a fixed 4-7s and 3-7s calendar mix.
+
+19
+00:02:00,500 --> 00:02:08,380
+Let us run script 1, 0-1, fairperiodcomparisons.sql against 77 days of Habomat revenue.
+
+20
+00:02:09,360 --> 00:02:15,540
+Look line-by-line at query 1. The monthly CTE groups by sale month, counts active days,
+
+21
+00:02:15,540 --> 00:02:21,640
+counts weekend days with a case expression, sums raw total revenue, and divides by count
+
+22
+00:02:21,640 --> 00:02:28,480
+star to compute daily run rate. Then the outer select uses lag over order by sale month to compute
+
+23
+00:02:28,480 --> 00:02:34,440
+month over month percentage change for both raw totals and daily run rates. Look at the live numbers.
+
+24
+00:02:35,080 --> 00:02:43,220
+Raw totals scream minus 8.04% in February and minus 35.0% in March. Yet the moment we divide by
+
+25
+00:02:43,220 --> 00:02:56,060
+active days, daily run rate rises from $1,491.29 to $1,518.27 plus 1.81% and climbs again in March to
+
+26
+00:02:56,060 --> 00:03:06,520
+$1,535.13 plus 1.11%. Now look at query 2. The MTD CTE filters where day of month is less than or
+
+27
+00:03:06,520 --> 00:03:12,760
+equal to 18 for an exact 18-day window, and the day type AVCTE computes separate week day and
+
+28
+00:03:12,760 --> 00:03:18,580
+weekend daily averages. Waiting them by 4.7s and 3.7s produces the standardized daily rate.
+
+29
+00:03:19,280 --> 00:03:27,140
+Up 2.85% in February and up 2.89% in March, exposing 33% on the line growth hidden beneath a fake
+
+30
+00:03:27,140 --> 00:03:33,600
+35% crash. Next, let us examine why a high correlation coefficient never proves cause and effect.
+
+31
+00:03:34,300 --> 00:03:42,380
+Let us run script 2.02correlationvesuscausation.sql on 120 days of Habomat sales and weather
+
+32
+00:03:42,380 --> 00:03:50,380
+data. Look at query 1. Doc DB is built in CORR function. Computes PSN's are directly inside SQL.
+
+33
+00:03:51,180 --> 00:03:58,620
+Across all 120 days, the correlation between iced coffee sales and sunscreen sales is positive 0.9495,
+
+34
+00:03:59,440 --> 00:04:04,740
+nearly a straight line. A careless analyst would pitch an iced coffee drive sunscreen marketing
+
+35
+00:04:04,740 --> 00:04:12,260
+bundle. Now look at the next two columns. Temperature correlates with iced coffee at 0.9652 and with
+
+36
+00:04:12,260 --> 00:04:18,760
+sunscreen at 0.9724. Ambient temperature is a classic confounding variable driving both products
+
+37
+00:04:18,760 --> 00:04:26,200
+at once. Query 2 proves it by adding group by temp band, cool under 20 degrees, mild 20 to 26,
+
+38
+00:04:26,640 --> 00:04:32,020
+and hot above 26. Inside each temperature band, where weather is held roughly constant,
+
+39
+00:04:32,020 --> 00:04:41,060
+the correlation between iced coffee and sunscreen collapses from 0.95 down to 0.15, 0.35, and 0.17.
+
+40
+00:04:42,080 --> 00:04:46,760
+Whenever two series move together, hunt for the hidden third variable before recommending action.
+
+41
+00:04:47,680 --> 00:04:53,840
+Our third habit is communicating uncertainty honestly. Imagine Habomat run two checkout
+
+42
+00:04:53,840 --> 00:05:00,940
+promotion tests, pilot small with 40 users per am and scale large with 2000 users per am.
+
+43
+00:05:01,900 --> 00:05:07,260
+Let us run script 3, 0-3 on certainty and confidenceintervals.sql.
+
+44
+00:05:08,360 --> 00:05:15,480
+Look line by line at how we compute a 95% confidence interval for an AB lift directly in DuckDB.
+
+45
+00:05:16,500 --> 00:05:22,980
+The AMP-CTE computes sample size n and conversion rate p for control and promo in each experiment.
+
+46
+00:05:23,940 --> 00:05:31,380
+The paired CTE joins promo to control and calculates lift in percentage points t.p minus c.p.
+
+47
+00:05:31,780 --> 00:05:40,720
+Next, it computes the standard error of the difference using sqrt of c.p times 1 minus c.p over c.n plus
+
+48
+00:05:40,720 --> 00:05:50,260
+t.p times 1 minus t.p over t.n multiplied by 1.96 for a 95% margin of error. Subtracting and adding
+
+49
+00:05:50,260 --> 00:05:58,320
+that margin gives ci95 low and ci95 high. Look at the live verdict. Pilot small shows a flashy plus
+
+50
+00:05:58,320 --> 00:06:07,860
+7.5 percentage point lift, 27.5% versus 20.0%. But its margin of error is plus or minus 18.58 points,
+
+51
+00:06:08,220 --> 00:06:15,800
+given a confidence interval from minus 11.8 to plus 26.08 points. Because that interval crosses zero,
+
+52
+00:06:15,800 --> 00:06:21,380
+it is inconclusive. Scale large shows a smaller headline lift of plus 4.0 points,
+
+53
+00:06:21,840 --> 00:06:30,020
+24% versus 20%. Yet its margin of error shrinks to just 2.56 points, placing the entire 95% interval
+
+54
+00:06:30,020 --> 00:06:35,960
+between plus 1.44 and plus 6.56 points, a statistically clear win.
+
+55
+00:06:36,680 --> 00:06:38,880
+Now try the mini challenge in the challenge folder.
+
+56
+00:06:39,760 --> 00:06:45,840
+Part A asks you to filter Habomad daily sales, todays 1 through 18 to compare like for like
+
+57
+00:06:45,840 --> 00:06:52,840
+other accounts and revenue across January, February and March. Part B asks you to compute individual
+
+58
+00:06:52,840 --> 00:07:02,700
+95% confidence intervals for every arm in Habomad promo app using 1.96 times sqrt of p times 1 minus
+
+59
+00:07:02,700 --> 00:07:09,500
+p over n. Running solution slash challenge solution .sql confirms March's first 18 days
+
+60
+00:07:09,500 --> 00:07:18,360
+generated 407 orders and 27,632 dollars outperforming both January and February, while Pilot smalls
+
+61
+00:07:18,360 --> 00:07:23,680
+per arm half widths sit around 13 percentage points compared to under two points as scale.
+
+62
+00:07:24,320 --> 00:07:32,460
+Finally, Python 3 verified lesson 28 dot py checks every number from minus 35% naive versus plus
+
+63
+00:07:32,460 --> 00:07:40,340
+2.89% standardized to the 0.9495 spurious correlation to both 95% confidence intervals
+
+64
+00:07:40,940 --> 00:07:48,240
+and prints a ll checks past. Congratulations on finishing stage seven. Across lessons 25 through
+
+65
+00:07:48,240 --> 00:07:57,020
+28, you must add fast local analytics in doc DB 2.0 LTS, bridged live PostgreSQL 19 tables
+
+66
+00:07:57,020 --> 00:08:04,260
+with $0 variants, diagnosed skew distributions and simpsons paradox and build fair period
+
+67
+00:08:04,260 --> 00:08:10,080
+comparisons, confounder checks and 95% confidence intervals directly in SQL.
+
+68
+00:08:11,040 --> 00:08:17,540
+That exploratory judgment is your shield for stage eight checked AI assisted analysis in 2027.
+
+69
+00:08:18,060 --> 00:08:23,740
+Starting in lesson 29, we will bring schema aware prompting and privacy first local AI
+
+70
+00:08:23,740 --> 00:08:30,280
+workflows into a toolkit knowing exactly how to audit every formula query and claim an AI
+
+71
+00:08:30,280 --> 00:08:35,140
+assistant hands back. Thank you for watching this stage seven finale from the academy.
+
+72
+00:08:36,220 --> 00:08:39,840
+If these exploratory judgment techniques leveled up your analytics workflow,
+
+73
+00:08:40,700 --> 00:08:45,640
+like the video, subscribe to the channel and run the companion lab and cheat yourself.
+
+74
+00:08:46,820 --> 00:08:49,000
+I will see you in stage eight lesson 29.

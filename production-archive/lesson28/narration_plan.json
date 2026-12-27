@@ -1,0 +1,46 @@
+{
+  "lesson": 28,
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Stage 7 Finale: Three Habits No Compiler Checks",
+      "text": "Welcome back to Data Analysis 2027. I am Emmanuel Corels, and this is our Stage 7 finale, Lesson 28: Fair Period Comparisons, Correlation versus Causation, and Communicating Uncertainty. In Lesson 27, we saw how right-skewed whales break the arithmetic mean and how an imbalanced traffic mix creates Simpson's Paradox. Today, we lock in the final three judgment habits every working analyst needs before we bring AI tools into Stage 8: comparing unequal time periods fairly, refusing to mistake correlation for causation, and pairing every estimate with sample size and a ninety-five percent confidence interval. Every command, SQL script, and line-by-line note is ready to copy from the course repository, the Commands and Explanations Guide, and Lesson 28 Cheat Sheet PDF, so let us focus completely on how and why every line works in DuckDB 2.0."
+    },
+    {
+      "id": "s02",
+      "title": "Why Raw Period Comparisons Mislead",
+      "text": "Suppose an executive opens a monthly dashboard and sees February revenue down eight percent and March down thirty-five percent. Before anyone panics, an analyst asks three calendar questions. First, do both periods have the same number of days? January has thirty-one days, February has twenty-eight, and if today is March eighteenth, March only has eighteen days of data. Comparing raw sums guarantees a fake collapse. Second, do both periods have the same weekday mix? Retail revenue spikes on Fridays, Saturdays, and Sundays. A month with fourteen weekend days naturally out-earns a month with twelve, even when underlying demand is rising. Third, are we comparing the same slice of the month? To make a fair comparison, we normalize to daily run-rates, match exact month-to-date windows like Days one through eighteen, and weight weekdays and weekends to a fixed four-sevenths and three-sevenths calendar mix."
+    },
+    {
+      "id": "s03",
+      "title": "Live Lab 1: Fair Period Comparisons in DuckDB 2.0",
+      "text": "Let us run script one, zero one fair period comparisons dot sql, against seventy-seven days of HarborMart revenue. Look line by line at query one. The monthly CTE groups by sale month, counts active days, counts weekend days with a CASE expression, sums raw total revenue, and divides by COUNT star to compute daily run rate. Then the outer SELECT uses LAG OVER ORDER BY sale month to compute month-over-month percentage change for both raw totals and daily run-rates. Look at the live numbers: raw totals scream minus eight point zero four percent in February and minus thirty-five point zero percent in March! Yet the moment we divide by active days, daily run-rate rises from one thousand four hundred ninety-one dollars and twenty-nine cents to one thousand five hundred eighteen dollars and twenty-seven cents—plus one point eight one percent—and climbs again in March to one thousand five hundred thirty-five dollars and thirteen cents, plus one point one one percent. Now look at query two. The mtd CTE filters WHERE day of month is less than or equal to eighteen for an exact eighteen-day window, and the day type avg CTE computes separate Weekday and Weekend daily averages. Weighting them by four-sevenths and three-sevenths produces the standardized daily rate: up two point eight five percent in February and up two point eight nine percent in March—exposing steady three-percent underlying growth hidden beneath a fake thirty-five-percent crash."
+    },
+    {
+      "id": "s04",
+      "title": "Live Lab 2: Spurious Correlation & Temperature Confounders",
+      "text": "Next, let us examine why a high correlation coefficient never proves cause and effect. Let us run script two, zero two correlation vs causation dot sql, on one hundred twenty days of HarborMart sales and weather data. Look at query one. DuckDB's built-in CORR function computes Pearson's r directly inside SQL. Across all one hundred twenty days, the correlation between iced coffee sales and sunscreen sales is positive zero point nine four nine five—nearly a straight line! A careless analyst would pitch an iced-coffee-drives-sunscreen marketing bundle. Now look at the next two columns: temperature correlates with iced coffee at zero point nine six five two and with sunscreen at zero point nine seven two four. Ambient temperature is a classic confounding variable driving both products at once. Query two proves it by adding GROUP BY temp band—Cool under twenty degrees, Mild twenty to twenty-six, and Hot above twenty-six. Inside each temperature band, where weather is held roughly constant, the correlation between iced coffee and sunscreen collapses from zero point nine five down to zero point one five, zero point three five, and zero point one seven. Whenever two series move together, hunt for the hidden third variable before recommending action."
+    },
+    {
+      "id": "s05",
+      "title": "Live Lab 3: Sample Size & 95% Confidence Intervals in SQL",
+      "text": "Our third habit is communicating uncertainty honestly. Imagine HarborMart ran two checkout promotion tests: Pilot Small with forty users per arm, and Scale Large with two thousand users per arm. Let us run script three, zero three uncertainty and confidence intervals dot sql. Look line by line at how we compute a ninety-five percent confidence interval for an A/B lift directly in DuckDB. The arms CTE computes sample size n and conversion rate p for Control and Promo in each experiment. The paired CTE joins Promo to Control and calculates lift in percentage points, t dot p minus c dot p. Next, it computes the standard error of the difference using SQRT of c dot p times one minus c dot p over c dot n, plus t dot p times one minus t dot p over t dot n, multiplied by one point nine six for a ninety-five percent margin of error. Subtracting and adding that margin gives ci95 low and ci95 high. Look at the live verdict. Pilot Small shows a flashy plus seven point five percentage point lift, twenty-seven point five percent versus twenty point zero percent—but its margin of error is plus or minus eighteen point five eight points, giving a confidence interval from minus eleven point zero eight to plus twenty-six point zero eight points. Because that interval crosses zero, it is INCONCLUSIVE. Scale Large shows a smaller headline lift of plus four point zero points, twenty-four percent versus twenty percent—yet its margin of error shrinks to just two point five six points, placing the entire ninety-five percent interval between plus one point four four and plus six point five six points: a STATISTICALLY CLEAR WIN."
+    },
+    {
+      "id": "s06",
+      "title": "Mini-Challenge & Automated Lab Verification",
+      "text": "Now try the mini-challenge in the challenge folder. Part A asks you to filter harbormart daily sales to days one through eighteen to compare like-for-like order counts and revenue across January, February, and March. Part B asks you to compute individual ninety-five percent confidence intervals for every arm in harbormart promo ab using one point nine six times SQRT of p times one minus p over n. Running solution slash challenge solution dot sql confirms March's first eighteen days generated four hundred seven orders and twenty-seven thousand six hundred thirty-two dollars, outperforming both January and February, while Pilot Small's per-arm half-widths sit around thirteen percentage points compared to under two points at scale. Finally, python three verify lesson twenty-eight dot py checks every number—from minus thirty-five percent naive versus plus two point eight nine percent standardized, to the zero point nine four nine five spurious correlation, to both ninety-five percent confidence intervals—and prints ALL CHECKS PASSED."
+    },
+    {
+      "id": "s07",
+      "title": "Stage 7 Wrap-Up & Preview of Stage 8 (Checked AI Analysis)",
+      "text": "Congratulations on finishing Stage 7! Across Lessons 25 through 28, you mastered fast local analytics in DuckDB 2.0 LTS, bridged live PostgreSQL 19 tables with zero-dollar variance, diagnosed skewed distributions and Simpson's Paradox, and built fair period comparisons, confounder checks, and ninety-five percent confidence intervals directly in SQL. That exploratory judgment is your shield for Stage 8: Checked AI-Assisted Analysis in 2027. Starting in Lesson 29, we will bring schema-aware prompting and privacy-first local AI workflows into our toolkit—knowing exactly how to audit every formula, query, and claim an AI assistant hands back."
+    },
+    {
+      "id": "s08",
+      "title": "Standard Outro",
+      "text": "Thank you for watching this Stage 7 finale from the academy. If these exploratory judgment techniques leveled up your analytics workflow, like the video, subscribe to the channel, and run the companion lab and cheat sheet yourself. I will see you in Stage 8, Lesson 29."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:01,340
+Which A/B test should
+
+2
+00:00:01,340 --> 00:00:01,740
+you ship:
+
+3
+00:00:02,540 --> 00:00:03,780
+a plus seven point five
+
+4
+00:00:03,780 --> 00:00:05,060
+percent lift on forty
+
+5
+00:00:05,060 --> 00:00:05,940
+users per arm,
+
+6
+00:00:06,560 --> 00:00:07,860
+or a plus four percent
+
+7
+00:00:07,860 --> 00:00:08,680
+lift on two thousand
+
+8
+00:00:08,680 --> 00:00:09,780
+users per arm?
+
+9
+00:00:10,900 --> 00:00:11,740
+Never trust a headline
+
+10
+00:00:11,740 --> 00:00:12,700
+lift without its
+
+11
+00:00:12,700 --> 00:00:13,660
+ninety-five percent
+
+12
+00:00:13,660 --> 00:00:14,520
+confidence interval!
+
+13
+00:00:15,680 --> 00:00:17,140
+In DuckDB 2.0,
+
+14
+00:00:17,720 --> 00:00:18,890
+that flashy seven point
+
+15
+00:00:18,890 --> 00:00:20,740
+five percent pilot has a
+
+16
+00:00:20,740 --> 00:00:21,840
+margin of error of
+
+17
+00:00:21,840 --> 00:00:22,820
+eighteen point six
+
+18
+00:00:22,820 --> 00:00:24,460
+points—so its interval
+
+19
+00:00:24,460 --> 00:00:25,740
+runs from minus eleven
+
+20
+00:00:25,740 --> 00:00:27,100
+percent to plus
+
+21
+00:00:27,100 --> 00:00:28,630
+twenty-six percent.
+
+22
+00:00:28,630 --> 00:00:29,140
+Pure noise!
+
+23
+00:00:30,420 --> 00:00:31,240
+Meanwhile, the four
+
+24
+00:00:31,240 --> 00:00:32,042
+percent lift at scale
+
+25
+00:00:32,042 --> 00:00:33,180
+sits cleanly between
+
+26
+00:00:33,180 --> 00:00:35,000
+plus one point four and
+
+27
+00:00:35,000 --> 00:00:36,380
+plus six point six
+
+28
+00:00:36,380 --> 00:00:37,480
+percent—a real win.
+
+29
+00:00:38,600 --> 00:00:39,840
+Always report n and your
+
+30
+00:00:39,840 --> 00:00:41,600
+confidence interval—full
+
+31
+00:00:41,600 --> 00:00:43,180
+lab in Lesson 28 of
+
+32
+00:00:43,180 --> 00:00:44,840
+Data Analysis 2027!
