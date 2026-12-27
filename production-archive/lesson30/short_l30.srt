@@ -1,0 +1,151 @@
+1
+00:00:00,000 --> 00:00:01,580
+An AI assistant wrote a
+
+2
+00:00:01,580 --> 00:00:03,420
+clean-looking SUMIFS
+
+3
+00:00:03,420 --> 00:00:04,860
+formula for HarborMart's
+
+4
+00:00:04,860 --> 00:00:06,840
+Q1 sales—and silently
+
+5
+00:00:06,840 --> 00:00:07,873
+lost one thousand seven
+
+6
+00:00:07,873 --> 00:00:08,727
+hundred twenty-two
+
+7
+00:00:08,727 --> 00:00:09,100
+dollars
+
+8
+00:00:09,680 --> 00:00:10,860
+without showing a single
+
+9
+00:00:10,860 --> 00:00:11,580
+error icon!
+
+10
+00:00:12,320 --> 00:00:12,520
+Why?
+
+11
+00:00:13,460 --> 00:00:14,440
+Four classic AI
+
+12
+00:00:14,440 --> 00:00:15,260
+spreadsheet traps:
+
+13
+00:00:16,120 --> 00:00:17,260
+unanchored ranges that
+
+14
+00:00:17,260 --> 00:00:18,720
+drift when dragged down,
+
+15
+00:00:19,120 --> 00:00:19,940
+text-stored dollar
+
+16
+00:00:19,940 --> 00:00:21,540
+strings and extra spaces
+
+17
+00:00:21,540 --> 00:00:23,020
+that SUMIFS quietly
+
+18
+00:00:23,020 --> 00:00:23,620
+skips,
+
+19
+00:00:24,380 --> 00:00:25,360
+an unwrapped lookup on
+
+20
+00:00:25,360 --> 00:00:26,860
+retired SKU-999
+
+21
+00:00:26,860 --> 00:00:28,200
+returning hash N A,
+
+22
+00:00:28,200 --> 00:00:30,160
+and an inclusive January
+
+23
+00:00:30,160 --> 00:00:31,300
+thirty-first date filter
+
+24
+00:00:31,300 --> 00:00:32,720
+that drops every
+
+25
+00:00:32,720 --> 00:00:33,540
+afternoon timestamp.
+
+26
+00:00:34,480 --> 00:00:35,480
+Lock your ranges with
+
+27
+00:00:35,480 --> 00:00:36,100
+dollar signs,
+
+28
+00:00:36,600 --> 00:00:37,860
+clean text with TRIM and
+
+29
+00:00:37,860 --> 00:00:38,440
+VALUE SUBSTITUTE,
+
+30
+00:00:39,520 --> 00:00:40,160
+use half-open
+
+31
+00:00:40,160 --> 00:00:41,060
+less-than-next-month
+
+32
+00:00:41,060 --> 00:00:42,320
+dates, and reconcile
+
+33
+00:00:42,320 --> 00:00:43,520
+every total against
+
+34
+00:00:43,520 --> 00:00:44,700
+pandas to zero dollars
+
+35
+00:00:44,700 --> 00:00:44,980
+variance.
+
+36
+00:00:45,920 --> 00:00:47,100
+Full hands-on audit in
+
+37
+00:00:47,100 --> 00:00:48,160
+Lesson 30 of Data
+
+38
+00:00:48,160 --> 00:00:49,560
+Analysis 2027!

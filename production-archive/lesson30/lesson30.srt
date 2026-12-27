@@ -1,0 +1,679 @@
+1
+00:00:00,000 --> 00:00:03,140
+Welcome back to stage 8 of Data Analysis 2027.
+
+2
+00:00:03,800 --> 00:00:05,340
+Checked AI Assisted Analysis.
+
+3
+00:00:06,520 --> 00:00:09,240
+I am Emmanuel Corels, and this is lesson 30,
+
+4
+00:00:09,700 --> 00:00:12,120
+generating an auditing spreadsheet formulas,
+
+5
+00:00:12,800 --> 00:00:15,080
+Power Query and Python in Excel snippets.
+
+6
+00:00:16,160 --> 00:00:19,460
+In lesson 29, you learned why we redacked personal data
+
+7
+00:00:19,460 --> 00:00:21,180
+and sent schema-only definitions
+
+8
+00:00:21,920 --> 00:00:24,120
+before asking any AI model to write SQL.
+
+9
+00:00:24,840 --> 00:00:28,480
+Today, we apply that exact same verification to spreadsheets.
+
+10
+00:00:29,320 --> 00:00:32,600
+Here is the uncomfortable truth every analyst discovers the hard way.
+
+11
+00:00:33,240 --> 00:00:35,820
+When an AI assistant writes a broken spreadsheet formula,
+
+12
+00:00:36,480 --> 00:00:38,940
+it almost never gives you a loud red error message.
+
+13
+00:00:39,660 --> 00:00:42,620
+Instead, it hands you a clean, formatted number
+
+14
+00:00:42,620 --> 00:00:45,620
+that is quietly off by hundreds or thousands of dollars.
+
+15
+00:00:46,240 --> 00:00:48,440
+If you paste that number into a finance deck
+
+16
+00:00:48,440 --> 00:00:51,820
+without auditing the formula line by line, you own the mistake.
+
+17
+00:00:52,520 --> 00:00:57,460
+So in this lesson, we are going to build a real Habomat Q1 2027 workbook.
+
+18
+00:00:57,460 --> 00:01:00,380
+Recalculate both an unedited AI workbook
+
+19
+00:01:00,380 --> 00:01:03,700
+and an audited workbook live inside Libra Office Calc.
+
+20
+00:01:04,060 --> 00:01:05,940
+Inspect real Power Query M code
+
+21
+00:01:05,940 --> 00:01:08,560
+and Python in Excel snippets line by line
+
+22
+00:01:08,560 --> 00:01:12,600
+and reconcile every single metric to $0.0 and $0.0 variants.
+
+23
+00:01:13,140 --> 00:01:18,360
+Let us inspect our anonymized Habomat Q1 2027 lab data set first.
+
+24
+00:01:19,080 --> 00:01:23,340
+Notice we have zero customer names, emails or addresses here.
+
+25
+00:01:23,900 --> 00:01:27,180
+Just 120 orders with anonymized customer keys,
+
+26
+00:01:27,720 --> 00:01:30,000
+plus a 15 item SKU price catalog.
+
+27
+00:01:30,840 --> 00:01:34,980
+But like every real export you receive from a messy ERP or billing system,
+
+28
+00:01:35,680 --> 00:01:38,260
+four subtle data traps are hiding inside the rows.
+
+29
+00:01:39,020 --> 00:01:39,920
+Trap one is structural.
+
+30
+00:01:40,800 --> 00:01:44,060
+When an AI writes a some-FS formula without dollar sign logs,
+
+31
+00:01:44,580 --> 00:01:48,020
+dragging it down four region rows silently shifts the lookup range
+
+32
+00:01:48,020 --> 00:01:49,700
+from row two down to row three,
+
+33
+00:01:49,700 --> 00:01:51,560
+row four and row five,
+
+34
+00:01:52,020 --> 00:01:54,500
+quietly dropping early orders from the bottom regions.
+
+35
+00:01:55,240 --> 00:01:57,320
+Trap two is data types and whitespace.
+
+36
+00:01:57,880 --> 00:02:01,740
+Eight revenue cells arrive formatted as text strings with a leading dollar sign,
+
+37
+00:02:02,200 --> 00:02:05,260
+like code $1.89.00 code,
+
+38
+00:02:05,800 --> 00:02:10,040
+and four region cells have leading and trailing spaces around the world east or south.
+
+39
+00:02:10,620 --> 00:02:15,080
+Some-FS keeps text stored numbers and mismatched spaces without raising a single warning.
+
+40
+00:02:15,880 --> 00:02:17,100
+Trap three is retired keys.
+
+41
+00:02:17,660 --> 00:02:21,000
+Three orders reference a legacy product, SKU 999,
+
+42
+00:02:21,700 --> 00:02:23,260
+that no longer exists in the catalog,
+
+43
+00:02:24,020 --> 00:02:28,060
+so an unwrapped lookup returns hash NA and poisons downstream sums.
+
+44
+00:02:28,860 --> 00:02:30,140
+And Trap four is timestamps.
+
+45
+00:02:30,620 --> 00:02:34,480
+Six orders landed on January 31st between 2PM and 7PM,
+
+46
+00:02:35,040 --> 00:02:37,280
+which an inclusive date filter silently drops.
+
+47
+00:02:37,940 --> 00:02:39,720
+We are not going to guess what happens.
+
+48
+00:02:40,340 --> 00:02:43,520
+We are going to build both workbooks with open PyXL
+
+49
+00:02:43,520 --> 00:02:46,400
+and force LibreOfficeCalc in headless mode
+
+50
+00:02:46,400 --> 00:02:49,220
+to recalculate every single formula from scratch,
+
+51
+00:02:49,840 --> 00:02:51,660
+then read back the real cached values.
+
+52
+00:02:52,380 --> 00:02:55,340
+Look at the live terminal audit table on screen right now.
+
+53
+00:02:56,080 --> 00:02:58,220
+On the left is the AI broken workbook.
+
+54
+00:02:58,800 --> 00:02:59,860
+Look at North Region.
+
+55
+00:03:00,600 --> 00:03:04,960
+The AI formula reports $5,690.99,
+
+56
+00:03:05,620 --> 00:03:09,200
+when the true revenue is $6,270.99,
+
+57
+00:03:10,660 --> 00:03:12,900
+an invisible $580 drop.
+
+58
+00:03:13,520 --> 00:03:14,460
+Look at South Region.
+
+59
+00:03:14,920 --> 00:03:19,080
+The AI formula reports $4,294.17,
+
+60
+00:03:19,960 --> 00:03:23,460
+instead of $5,437.14,
+
+61
+00:03:23,760 --> 00:03:27,620
+missing $1,142.97.
+
+62
+00:03:28,400 --> 00:03:29,720
+Add the four regions together,
+
+63
+00:03:30,380 --> 00:03:35,140
+and the AI workbook reports $21,378.97,
+
+64
+00:03:35,760 --> 00:03:40,260
+instead of the real total of $23,101.94.
+
+65
+00:03:41,060 --> 00:03:44,560
+That is $1,722.97,
+
+66
+00:03:45,060 --> 00:03:48,940
+vanished into thin air with no arrow icon anywhere on the summary sheet.
+
+67
+00:03:49,560 --> 00:03:53,940
+Now let us walk line by line through how we fix each of those three formula traps
+
+68
+00:03:53,940 --> 00:03:57,980
+inside our audited workbook, so they can never sneak past us again.
+
+69
+00:03:58,700 --> 00:04:03,800
+First, we never aggregate raw messy columns directly inside the summary sheet.
+
+70
+00:04:04,460 --> 00:04:08,520
+We add explicit auditable helper columns right on the order sheet.
+
+71
+00:04:09,400 --> 00:04:15,120
+In column K, equals stream of C2 leading and trailing spaces from every region name,
+
+72
+00:04:15,780 --> 00:04:18,120
+so code space code matches south reliably.
+
+73
+00:04:19,300 --> 00:04:23,280
+In column L, equals IF of J2, J2,
+
+74
+00:04:23,500 --> 00:04:26,880
+comma value of substitute of J2, comma code dollar sign,
+
+75
+00:04:27,300 --> 00:04:28,300
+code, comma code,
+
+76
+00:04:28,400 --> 00:04:28,660
+code,
+
+77
+00:04:28,860 --> 00:04:33,160
+converts every text or dollar string into a genuine numeric currency value,
+
+78
+00:04:33,500 --> 00:04:34,900
+while leaving true numbers untouched.
+
+79
+00:04:34,900 --> 00:04:38,120
+Second, in the audit summary sheet,
+
+80
+00:04:38,500 --> 00:04:41,360
+every sum IF-F's reference is locked with dollar signs,
+
+81
+00:04:41,940 --> 00:04:44,720
+orders exclamation mark $L, $2,
+
+82
+00:04:45,380 --> 00:04:47,140
+colon $L, $1, 21.
+
+83
+00:04:47,900 --> 00:04:52,380
+Now dragging the formula down four rows can never shift the window by even a single row.
+
+84
+00:04:53,100 --> 00:04:59,000
+Third, instead of letting a retired SKU-999 throw hash NA into a cost look-up,
+
+85
+00:04:59,380 --> 00:05:03,420
+we wrap index and match inside IF-arrow, returning 0 for the cost,
+
+86
+00:05:03,420 --> 00:05:08,160
+and pair it with a dedicated look-up status column that flags missing SKU.
+
+87
+00:05:08,720 --> 00:05:11,480
+Then count IF counts all three missing SKUs,
+
+88
+00:05:11,780 --> 00:05:15,540
+and count blank counts the two blank quantities right on the summary control panel.
+
+89
+00:05:16,080 --> 00:05:21,020
+Trap 4 deserves its own spotlight because even experienced analysts get burned by it
+
+90
+00:05:21,020 --> 00:05:22,980
+when reviewing AI-generated formulas.
+
+91
+00:05:24,020 --> 00:05:29,080
+Ask an AI assistant for January 2027 revenue, and nine times out of 10,
+
+92
+00:05:29,080 --> 00:05:29,800
+it writes,
+
+93
+00:05:30,140 --> 00:05:31,300
+SUMI-FS,
+
+94
+00:05:31,840 --> 00:05:36,060
+where order timestamp is greater than or equal to date 2027,
+
+95
+00:05:36,900 --> 00:05:38,200
+comma 1, comma 1,
+
+96
+00:05:38,520 --> 00:05:43,240
+and less than or equal to date 2027, comma 1, comma 31.
+
+97
+00:05:44,200 --> 00:05:45,260
+Why does that fail?
+
+98
+00:05:45,960 --> 00:05:49,060
+Because spreadsheets store dates as floating point serial numbers,
+
+99
+00:05:49,640 --> 00:05:53,080
+where the integer is the day and the decimal fraction is the time of day.
+
+100
+00:05:53,900 --> 00:05:56,460
+Midnight on January 31st is a whole integer,
+
+101
+00:05:57,100 --> 00:05:58,360
+say 0.00.
+
+102
+00:05:59,080 --> 00:06:03,260
+An order placed at 2.15 pm on January 31st is 0.59,
+
+103
+00:06:03,880 --> 00:06:05,440
+which is strictly greater than midnight.
+
+104
+00:06:06,300 --> 00:06:08,820
+So less than or equal to January 31st,
+
+105
+00:06:08,820 --> 00:06:12,960
+silently excludes every single afternoon and evening order on the last day of the month.
+
+106
+00:06:13,700 --> 00:06:14,740
+Look at our live audit.
+
+107
+00:06:15,300 --> 00:06:20,700
+The broken inclusive formula reported $10,899.17 for January,
+
+108
+00:06:21,280 --> 00:06:24,920
+silently dropping $1,288.25.
+
+109
+00:06:24,920 --> 00:06:27,780
+The universal fix in Excel,
+
+110
+00:06:28,260 --> 00:06:32,720
+CALC, SQL, Power Query, and Pandas is the half open interval.
+
+111
+00:06:33,260 --> 00:06:36,060
+Greater than or equal to February 1st is the stop line.
+
+112
+00:06:36,660 --> 00:06:40,820
+So you write strictly less than date 2027, comma 2, comma 1.
+
+113
+00:06:41,280 --> 00:06:46,380
+Instantly, January reconciles to $12,187.42.
+
+114
+00:06:46,960 --> 00:06:50,020
+Now let us be completely transparent about tooling.
+
+115
+00:06:50,720 --> 00:06:53,520
+Microsoft Excel copilots at get data command,
+
+116
+00:06:54,080 --> 00:06:59,320
+and Power Query M run inside Microsoft 365 Excel and Power BI Desktop,
+
+117
+00:06:59,820 --> 00:07:00,940
+not on a Linux server.
+
+118
+00:07:01,780 --> 00:07:04,420
+We never fake Excel UI screenshots in this course.
+
+119
+00:07:04,980 --> 00:07:10,060
+Instead, we inspect the real Power Query M script saved in your lab folder line by line,
+
+120
+00:07:10,420 --> 00:07:14,300
+so you know exactly what to check before clicking close and load on your own machine.
+
+121
+00:07:15,060 --> 00:07:18,760
+Look at the typical AI-generated M block at the top of HarborMart,
+
+122
+00:07:18,760 --> 00:07:23,540
+underscore get, underscore data, underscore audit.pq.
+
+123
+00:07:24,020 --> 00:07:27,920
+It jumps straight from Promote headers into table.transform column types,
+
+124
+00:07:28,260 --> 00:07:30,240
+setting net revenue row to type number,
+
+125
+00:07:30,860 --> 00:07:33,540
+which immediately errors on any row with a dollar sign.
+
+126
+00:07:33,980 --> 00:07:36,400
+Wars is skipstacks.treme on region,
+
+127
+00:07:36,920 --> 00:07:40,480
+creating phantom duplicate groups, and never checks for null quantities.
+
+128
+00:07:41,440 --> 00:07:44,540
+Now compare that to our Audited Production M code below it.
+
+129
+00:07:44,540 --> 00:07:48,780
+First, table.transform column supplies text.treme to region.
+
+130
+00:07:49,440 --> 00:07:53,940
+Second, text.replace trips the dollar sign before casting to currency.type
+
+131
+00:07:53,940 --> 00:07:56,060
+with an explicit ENUS locale.
+
+132
+00:07:57,120 --> 00:08:00,660
+Third, our January flag uses a half open daytime comparison
+
+133
+00:08:00,660 --> 00:08:04,480
+strictly less than hash daytime 2027, comma 2, comma 1.
+
+134
+00:08:05,000 --> 00:08:09,860
+And finally, table.group counts blank quantity rows explicitly alongside total revenue.
+
+135
+00:08:09,860 --> 00:08:15,100
+The exact same audit mindset applies to Excel's equals py function,
+
+136
+00:08:15,780 --> 00:08:19,760
+which runs pandas inside a workbook cell using the Excel helper.
+
+137
+00:08:20,600 --> 00:08:23,960
+Because equals py executes in Microsoft's cloud runtime,
+
+138
+00:08:24,740 --> 00:08:29,040
+we review the exact equals py syntax in py underscore snippets,
+
+139
+00:08:29,740 --> 00:08:33,400
+slash HarborMart underscore Excel, underscore py, underscore audit,
+
+140
+00:08:33,780 --> 00:08:38,920
+dot py, and then execute the identical pandas logic live right here on our machine.
+
+141
+00:08:39,860 --> 00:08:43,400
+Spot the three silent bugs in the on-safe AI snippet at the top.
+
+142
+00:08:44,000 --> 00:08:48,100
+First, calling PD dot to numeric with errors equals co-s
+
+143
+00:08:48,100 --> 00:08:53,900
+turns dollar sign text into NAN and silently drops revenue instead of raising an alarm.
+
+144
+00:08:54,660 --> 00:08:58,380
+Second, skipping dot str dot strip leaves dirty region keys.
+
+145
+00:08:59,100 --> 00:09:04,200
+Third, filtering with less than or equal to the string 2027 0133
+
+146
+00:09:04,820 --> 00:09:07,520
+drops those exact same January 31st timestamps.
+
+147
+00:09:08,080 --> 00:09:10,700
+In our audited function, with strip white space,
+
+148
+00:09:11,160 --> 00:09:13,400
+remove the dollar sign before converting to float,
+
+149
+00:09:14,000 --> 00:09:18,080
+assert that zero NANs were created, use a half open January mask,
+
+150
+00:09:18,460 --> 00:09:21,600
+left join the SKU catalog to count missing SKUs,
+
+151
+00:09:22,080 --> 00:09:26,600
+and run script slash audit underscore workbook underscore and underscore py dot py.
+
+152
+00:09:27,260 --> 00:09:29,660
+Look at the bottom line of the live terminal output.
+
+153
+00:09:30,140 --> 00:09:35,600
+Every single region, total q1 revenue of $23,101.94,
+
+154
+00:09:36,400 --> 00:09:40,160
+January revenue of $12,187.42,
+
+155
+00:09:40,420 --> 00:09:45,920
+3 missing SKUs, and 2 blank quantities matched between Libra office calc and pandas
+
+156
+00:09:45,920 --> 00:09:47,820
+to $0.0 variance.
+
+157
+00:09:48,600 --> 00:09:54,540
+Before you wrap up, run Python 3, verify underscore lesson30 dot lab folder
+
+158
+00:09:55,040 --> 00:09:58,120
+to watch Libra office calc recalculate both workbooks,
+
+159
+00:09:58,720 --> 00:10:03,360
+audit the broken AI numbers against your fixed workbook, validate the power query
+
+160
+00:10:03,360 --> 00:10:05,860
+M controls, and run the February challenge.
+
+161
+00:10:06,520 --> 00:10:10,940
+Your hands on challenge in challenge slash readme dot MD asks you to audit
+
+162
+00:10:10,940 --> 00:10:18,520
+February 2027 revenue, expose the $328.45 silent drop from an inclusive February
+
+163
+00:10:18,520 --> 00:10:23,100
+28 filter, and prove that January plus February plus channel sub totals,
+
+164
+00:10:23,580 --> 00:10:29,100
+or reconcile to $23,101.94 with zero variance.
+
+165
+00:10:29,660 --> 00:10:32,540
+Keep this habit for every spreadsheet you ever touch with AI.
+
+166
+00:10:33,180 --> 00:10:36,260
+Anchor your ranges, clean text numbers before casting,
+
+167
+00:10:36,960 --> 00:10:39,940
+use half open date boundaries, quarantine missing keys,
+
+168
+00:10:40,520 --> 00:10:42,920
+and reconcile every sub total to a control total.
+
+169
+00:10:43,640 --> 00:10:48,680
+In lesson 31, we bring this same rigor back to post gray SQL and DuckDB
+
+170
+00:10:48,680 --> 00:10:52,120
+SQL with minimal worked examples. See you there.

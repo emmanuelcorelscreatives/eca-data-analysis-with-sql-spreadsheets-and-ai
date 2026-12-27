@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 73.14,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back to",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s02_prep.mp4",
+      "start": 73.14,
+      "end": 157.94,
+      "transition": "wipeleft",
+      "cue_phrase": "let us inspect",
+      "cue_time": 73.14
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s03_prep.mp4",
+      "start": 157.94,
+      "end": 229.56,
+      "transition": "slideleft",
+      "cue_phrase": "we are not",
+      "cue_time": 157.94
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s04_prep.mp4",
+      "start": 229.56,
+      "end": 316.08,
+      "transition": "smoothright",
+      "cue_phrase": "now let us",
+      "cue_time": 229.56
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s05_prep.mp4",
+      "start": 316.08,
+      "end": 407.52,
+      "transition": "wiperight",
+      "cue_phrase": "trap 4 deserves",
+      "cue_time": 316.08
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s06_prep.mp4",
+      "start": 407.52,
+      "end": 490.74,
+      "transition": "circleopen",
+      "cue_phrase": "let us be",
+      "cue_time": 407.52
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/s07_prep.mp4",
+      "start": 490.74,
+      "end": 589.32,
+      "transition": "slideup",
+      "cue_phrase": "exact same audit",
+      "cue_time": 490.74
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson30/scenes/prepped/outro_4k.mp4",
+      "start": 589.32,
+      "end": 652.715,
+      "transition": "fadeblack",
+      "cue_phrase": "you wrap up",
+      "cue_time": 589.32
+    }
+  ],
+  "audio_duration": 652.715
+}

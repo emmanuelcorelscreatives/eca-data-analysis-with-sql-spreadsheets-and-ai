@@ -1,0 +1,14 @@
+{
+  "title": "AI Spreadsheet Formulas Lost $1,722 Silently! Audit Them (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nAn AI-written SUMIFS looked totally clean — and silently lost $1,722.97 because of unanchored ranges, text-stored dollar strings, untrimmed spaces, and inclusive date boundaries. Always reconcile to $0.00 variance!\n\nFrom Stage 8, Lesson 30 of Data Analysis 2027.\n\n#dataanalysis #excel #spreadsheets #powerquery #ai #shorts",
+  "tags": [
+    "excel formulas",
+    "spreadsheet audit",
+    "sumifs",
+    "power query",
+    "data analysis 2027",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}

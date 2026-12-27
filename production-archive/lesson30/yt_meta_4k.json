@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 30: Auditing AI Formulas, Power Query & =PY()",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nAI assistants can generate Excel formulas, Power Query M steps, and =PY() Python snippets in seconds — and silently lose thousands of dollars without showing a single error banner.\n\nIn Lesson 30 of Data Analysis 2027 (Stage 8: Checked AI-Assisted Analysis in 2027), we run a real live audit on HarborMart Q1 2027 orders using LibreOffice Calc headless recalculation and pandas:\n- Trap 1: Unanchored SUMIFS ranges drifting when dragged down\n- Trap 2: Text-stored currency ($189.00) and untrimmed region spaces silently skipped (-$1,722.97 total error)\n- Trap 3: Unwrapped lookups on retired SKU-999 returning #N/A instead of quarantined exception counts\n- Trap 4: Off-by-one inclusive date boundaries dropping January 31 afternoon timestamps (-$1,288.25 lost)\n- Line-by-line review of Power Query (@get-data) M code and Excel =PY() pandas logic reconciled to $0.00 variance\n\nTimestamps:\n00:00 Why AI-Generated Spreadsheet Formulas Fail Silently\n01:13 The 4 Real Traps Inside HarborMart Q1 2027 Orders\n02:38 Live Recalculation: Exposing the -$1,722.97 AI Revenue Error\n03:50 Fixing Ranges, TRIM, VALUE(SUBSTITUTE) & SKU Quarantines\n05:16 Half-Open Date Intervals vs Off-By-One Timestamp Drops\n06:47 Line-by-Line Audit of Power Query (@get-data) M Code\n08:11 Auditing Excel =PY() Snippets & Reconciling to $0.00 Variance\n09:49 Your Lesson 30 Challenge & Stage 8 Verification Habit\n\n#dataanalysis #excel #powerquery #pythoninexcel #spreadsheets #ai #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "excel formulas ai",
+    "power query m audit",
+    "python in excel",
+    "libreoffice calc",
+    "spreadsheet auditing",
+    "sumifs traps",
+    "xlookup audit",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "pinned_comment": "Have you ever caught an AI-generated spreadsheet formula or Power Query step silently dropping rows because of text-stored numbers, unanchored ranges, or off-by-one dates? Share the sneakiest bug you have found or ask your Lesson 30 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, workbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

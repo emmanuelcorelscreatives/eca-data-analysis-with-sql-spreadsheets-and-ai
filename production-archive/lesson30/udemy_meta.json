@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 30: Auditing AI Formulas, Power Query & =PY() Snippets (2027)",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "description": "Learn how to audit AI-generated spreadsheet formulas, Power Query M (@get-data) scripts, and Excel =PY() Python snippets before trusting a single total. Reproduce four silent AI formula bugs in a live LibreOffice Calc workbook, fix every trap with absolute references, TRIM, VALUE(SUBSTITUTE), missing-SKU quarantines, and half-open date intervals, and reconcile your workbook against an independent pandas reference to $0.00 variance."
+}
