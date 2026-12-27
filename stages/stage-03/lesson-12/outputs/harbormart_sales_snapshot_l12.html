@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>HarborMart Executive Sales Snapshot — Project 1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070B14; color: #F8FAFC; font-family: 'DejaVu Sans', Arial, sans-serif; padding: 28px 38px; width: 1920px; height: 1080px; overflow: hidden; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; border-bottom: 2px solid #1E293B; padding-bottom: 12px; }
+  h1 { font-size: 34px; font-weight: 800; color: #F8FAFC; letter-spacing: -0.4px; }
+  .acc { color: #34D399; }
+  .sub { font-size: 17px; color: #94A3B8; margin-top: 4px; }
+  .brand { text-align: right; font-size: 15px; color: #38BDF8; font-weight: 700; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 18px; }
+  .kpi { background: #0F172A; border: 1.5px solid #1E293B; border-top: 4px solid #38BDF8; border-radius: 12px; padding: 14px 18px; }
+  .kpi.em { border-top-color: #10B981; }
+  .kpi.am { border-top-color: #F59E0B; }
+  .klbl { font-size: 14px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.8px; font-weight: 700; }
+  .kval { font-size: 32px; font-weight: 800; color: #F8FAFC; margin: 4px 0; }
+  .ksub { font-size: 14px; color: #CBD5E1; }
+  .charts { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 18px; height: 550px; margin-bottom: 16px; }
+  .card { background: #0F172A; border: 1.5px solid #1E293B; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; }
+  .ct { font-size: 19px; font-weight: 800; color: #F8FAFC; margin-bottom: 3px; }
+  .cs { font-size: 13.5px; color: #94A3B8; margin-bottom: 10px; }
+  .decisions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 10px; }
+  .dec { background: #111C33; border-left: 4px solid #10B981; border-radius: 8px; padding: 10px 14px; font-size: 15px; color: #E2E8F0; line-height: 1.38; }
+  .dec.warn { border-left-color: #F59E0B; }
+  .dec b { color: #FFFFFF; }
+  .foot { font-size: 13.5px; color: #64748B; display: flex; justify-content: space-between; border-top: 1px solid #1E293B; padding-top: 8px; }
+</style></head><body>
+  <div class="top">
+    <div>
+      <h1>West &amp; North Drive <span class="acc">57.8%</span> of HarborMart Sales; Margin Strong at <span class="acc">56.3%</span></h1>
+      <div class="sub">Project 1 Executive Sales Snapshot — 246 audited orders (Q4 2026 Full + Jan 3-14 2027 Partial MTD) | Zero-baseline USD</div>
+    </div>
+    <div class="brand">HARBORMART RETAIL<br>Stage 3 Capstone · DuckDB Verified</div>
+  </div>
+  <div class="kpis">
+    <div class="kpi em"><div class="klbl">Net Revenue</div><div class="kval">$45,095.24</div><div class="ksub">Q4 Full: $40,495.24 · Jan MTD: $4,600.00</div></div>
+    <div class="kpi"><div class="klbl">Gross Margin</div><div class="kval">$25,386.24</div><div class="ksub">Margin Rate: 56.29% across 5 categories</div></div>
+    <div class="kpi"><div class="klbl">Audited Orders</div><div class="kval">246</div><div class="ksub">AOV: $183.31 · 0 text-typed amounts</div></div>
+    <div class="kpi am"><div class="klbl">Reconciliation Audit</div><div class="kval">$0.00 Variance</div><div class="ksub">Calc = DuckDB · 9 Unknown orders flagged</div></div>
+  </div>
+  <div class="charts">
+    <div class="card">
+      <div class="ct">West ($14.2k) &amp; North ($11.9k) Lead; Flag Unknown</div>
+      <div class="cs">Ranked horizontal bar (zero baseline, direct labels)</div>
+      <svg viewBox="0 0 680 460" width="100%" height="460">
+        <line x1="125" y1="18" x2="125" y2="418" stroke="#475569" stroke-width="2"/>
+        <text x="125" y="444" fill="#94A3B8" font-size="14" text-anchor="middle">$0</text>
+        <text x="305" y="444" fill="#94A3B8" font-size="14" text-anchor="middle">$7.5k</text>
+        <text x="485" y="444" fill="#94A3B8" font-size="14" text-anchor="middle">$15k</text>
+        <text x="115" y="60" fill="#34D399" font-size="17" font-weight="bold" text-anchor="end">West</text>
+        <rect x="125" y="34" width="340" height="36" fill="#10B981" rx="5"/><text x="475" y="59" fill="#34D399" font-size="16" font-weight="bold">$14,177 (31.4%)</text>
+        <text x="115" y="126" fill="#38BDF8" font-size="17" font-weight="bold" text-anchor="end">North</text>
+        <rect x="125" y="100" width="285" height="36" fill="#38BDF8" rx="5"/><text x="420" y="125" fill="#38BDF8" font-size="16" font-weight="bold">$11,888 (26.4%)</text>
+        <text x="115" y="192" fill="#CBD5E1" font-size="17" text-anchor="end">South</text>
+        <rect x="125" y="166" width="186" height="36" fill="#475569" rx="5"/><text x="321" y="191" fill="#E2E8F0" font-size="16">$7,752 (17.2%)</text>
+        <text x="115" y="258" fill="#CBD5E1" font-size="17" text-anchor="end">East</text>
+        <rect x="125" y="232" width="181" height="36" fill="#475569" rx="5"/><text x="316" y="257" fill="#E2E8F0" font-size="16">$7,551 (16.8%)</text>
+        <text x="115" y="324" fill="#CBD5E1" font-size="17" text-anchor="end">Southwest</text>
+        <rect x="125" y="298" width="70" height="36" fill="#475569" rx="5"/><text x="205" y="323" fill="#E2E8F0" font-size="16">$2,930 (6.5% · New)</text>
+        <text x="115" y="390" fill="#FBBF24" font-size="17" font-weight="bold" text-anchor="end">Unknown</text>
+        <rect x="125" y="364" width="19" height="36" fill="#F59E0B" rx="5"/><text x="154" y="389" fill="#FBBF24" font-size="16" font-weight="bold">$797 (1.8% · Audit Flag)</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="ct">Electronics &amp; Office Neck-and-Neck (+1.08%)</div>
+      <div class="cs">Zero-baseline category bars ($0 to $15k)</div>
+      <svg viewBox="0 0 520 460" width="100%" height="460">
+        <line x1="72" y1="26" x2="72" y2="400" stroke="#475569" stroke-width="2"/>
+        <line x1="72" y1="400" x2="500" y2="400" stroke="#475569" stroke-width="2"/>
+        <text x="64" y="36" fill="#94A3B8" font-size="14" text-anchor="end">$15k</text>
+        <text x="64" y="218" fill="#94A3B8" font-size="14" text-anchor="end">$7.5k</text>
+        <text x="64" y="405" fill="#34D399" font-size="15" font-weight="bold" text-anchor="end">$0</text>
+        <rect x="96" y="54" width="62" height="346" fill="#38BDF8" rx="5"/><text x="127" y="44" fill="#38BDF8" font-size="13.5" font-weight="bold" text-anchor="middle">$13.9k</text><text x="127" y="428" fill="#E2E8F0" font-size="14" text-anchor="middle">Elec.</text>
+        <rect x="176" y="58" width="62" height="342" fill="#38BDF8" rx="5"/><text x="207" y="48" fill="#38BDF8" font-size="13.5" font-weight="bold" text-anchor="middle">$13.7k</text><text x="207" y="428" fill="#E2E8F0" font-size="14" text-anchor="middle">Office</text>
+        <rect x="256" y="193" width="62" height="207" fill="#475569" rx="5"/><text x="287" y="183" fill="#CBD5E1" font-size="13.5" text-anchor="middle">$8.3k</text><text x="287" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">Home</text>
+        <rect x="336" y="237" width="62" height="163" fill="#475569" rx="5"/><text x="367" y="227" fill="#CBD5E1" font-size="13.5" text-anchor="middle">$6.6k</text><text x="367" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">Apparel</text>
+        <rect x="416" y="335" width="62" height="65" fill="#475569" rx="5"/><text x="447" y="325" fill="#CBD5E1" font-size="13.5" text-anchor="middle">$2.6k</text><text x="447" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">Smart</text>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="ct">Dec Rebounded ($15.4k); Jan Is Partial MTD</div>
+      <div class="cs">Full Q4 solid · Jan 3-14 dashed (12 orders)</div>
+      <svg viewBox="0 0 520 460" width="100%" height="460">
+        <line x1="72" y1="26" x2="72" y2="400" stroke="#475569" stroke-width="2"/>
+        <line x1="72" y1="400" x2="500" y2="400" stroke="#475569" stroke-width="2"/>
+        <text x="64" y="36" fill="#94A3B8" font-size="14" text-anchor="end">$18k</text>
+        <text x="64" y="218" fill="#94A3B8" font-size="14" text-anchor="end">$9k</text>
+        <text x="64" y="405" fill="#34D399" font-size="15" font-weight="bold" text-anchor="end">$0</text>
+        <polyline points="122,76 232,203 342,81" fill="none" stroke="#34D399" stroke-width="5"/>
+        <line x1="342" y1="81" x2="452" y2="304" stroke="#FBBF24" stroke-width="4" stroke-dasharray="10,8"/>
+        <circle cx="122" cy="76" r="7" fill="#34D399"/><text x="122" y="60" fill="#FFF" font-size="15" font-weight="bold" text-anchor="middle">$15,627</text>
+        <circle cx="232" cy="203" r="7" fill="#34D399"/><text x="232" y="232" fill="#FFF" font-size="15" font-weight="bold" text-anchor="middle">$9,489</text>
+        <circle cx="342" cy="81" r="7" fill="#34D399"/><text x="342" y="65" fill="#FFF" font-size="15" font-weight="bold" text-anchor="middle">$15,380</text>
+        <circle cx="452" cy="304" r="8" fill="#0F172A" stroke="#FBBF24" stroke-width="4"/>
+        <text x="448" y="336" fill="#FBBF24" font-size="15" font-weight="bold" text-anchor="middle">$4,600</text>
+        <text x="448" y="356" fill="#FDE68A" font-size="13" text-anchor="middle">(Partial: 12 orders)</text>
+        <text x="122" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">2026-10</text>
+        <text x="232" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">2026-11</text>
+        <text x="342" y="428" fill="#CBD5E1" font-size="14" text-anchor="middle">2026-12</text>
+        <text x="452" y="428" fill="#FBBF24" font-size="14" font-weight="bold" text-anchor="middle">2027-01*</text>
+      </svg>
+    </div>
+  </div>
+  <div class="decisions">
+    <div class="dec"><b>1. Double Down on Core Leaders:</b> West ($14,177) and North ($11,888) generate 57.8% of total sales; prioritize Electronics &amp; Office stock ahead of Q1.</div>
+    <div class="dec warn"><b>2. Fix CRM Region Mapping:</b> 9 orders totaling $796.73 landed in Unknown region — add required region validation at checkout.</div>
+    <div class="dec"><b>3. Track Jan Expansion Fairly:</b> Southwest ($2,930) &amp; Smart Home ($2,630) drove 60.4% margin in Jan 3-14; benchmark again after Jan 31 close.</div>
+  </div>
+  <div class="foot">
+    <span>Source: HarborMart Retail (harbormart_orders_combined_l12.csv, 246 orders) | Channels: B2B_Direct $16,221.03, Online $17,823.76, Store $11,050.45 | Calc = DuckDB 2.0.1 LTS ($0.00 variance)</span>
+    <span>*2027-01 is Partial MTD (Jan 3-14, 12 orders). Built with Stage 3 Workflow (Dynamic Summaries + Audited Pivots + Honest Charts).</span>
+  </div>
+</body></html>

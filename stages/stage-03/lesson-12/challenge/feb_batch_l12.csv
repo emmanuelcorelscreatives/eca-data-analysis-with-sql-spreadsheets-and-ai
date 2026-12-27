@@ -1,0 +1,11 @@
+order_id,order_date,order_month,region,channel,category,sku_id,sku_name,units,net_amount,unit_cost,cogs,gross_margin
+HM-2027-0201,2027-02-02,2027-02,West,Online,Electronics,SKU-101,USB-C Hub Pro,5,450.0,40.0,200.0,250.0
+HM-2027-0202,2027-02-03,2027-02,North,Retail,Office,SKU-204,Ergonomic Lamp,4,360.0,38.0,152.0,208.0
+HM-2027-0203,2027-02-04,2027-02,Southwest,Online,Smart Home,SKU-501,Smart Thermostat,3,540.0,75.0,225.0,315.0
+HM-2027-0204,2027-02-05,2027-02,South,Partner,Home Goods,SKU-305,Ceramic Kettle,6,330.0,24.0,144.0,186.0
+HM-2027-0205,2027-02-06,2027-02,East,Online,Apparel,SKU-402,Tech Fleece Jacket,4,320.0,35.0,140.0,180.0
+HM-2027-0206,2027-02-07,2027-02,West,Retail,Electronics,SKU-109,4K Webcam,3,420.0,60.0,180.0,240.0
+HM-2027-0207,2027-02-08,2027-02,Southwest,Online,Smart Home,SKU-502,Mesh Wi-Fi Node,2,440.0,90.0,180.0,260.0
+HM-2027-0208,2027-02-09,2027-02,North,Partner,Office,SKU-210,Standing Desk Mat,5,350.0,30.0,150.0,200.0
+HM-2027-0209,2027-02-10,2027-02,West,Online,Smart Home,SKU-503,Smart Doorbell,2,380.0,80.0,160.0,220.0
+HM-2027-0210,2027-02-11,2027-02,East,Retail,Home Goods,SKU-312,Desk Organizer Set,4,260.0,26.0,104.0,156.0
