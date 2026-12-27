@@ -1,0 +1,99 @@
+1
+00:00:00,000 --> 00:00:01,580
+Someone sorts only the
+
+2
+00:00:01,580 --> 00:00:02,640
+order total column in a
+
+3
+00:00:02,640 --> 00:00:03,360
+HarborMart sheet,
+
+4
+00:00:04,120 --> 00:00:05,040
+and the Q4 revenue
+
+5
+00:00:05,040 --> 00:00:06,140
+report is silently
+
+6
+00:00:06,140 --> 00:00:06,600
+scrambled.
+
+7
+00:00:07,660 --> 00:00:08,320
+Keep one structured
+
+8
+00:00:08,320 --> 00:00:10,080
+table, so every row
+
+9
+00:00:10,080 --> 00:00:11,080
+moves together when you
+
+10
+00:00:11,080 --> 00:00:11,740
+sort or filter.
+
+11
+00:00:12,760 --> 00:00:13,860
+Pin the tax rate with
+
+12
+00:00:14,760 --> 00:00:15,460
+dollar J dollar 2,
+
+13
+00:00:15,460 --> 00:00:16,640
+and use mixed references
+
+14
+00:00:16,640 --> 00:00:18,680
+like dollar A 4 and
+
+15
+00:00:18,680 --> 00:00:19,920
+B dollar 3 in a
+
+16
+00:00:19,920 --> 00:00:20,580
+pricing matrix.
+
+17
+00:00:21,640 --> 00:00:22,460
+On filtered rows,
+
+18
+00:00:23,180 --> 00:00:24,280
+SUBTOTAL shows what you
+
+19
+00:00:24,280 --> 00:00:24,520
+see,
+
+20
+00:00:24,960 --> 00:00:26,140
+while SUM still counts
+
+21
+00:00:26,140 --> 00:00:26,820
+the hidden rows.
+
+22
+00:00:26,820 --> 00:00:28,420
+Then cross-check the
+
+23
+00:00:28,420 --> 00:00:29,280
+spreadsheet against
+
+24
+00:00:29,280 --> 00:00:29,820
+DuckDB.
+
+25
+00:00:30,620 --> 00:00:31,820
+I'm Emmanuel Corels.

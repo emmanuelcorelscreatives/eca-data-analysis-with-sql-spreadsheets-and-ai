@@ -1,0 +1,12 @@
+{
+  "title": "Lesson 18: Business Ratios, Return Rates & Weighted Averages (2027)",
+  "section": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "udemy_section_title": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "free_preview": false,
+  "lecture": 18,
+  "downloadable_resources": [
+    "Lesson_18_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson18.vtt",
+  "description": "Stage 5, Lesson 18: Business Ratios, Return Rates & Weighted Averages (Fixing Bad Denominators) in PostgreSQL 19. Compare unweighted AVG of order margin % (44.38%) and AVG of region margins (52.94%) against true weighted Gross Margin % (55.74%) on 249 HarborMart orders ($45,095.24 revenue, $25,136.24 gross margin). Compute true weighted ASP ($105.61 vs. unweighted $88.51), fix the integer division trap on return rates with 100.0 *, compare all-order (8.43%) vs. paid-order (8.54%) return denominators while protecting the zero-paid Direct channel with NULLIF, and verify 0.00% parity in DuckDB 2.0.1 LTS. Includes the category ratio mini-challenge and 1-page Lesson 18 Cheat Sheet PDF."
+}

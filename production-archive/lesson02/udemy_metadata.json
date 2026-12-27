@@ -1,0 +1,20 @@
+{
+  "course_id": "7410957",
+  "lesson": 2,
+  "section_title": "Stage 1: Analyst Mindset, Grain & Modern Workspace",
+  "lecture_title": "Lesson 2: Tables, Keys, Grain & Data Types (Why Wrong Grain Ruins Reports)",
+  "free_preview": false,
+  "video_file": "lesson02_4k.mp4",
+  "captions_vtt": "lesson02.vtt",
+  "downloadable_resources": [
+    "Lesson_02_Cheat_Sheet.pdf"
+  ],
+  "external_resources": [
+    {
+      "title": "Official Course GitHub Repository (SQL Labs, Data & Cheat Sheets)",
+      "url": "https://github.com/emmanuelcorelscreatives/eca-data-analysis-with-sql-spreadsheets-and-ai"
+    }
+  ],
+  "instructor": "Emmanuel Corels",
+  "description": "Master tables, primary/foreign/composite keys, table grain, and silent data-type traps on HarborMart Retail using PostgreSQL 19, DuckDB 2.0.1, and LibreOffice Calc. See why a naive 1-to-many join silently inflates revenue from $212,471.00 to $599,139.00, fix it with a grain-matched CTE, and apply the 3-line production audit before every join or import. Official course repository (labs, datasets, mini-challenge, and cheat sheets): https://github.com/emmanuelcorelscreatives/eca-data-analysis-with-sql-spreadsheets-and-ai"
+}

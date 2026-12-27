@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson22/audio/lesson22_master.wav",
+  "audio_dur": 366.0474,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson22/lesson22_4k.mp4",
+  "master": null,
+  "total_frames": 10981,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 366.0333,
+      "frames": 10981
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 41.0,
+      "frame_start": 0,
+      "frame_end": 1230,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "group buy is"
+    },
+    {
+      "idx": 1,
+      "start": 41.0,
+      "end": 77.36,
+      "frame_start": 1230,
+      "frame_end": 2321,
+      "placed_start": 41.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "picture 249 race"
+    },
+    {
+      "idx": 2,
+      "start": 77.36,
+      "end": 128.14,
+      "frame_start": 2321,
+      "frame_end": 3844,
+      "placed_start": 77.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 128.14,
+      "end": 183.56,
+      "frame_start": 3844,
+      "frame_end": 5507,
+      "placed_start": 128.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let's watch"
+    },
+    {
+      "idx": 4,
+      "start": 183.56,
+      "end": 218.46,
+      "frame_start": 5507,
+      "frame_end": 6554,
+      "placed_start": 183.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 218.46,
+      "end": 282.4,
+      "frame_start": 6554,
+      "frame_end": 8472,
+      "placed_start": 218.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "let's verify parity"
+    },
+    {
+      "idx": 6,
+      "start": 282.4,
+      "end": 326.68,
+      "frame_start": 8472,
+      "frame_end": 9800,
+      "placed_start": 282.4,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "is your 32nd"
+    },
+    {
+      "idx": 7,
+      "start": 326.68,
+      "end": 366.047,
+      "frame_start": 9800,
+      "frame_end": 10981,
+      "placed_start": 326.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson22/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap stage"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 10050,
+    "copied_frames": 931
+  }
+}

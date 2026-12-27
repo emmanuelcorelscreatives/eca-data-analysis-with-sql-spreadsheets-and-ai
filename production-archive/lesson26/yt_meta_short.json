@@ -1,0 +1,14 @@
+{
+  "title": "Query PostgreSQL 19 Directly Inside DuckDB 2.0! Zero-ETL ATTACH (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStop exporting stale CSVs! Attach PostgreSQL 19 directly inside DuckDB 2.0.1 LTS with ATTACH ... (TYPE POSTGRES, READ_ONLY), preserve exact DECIMAL types and true SQL NULLs in Parquet, and verify $0.00 variance.\n\nFrom Stage 7, Lesson 26 of Data Analysis 2027 (DuckDB 2.0.1 LTS & PostgreSQL 19).\n\n#duckdb #postgresql #sql #zeroetl #dataanalysis2027\n",
+  "tags": [
+    "DuckDB",
+    "PostgreSQL",
+    "Zero ETL",
+    "SQL",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

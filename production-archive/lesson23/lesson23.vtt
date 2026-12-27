@@ -1,0 +1,178 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.660
+Every finance team asks for three-time series metrics, cumulative revenue, a three-month
+
+00:00:05.660 --> 00:00:12.180
+rolling average and month-over-month growth. Yet two subtle SQL defaults break naive queries,
+
+00:00:13.100 --> 00:00:18.960
+omitting an explicit frame silently lumps same-day orders together and dividing directly by a prior
+
+00:00:18.960 --> 00:00:26.220
+month crashes the moment a quiet month hits $0. Welcome back to Data Analysis 2027. I'm Emmanuel
+
+00:00:26.220 --> 00:00:34.860
+Correls and in stage 6 lesson 23 you will learn how and why explicit arrows frames lag, lead and
+
+00:00:34.860 --> 00:00:44.460
+NULLIF walk line-by-line on HarborMart's $45,095 and 24 cents data set in PostgreSQL 19 and DuckDB.
+
+00:00:45.040 --> 00:00:48.240
+Picture a paper bank ledger with transactions listed by date.
+
+00:00:49.080 --> 00:00:55.080
+A running total starts at the very top of the page. You unbound preceding and stops right at the
+
+00:00:55.080 --> 00:01:01.500
+line your finger is pointing to current row. If your mid-row SQL defaults to range,
+
+00:01:02.200 --> 00:01:07.420
+which means whenever two deposits share the same date, the bank adds both deposits before you even
+
+00:01:07.420 --> 00:01:13.140
+finish reading the first line. A three-month rolling average is a tiny cutboard cutout sliding down
+
+00:01:13.140 --> 00:01:18.400
+the ledger, showing only the current month and the two months right above it and lag simply
+
+00:01:18.400 --> 00:01:24.260
+picks one row up while lead picks one row down. Let's walk through the first query in a live
+
+00:01:24.260 --> 00:01:32.080
+PostgreSQL 19 terminal. Remember, every exact copy-pestable command leaves in your lesson 23 cheat
+
+00:01:32.080 --> 00:01:38.920
+sheet and the cost repository so you can focus on why each clause works. Look at October 1st,
+
+00:01:39.400 --> 00:01:53.160
+2026. We have two orders, HM-7057 for $90.45 and HM-7217 for $196 because the naive sum
+
+00:01:53.160 --> 00:02:00.780
+writes only order by order.state. SQL applies its hidden range default since both rows share the
+
+00:02:00.780 --> 00:02:09.480
+same date and prints $286.45 on the very first row. When we add order.state as a deterministic tie
+
+00:02:09.480 --> 00:02:16.120
+breaker and specify rows between unbounded preceding and current row, SQL counts physical rows strictly
+
+00:02:16.120 --> 00:02:28.740
+one at a time, giving $90.45 on HM-7057 and $286.45 on HM-7217. Now let's examine how our monthly
+
+00:02:28.740 --> 00:02:35.960
+time series query works, clause by clause. First, why do we start with a monthly CTE using group by
+
+00:02:35.960 --> 00:02:43.480
+order month? Because window offsets count rows, not calendar dates. If you run lag or a two-preceding
+
+00:02:43.480 --> 00:02:50.160
+rolling average directly on the row 249 row orders table, SQL would step back one individual
+
+00:02:50.160 --> 00:02:56.020
+order instead of one month, collapsing to six clean monthly rows guarantees strictly one row
+
+00:02:56.020 --> 00:03:02.340
+per month. Next, SUM with rows between unbounded preceding and current row climbs smoothly from
+
+00:03:02.340 --> 00:03:15.180
+$15,626.97 in 2026 to $40,495.24 control total in January 2027. Right beside it, watch how
+
+00:03:15.180 --> 00:03:20.360
+AVG with rows between two preceding and current row evaluates row by row at the start of the series.
+
+00:03:21.160 --> 00:03:29.860
+October has no prior rows, so it averages just one month at $15,626.97. November averages two months
+
+00:03:29.860 --> 00:03:41.780
+at $12,557.80. And December finally feels all three rows at $13,498.41. Lag month rev picks one row up,
+
+00:03:42.160 --> 00:03:48.340
+returning null on October because there is no prior month, then giving November's minus 39.28%
+
+00:03:48.340 --> 00:03:55.080
+deep, and December's plus 62.09% rebound, while lead month rev picks one row down and returns
+
+00:03:55.080 --> 00:04:00.980
+null on March. Pause and predict on the bottom row of our monthly table, March 2027.
+
+00:04:02.040 --> 00:04:10.000
+February 2027 had one sample order worth $0.00 and 0 cents, so lag of month $0.00 and 0 cents for
+
+00:04:10.000 --> 00:04:17.520
+March. If you divide month $0.00 and minus pre-0.00 and 0 cents directly by pre-0.00 and 0 cent,
+
+00:04:17.900 --> 00:04:23.940
+will PostgreSQL return 0, null, or crash the entire query with a division by 0 error.
+
+00:04:24.740 --> 00:04:31.200
+It crashes the entire query. That is why we wrap the denominator in NULLIF lag of month $0.00
+
+00:04:31.200 --> 00:04:38.000
+and 0 cent, whenever the prior month equals 0, NULLIF turns that 0 into null, and dividing by
+
+00:04:38.000 --> 00:04:43.140
+null safely returns null instead of breaking your executive dashboard. Let's verify that
+
+00:04:43.140 --> 00:04:51.420
+DuckDB 2.0.1 LTS follows the exact same uncea window frame rules. Our parity script reproduces
+
+00:04:53.200 --> 00:05:05.260
+HM7057's $286.45 explicit rows sum, the $45,095 24 final running total, December 62.09% growth
+
+00:05:05.780 --> 00:05:10.640
+and 0 variance. Now try the lesson 23 mini challenge from the cost repo.
+
+00:05:11.340 --> 00:05:15.420
+Computer monthly running total and month over month $0.00
+
+00:05:15.420 --> 00:05:21.280
+delta separately for each sales channel. Why does partition by channel order by order number
+
+00:05:21.280 --> 00:05:27.080
+month matter here? Because partition by creates an independent timeline for online, store,
+
+00:05:27.680 --> 00:05:32.420
+and wholesale, so both the running total and lag reset cleanly at each channel boundary
+
+00:05:32.420 --> 00:05:37.800
+and never subtract a store month from an online month. Our solution filters to online
+
+00:05:38.360 --> 00:05:47.960
+reconcile its final running total to $17,823.76 and verify lesson23.py confirms every check passes.
+
+00:05:48.780 --> 00:05:52.720
+Here is your 30 second production reality check for time series window functions.
+
+00:05:53.740 --> 00:06:00.180
+First, never rely on SQL's silent range default for running total on dates. Always write an
+
+00:06:00.180 --> 00:06:06.980
+explicit rows frame plus a unique tiebreaker column. Second, aggregate to one row per reporting period
+
+00:06:06.980 --> 00:06:13.040
+in a CTE before applying lag, lead, or rolling averages, so missing grain duplicates never
+
+00:06:13.040 --> 00:06:19.280
+skew your window. Third, wrap every period over period growth denominator in knowledge 0,
+
+00:06:19.740 --> 00:06:25.760
+so quiet months never crash scheduled refreshes. Fourth, always reconcile the final running total
+
+00:06:25.760 --> 00:06:32.340
+value against your row table control total. To recap stage 6 lesson 23, you saw why default
+
+00:06:32.340 --> 00:06:40.320
+range same date ties, fixed it with explicit rows frames, built Habomat's $45,095 and 20
+
+00:06:40.320 --> 00:06:46.480
+months rolling average, and guided lag and lead growth metrics with no leaf across PostgreSQL 19
+
+00:06:46.480 --> 00:06:54.220
+and DocDB 2.0.1 LTS. Grab the one page lesson 23 cheat sheet and cost repo for every copy
+
+00:06:54.220 --> 00:06:59.700
+pasteable command. Run the channel running mini challenge and I will see you in lesson 24 for
+
+00:06:59.700 --> 00:07:03.260
+project 2, delivering a validated SQL executive pack.

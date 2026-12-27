@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 38.06,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to stage",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s02_prep.mp4",
+      "start": 38.06,
+      "end": 71.36,
+      "transition": "wipeleft",
+      "cue_phrase": "to stop missing",
+      "cue_time": 38.06
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s03_prep.mp4",
+      "start": 71.36,
+      "end": 115.68,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 71.36
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s04_prep.mp4",
+      "start": 115.68,
+      "end": 169.03,
+      "transition": "smoothright",
+      "cue_phrase": "watch the number",
+      "cue_time": 115.68
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s05_prep.mp4",
+      "start": 169.03,
+      "end": 216.49,
+      "transition": "wiperight",
+      "cue_phrase": "there is one",
+      "cue_time": 169.03
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s06_prep.mp4",
+      "start": 216.49,
+      "end": 261.62,
+      "transition": "circleopen",
+      "cue_phrase": "let us verify",
+      "cue_time": 216.49
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s07_prep.mp4",
+      "start": 261.62,
+      "end": 308.22,
+      "transition": "slideup",
+      "cue_phrase": "before moving on",
+      "cue_time": 261.62
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/outro_4k.mp4",
+      "start": 308.22,
+      "end": 320.568,
+      "transition": "fadeblack",
+      "cue_phrase": "download the postgres",
+      "cue_time": 308.22
+    }
+  ],
+  "audio_duration": 320.568
+}

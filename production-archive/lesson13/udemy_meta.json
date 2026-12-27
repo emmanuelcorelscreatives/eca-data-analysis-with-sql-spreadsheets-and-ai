@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 13: PostgreSQL 19 Schemas, Keys & Core Queries (2027)",
+  "section": "Stage 4: PostgreSQL 19 Foundations — Reading & Cleaning Data",
+  "free_preview": false,
+  "lecture": 13,
+  "downloadable_resources": [
+    "Lesson_13_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson13.vtt",
+  "description": "Stage 4 Opener (Lesson 13): PostgreSQL 19 Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT). Build normalized lesson13.products (16 SKUs) and lesson13.orders (246 orders, $45,095.24) with PRIMARY KEY, FOREIGN KEY, and CHECK constraints, debug the OR/AND precedence trap ($4,461.60 revenue leak), write deterministic Top-5 queries, and confirm $0.00 parity in DuckDB 2.0.1 LTS. Includes the December Top-5 Mini-Challenge and 1-page Lesson 13 Cheat Sheet PDF."
+}

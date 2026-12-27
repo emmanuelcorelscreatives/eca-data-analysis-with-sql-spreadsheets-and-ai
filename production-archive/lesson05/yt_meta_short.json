@@ -1,0 +1,18 @@
+{
+  "title": "One Column Sort Breaks Your Report #spreadsheets #dataanalysis #excel",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nSomeone sorts only the order total column in a HarborMart sheet, and the Q4 revenue report is silently scrambled. Emmanuel Corels keeps one structured table, pins the tax rate with dollar-sign references, and uses SUBTOTAL on filtered rows so hidden rows do not inflate the total.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "spreadsheets",
+    "SUBTOTAL",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson05_short.mp4",
+  "related_video": "Data Analysis 2027 \u2014 Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References"
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Static SUMIFS Dropped $2,930 With Zero Formula Errors #dataanalysis #groupby",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHardcoded SUMIFS rows can silently drop a new HarborMart region with zero formula errors. Emmanuel Corels replaces static summaries with dynamic SORT and UNIQUE keys plus LET, shows the Excel 365 GROUPBY and PIVOTBY equivalents, and verifies $0.00 variance in DuckDB.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "GROUPBY",
+    "PIVOTBY",
+    "LET",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson09_short.mp4",
+  "related_video": "Data Analysis 2027 — Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET"
+}

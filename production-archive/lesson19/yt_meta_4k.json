@@ -1,0 +1,21 @@
+{
+  "title": "Data Analysis 2027 — Lesson 19: INNER JOIN, LEFT JOIN & Fan-Out Traps",
+  "visibility": "Members",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 5, Lesson 19 of Data Analysis 2027: SQL, Spreadsheets & AI — INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nJoin HarborMart orders (249 orders, $45,095.24 control total) to region managers, multi-parcel shipments (277 rows), and overlapping SKU promotions (6 rows). See how INNER JOIN silently drops 10 NULL-region orders ($796.73), how LEFT JOIN plus an anti-join check catches unmatched rows, and how 1:N and M:N joins silently inflate revenue by tens of thousands of dollars.\n\nWhat you build and audit in Lesson 19:\n- Failure-first 1: INNER JOIN orders to regions drops 10 NULL-region orders ($796.73), cutting revenue to $44,298.51\n- Fix 1: LEFT JOIN preserves all 249 orders and $45,095.24; LEFT JOIN with WHERE r.region IS NULL isolates the 10 unmatched orders\n- Failure-first 2 (1:N fan-out): orders LEFT JOIN shipments expands 249 orders into 277 rows (+28 extra rows) and inflates SUM(net_amount) to $77,241.79 (+$32,146.55 phantom revenue)\n- Failure-first 3 (M:N fan-out): orders INNER JOIN sku_promotions expands 94 distinct orders ($16,854.01 true) into 143 rows and $29,259.29 inflated revenue\n- DuckDB 2.0.1 LTS parity verification ($0.00 variance)\n- Channel fan-out audit mini-challenge and 1-page Lesson 19 Cheat Sheet PDF\n\nFull Data Analysis 2027 course:\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL INNER JOIN",
+    "SQL LEFT JOIN",
+    "SQL Fan-Out",
+    "Metric Inflation",
+    "DuckDB",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "A single unchecked SQL join can silently drop $796.73 or invent $32,146.55 of phantom revenue. Grab the PostgreSQL 19 INNER JOIN, LEFT JOIN, and 1:N / M:N fan-out audit scripts, the DuckDB parity check, the channel mini-challenge, and the 1-page Lesson 19 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

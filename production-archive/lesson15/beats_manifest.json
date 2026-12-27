@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 40.04,
+      "transition": "smoothleft",
+      "cue_phrase": "monday morning at",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s02_prep.mp4",
+      "start": 40.04,
+      "end": 86.4,
+      "transition": "wipeleft",
+      "cue_phrase": "before we type",
+      "cue_time": 40.04
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s03_prep.mp4",
+      "start": 86.4,
+      "end": 140.98,
+      "transition": "slideleft",
+      "cue_phrase": "let's open our",
+      "cue_time": 86.4
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s04_prep.mp4",
+      "start": 140.98,
+      "end": 197.9,
+      "transition": "smoothright",
+      "cue_phrase": "next let's turn",
+      "cue_time": 140.98
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s05_prep.mp4",
+      "start": 197.9,
+      "end": 253.52,
+      "transition": "wiperight",
+      "cue_phrase": "for a silent",
+      "cue_time": 197.9
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s06_prep.mp4",
+      "start": 253.52,
+      "end": 304.56,
+      "transition": "circleopen",
+      "cue_phrase": "before we trust",
+      "cue_time": 253.52
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s07_prep.mp4",
+      "start": 304.56,
+      "end": 346.0,
+      "transition": "slideup",
+      "cue_phrase": "here is your",
+      "cue_time": 304.56
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/outro_4k.mp4",
+      "start": 346.0,
+      "end": 379.736,
+      "transition": "fadeblack",
+      "cue_phrase": "recap you built",
+      "cue_time": 346.0
+    }
+  ],
+  "audio_duration": 379.736
+}

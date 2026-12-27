@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson21",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Stage 6 Kickoff: From Tangled SQL to Reusable Building Blocks",
+      "text": "Welcome to Stage 6 of Data Analysis 2027: Readable SQL, CTEs, Window Functions, and Project 2. I'm Emmanuel Corels, and in Lesson 21 we take our reconciled HarborMart pipeline of 249 orders and $45,095.24 and make it clean, NULL-safe, and reusable. Today you will catch a NOT IN query that silently returns zero rows, watch plain UNION quietly delete $3,147 of real revenue, and package your entire multi-table join into a single reusable SQL View in PostgreSQL 19 and DuckDB."
+    },
+    {
+      "id": "s02",
+      "title": "The Recipe Prep-Station Analogy",
+      "text": "Think of a busy restaurant kitchen. Nested subqueries are like dumping raw onions, sauces, and pasta into one giant pot at the same time — nobody can debug what went wrong. Common Table Expressions are labeled prep bowls lined up left to right: first ship_per_order, then promo_per_sku, then enriched_orders. EXISTS is a quick yes-or-no checklist that never duplicates rows. UNION ALL stacks two clean trays without throwing away identical dishes. And a SQL View is a laminated house recipe card that any analyst on your team can query in three lines."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Multi-Step CTEs & The NOT IN NULL Trap vs EXISTS",
+      "text": "Let's open our live PostgreSQL 19 terminal in the lesson21 folder and run 01_setup_stage6_schema.sql. Our HarborMart control totals are intact: 249 orders, $45,095.24 in revenue, and 277 shipment parcels totaling $2,818.00. First, our three-stage CTE pipeline runs linearly from ship_per_order to promo_per_sku to enriched_orders and reconciles to 249 orders and $45,095.24. Now watch Failure-First 1: filtering regions with NOT IN against online orders returns zero rows because one online order has a NULL region, and in SQL, nothing is ever provably not equal to NULL. Switch to EXISTS for multi-parcel orders and we get 24 orders totaling $19,199.55 with zero fan-out; switch to NOT EXISTS for unmatched regions and we cleanly recover all 10 NULL-region orders totaling $796.73."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: UNION Silently Drops $3,147 vs UNION ALL",
+      "text": "Now watch Failure-First 2: the silent UNION trap. Suppose you stack Online orders on top of non-Online orders, projecting channel and net_amount. If you write plain UNION, PostgreSQL sorts the rows and deletes every duplicate pair. Watch the output: UNION keeps only 222 rows and $41,947.29 — silently erasing 27 real orders and $3,147.95 of revenue without a single warning. Switch to UNION ALL and all 249 rows and $45,095.24 return instantly, faster and completely intact."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: Packaging Logic into a Reusable SQL View",
+      "text": "Pause and predict before we create our reusable view. Instead of pasting 35 lines of pre-aggregated CTEs into every dashboard query, we run CREATE OR REPLACE VIEW lesson21.v_orders_reconciled. Does a standard SQL view store a frozen copy of the data on disk, or does it run the saved query fresh against the live tables every time someone selects from it? It runs fresh on the live tables every time! Watch how clean downstream reporting becomes: querying v_orders_reconciled by channel takes just 6 lines and reconciles every channel — Online at $17,823.76, B2B_Direct at $16,221.03, Store at $11,050.45, and Direct at $0.00 — right back to $45,095.24."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Parcel Scorecard Mini-Challenge",
+      "text": "Let's confirm parity in DuckDB 2.0.1 LTS. Running 03_duckdb_parity_check.sql builds the exact same v_orders_reconciled view over our CSVs and returns 249 view orders, $45,095.24 revenue, 24 multi-parcel orders, 10 unmatched region orders, and zero dollar variance. Now here is your Lesson 21 mini-challenge: query lesson21.v_orders_reconciled with UNION ALL to build a two-row scorecard comparing Multi-Parcel Orders against Single-Parcel Orders. Running solution/challenge_solution.sql shows 24 Multi-Parcel Orders totaling $19,199.55 and $568.00 in shipping, plus 225 Single-Parcel Orders totaling $25,895.69 and $2,250.00 in shipping — summing to 249 orders and $45,095.24. Verify_lesson21.py confirms every check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Rules for Readable SQL",
+      "text": "Here is your 30-second production reality check for Stage 6 SQL architecture. First, replace deeply nested subqueries with named, single-purpose CTEs that read top to bottom like a checklist. Second, prefer EXISTS and NOT EXISTS over IN and NOT IN whenever checking membership across another table — they are immune to NULL traps and never cause join fan-out. Third, always default to UNION ALL unless you explicitly need deduplication, and verify your row count against your control total. Fourth, encapsulate verified multi-table joins inside a reusable SQL View so your whole team queries one reconciled source of truth."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Up: Lesson 22 Window Functions",
+      "text": "To recap Stage 6 Lesson 21, you structured multi-step CTEs, replaced a broken NOT IN query with NULL-safe EXISTS and NOT EXISTS, prevented $3,147 of silent row loss with UNION ALL, and packaged HarborMart's reconciled $45,095.24 logic into lesson21.v_orders_reconciled across PostgreSQL 19 and DuckDB 2.0.1 LTS. Grab the one-page Lesson 21 cheat sheet from the course resources, run the parcel scorecard mini-challenge, and I will see you in Lesson 22 for Window Functions foundations: OVER, ROW_NUMBER, RANK, and DENSE_RANK."
+    }
+  ]
+}

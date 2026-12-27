@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET",
+  "section": "Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1",
+  "free_preview": false,
+  "lecture": 9,
+  "downloadable_resources": [
+    "Lesson_09_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson09.vtt",
+  "description": "Stage 3 opener (Lesson 9). Emmanuel Corels shows how hardcoded SUMIFS summaries silently drop HarborMart's new Southwest region ($2,930.00) with zero formula errors, then builds a reconciled dynamic summary with LET and SORT(UNIQUE) in LibreOffice Calc 26.8.3.1, a Region x Channel cross-tab, an Excel 365 GROUPBY/PIVOTBY reference, and DuckDB 2.0.1 LTS GROUP BY ROLLUP and PIVOT parity at $0.00 variance. Includes the Regional Fulfillment Audit mini-challenge and Lesson_09_Cheat_Sheet.pdf."
+}

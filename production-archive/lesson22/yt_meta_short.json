@@ -1,0 +1,15 @@
+{
+  "title": "ROW_NUMBER vs RANK vs DENSE_RANK Explained in 30 Seconds! (2027) #sql",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhat happens when two orders tie at $221.40? ROW_NUMBER gives 4, 5, 6. RANK gives 4, 4, 6 (skips 5!). DENSE_RANK gives 4, 4, 5 (no gap!). Master SQL Window Functions without collapsing a single row.\n\nFrom Stage 6, Lesson 22 of Data Analysis 2027 (PostgreSQL 19 & DuckDB 2.0.1 LTS).\n\n#sql #postgresql #duckdb #windowfunctions #dataanalysis2027\n",
+  "tags": [
+    "SQL",
+    "PostgreSQL",
+    "DuckDB",
+    "Window Functions",
+    "RANK",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Stop Loading CSVs Into Databases! DuckDB 2.0 + Parquet (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nDuckDB 2.0.1 LTS queries CSV, JSON, and Parquet files directly in place — and ZSTD Parquet shrinks 50,000 rows from 4.8 MB down to 92 KB while preserving exact DECIMAL types!\n\nFrom Stage 7, Lesson 25 of Data Analysis 2027 (DuckDB 2.0.1 LTS & PostgreSQL 19).\n\n#duckdb #parquet #sql #dataanalysis2027 #postgresql\n",
+  "tags": [
+    "DuckDB",
+    "Parquet",
+    "SQL",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

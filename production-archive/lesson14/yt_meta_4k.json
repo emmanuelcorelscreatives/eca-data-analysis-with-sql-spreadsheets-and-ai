@@ -1,0 +1,22 @@
+{
+  "title": "Data Analysis 2027 — Lesson 14: SQL NULL & Three-Valued Logic (PostgreSQL 19 Missing Rows Fix)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 4, Lesson 14 of Data Analysis 2027: SQL, Spreadsheets & AI — SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows) in PostgreSQL 19.\n\nAudit HarborMart's 246 verified orders ($45,095.24 net revenue, including 9 true SQL NULL region rows worth $796.73) live in PostgreSQL 19, expose the three deadliest NULL query traps, and confirm $0.00 parity in DuckDB 2.0.1 LTS.\n\nWhat you build and audit in Lesson 14:\n- Three-Valued Logic (TRUE, FALSE, UNKNOWN) and why WHERE keeps only TRUE rows\n- Fast NULL diagnostics: COUNT(*) = 246 vs. COUNT(region) = 237 (9 NULL regions)\n- Trap 1 (= NULL vs. IS NULL): WHERE region = NULL returns 0 rows vs. WHERE region IS NULL recovering 9 orders ($796.73)\n- Trap 2 (not equal vs. IS DISTINCT FROM): WHERE region != 'West' silently drops 9 NULL rows (171 rows / $30,121.11) vs. WHERE region IS DISTINCT FROM 'West' preserving all 180 non-West orders ($30,917.84)\n- Trap 3 (NOT IN with NULL vs. NOT EXISTS): NOT IN over a subquery containing NULL returns 0 rows vs. NOT EXISTS returning all 180 non-West orders ($30,917.84)\n- PostgreSQL 19 sorting: ORDER BY region DESC NULLS LAST so NULLs do not jump to the top\n- Live DuckDB 2.0.1 LTS Parity Check ($0.00 variance) + Mini-Challenge (128 orders, $23,366.58) + 1-page Lesson 14 Cheat Sheet PDF\n\nEnroll in the full structured course with downloadable SQL scripts, datasets, and certificates:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #SQLNull #ThreeValuedLogic #DuckDB #DataAnalytics #EmmanuelCorelsAcademy",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL NULL",
+    "Three Valued Logic",
+    "IS DISTINCT FROM",
+    "NOT EXISTS vs NOT IN",
+    "DuckDB",
+    "Data Analytics",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "Never lose rows to SQL NULL again! Grab the PostgreSQL 19 NULL audit scripts, DuckDB parity check, West/East exclusion mini-challenge, and 1-page Lesson 14 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

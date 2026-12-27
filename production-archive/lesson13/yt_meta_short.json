@@ -1,0 +1,18 @@
+{
+  "title": "This 1 Missing SQL Parenthesis Inflates Revenue by $4,461.60! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 13: PostgreSQL 19 Schemas, Keys & Core Queries (SELECT, WHERE, LIMIT)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nIn PostgreSQL 19, AND always evaluates before OR! Watch how an unparenthesized WHERE clause leaks 50 sub-$150 West orders ($4,461.60) on HarborMart (80 rows / $22,730.95 vs. 30 rows / $18,269.35), and verify the fix with $0.00 variance in DuckDB 2.0.1 LTS. Full Stage 4, Lesson 13 breakdown in Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #DuckDB #DataAnalytics #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL",
+    "WHERE Clause Trap",
+    "DuckDB",
+    "Shorts"
+  ]
+}

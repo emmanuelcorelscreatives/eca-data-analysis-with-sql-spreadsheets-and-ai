@@ -1,0 +1,1 @@
+Why export messy CSV files out of PostgreSQL 19 when DuckDB can attach to your database directly? With one ATTACH command, DuckDB streams live PostgreSQL tables with exact DECIMAL types and true SQL NULLs intact! Here is the rule from Emmanuel Corels: explore with READ_ONLY, snapshot to ZSTD Parquet, and reconcile both engines to $0.00 variance, watch Lesson 26.

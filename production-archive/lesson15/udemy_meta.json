@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 15: SQL CASE, Safe Division (NULLIF/COALESCE) & Casting (2027)",
+  "section": "Stage 4: PostgreSQL 19 Foundations — Reading & Cleaning Data",
+  "free_preview": false,
+  "lecture": 15,
+  "downloadable_resources": [
+    "Lesson_15_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson15.vtt",
+  "description": "Stage 4, Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting in PostgreSQL 19. Audit HarborMart's 249 verified orders (246 paid + 3 $0.00 warranty replacements = $45,095.24), build ordered business tiers with searched CASE, prevent division-by-zero crashes with NULLIF and COALESCE, eliminate silent integer division truncation with ::NUMERIC and CAST, and verify $0.00 parity in DuckDB 2.0.1 LTS. Includes the Margin Health Bands mini-challenge and 1-page Lesson 15 Cheat Sheet PDF."
+}

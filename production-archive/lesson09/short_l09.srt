@@ -1,0 +1,115 @@
+1
+00:00:00,000 --> 00:00:01,180
+Zero formula errors,
+
+2
+00:00:01,560 --> 00:00:02,360
+yet two thousand nine
+
+3
+00:00:02,360 --> 00:00:02,936
+hundred and thirty
+
+4
+00:00:02,936 --> 00:00:04,680
+dollars vanished from
+
+5
+00:00:04,680 --> 00:00:05,640
+this HarborMart report.
+
+6
+00:00:06,720 --> 00:00:07,540
+When a new Southwest
+
+7
+00:00:07,540 --> 00:00:08,340
+region arrived,
+
+8
+00:00:09,060 --> 00:00:11,460
+hardcoded SUMIFS rows
+
+9
+00:00:11,460 --> 00:00:12,920
+silently ignored all
+
+10
+00:00:12,920 --> 00:00:14,060
+eight orders without a
+
+11
+00:00:14,060 --> 00:00:14,660
+single warning.
+
+12
+00:00:15,660 --> 00:00:16,980
+Replace static rows with
+
+13
+00:00:16,980 --> 00:00:18,300
+dynamic SORT and UNIQUE
+
+14
+00:00:18,300 --> 00:00:18,680
+keys
+
+15
+00:00:19,200 --> 00:00:20,000
+plus LET named
+
+16
+00:00:20,000 --> 00:00:20,420
+variables —
+
+17
+00:00:20,940 --> 00:00:22,200
+or GROUPBY and PIVOTBY
+
+18
+00:00:22,200 --> 00:00:23,180
+in Excel 365 —
+
+19
+00:00:23,880 --> 00:00:25,120
+and pair every table
+
+20
+00:00:25,120 --> 00:00:25,980
+with a zero-dollar
+
+21
+00:00:25,980 --> 00:00:27,100
+reconciliation check
+
+22
+00:00:27,100 --> 00:00:28,240
+verified in DuckDB.
+
+23
+00:00:28,240 --> 00:00:30,060
+New regions appear
+
+24
+00:00:30,060 --> 00:00:31,480
+automatically, and
+
+25
+00:00:31,480 --> 00:00:32,740
+variance stays locked at
+
+26
+00:00:32,740 --> 00:00:33,417
+zero dollars.
+
+27
+00:00:33,417 --> 00:00:35,060
+I'm Emmanuel Corels —
+
+28
+00:00:35,060 --> 00:00:36,580
+build summaries that
+
+29
+00:00:36,580 --> 00:00:37,660
+never drop new data.

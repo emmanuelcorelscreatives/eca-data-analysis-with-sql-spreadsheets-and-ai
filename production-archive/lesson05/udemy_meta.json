@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References",
+  "section": "Stage 2: Spreadsheet Foundations & Clean Data Models",
+  "free_preview": false,
+  "lecture": 5,
+  "downloadable_resources": [
+    "Lesson_05_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson05.vtt",
+  "description": "Stage 2, Lesson 5. Emmanuel Corels shows how a single-column sort scrambles HarborMart order totals against the wrong customer tokens, then fixes the sheet with structured table hygiene, whole-row sorting, AutoFilter plus SUBTOTAL, and bulletproof absolute and mixed references. verify_lesson05.py cross-checks the spreadsheet against DuckDB 2.0.1 LTS: 1,000 orders and $212,471.00 net. Includes Lesson_05_Cheat_Sheet.pdf."
+}

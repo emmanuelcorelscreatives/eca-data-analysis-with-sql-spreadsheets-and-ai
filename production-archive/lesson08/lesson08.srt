@@ -1,0 +1,543 @@
+1
+00:00:00,000 --> 00:00:05,440
+Three retired promo codes just turned HarborMart's entire Q4 Gross Margin into #N/A,
+
+2
+00:00:06,360 --> 00:00:10,880
+and a single inserted supplier column silently shifted every VLOOKUP off by one.
+
+3
+00:00:11,640 --> 00:00:15,565
+Across two hundred and thirty-four clean Q4 orders worth forty thousand,
+
+4
+00:00:15,565 --> 00:00:18,900
+four hundred and ninety-five dollars and twenty-four cents,
+
+5
+00:00:18,900 --> 00:00:23,840
+classic VLOOKUP breaks in three completely different ways — hardcoded column drift,
+
+6
+00:00:24,340 --> 00:00:29,060
+approximate-match distortion on unsorted tables, and #N/A sum poisoning.
+
+7
+00:00:30,020 --> 00:00:33,240
+In Stage 2, Lesson 8, I'm Emmanuel Corels,
+
+8
+00:00:33,240 --> 00:00:35,720
+and we're retiring fragile VLOOKUP for good.
+
+9
+00:00:36,380 --> 00:00:40,140
+We'll build bulletproof XLOOKUP enrichment with explicit exception flags,
+
+10
+00:00:40,860 --> 00:00:46,500
+multi-criteria SUMIFS, COUNTIFS, and AVERAGEIFS KPI matrices, live
+
+11
+00:00:46,500 --> 00:00:50,240
+UNIQUE, SORT, and FILTER dynamic arrays in LibreOffice Calc,
+
+12
+00:00:50,240 --> 00:00:53,460
+and a penny-exact SQL cross-check in DuckDB.
+
+13
+00:00:54,460 --> 00:00:59,160
+Before we open a single spreadsheet, think about how a busy stockroom clerk finds
+
+14
+00:00:59,160 --> 00:01:00,180
+the cost of a product.
+
+15
+00:01:01,140 --> 00:01:03,540
+Classic VLOOKUP works like telling a new clerk:
+
+16
+00:01:04,140 --> 00:01:07,780
+walk to the third aisle from the left and grab whatever price tag sits
+
+17
+00:01:07,780 --> 00:01:08,520
+on shelf three.
+
+18
+00:01:09,220 --> 00:01:12,440
+The moment the warehouse adds a new supplier-code shelf in between,
+
+19
+00:01:13,280 --> 00:01:17,280
+shelf three holds the wrong tag — and if the aisles aren't strictly alphabetized,
+
+20
+00:01:17,280 --> 00:01:20,920
+approximate match silently pulls the wrong cost with zero warning.
+
+21
+00:01:21,620 --> 00:01:24,420
+Modern XLOOKUP works like a barcode scanner desk.
+
+22
+00:01:24,920 --> 00:01:29,180
+You point directly at the SKU barcode column and directly at the unit-cost column,
+
+23
+00:01:29,660 --> 00:01:34,740
+demand an exact match, and route any unrecognized code into a clearly labeled Unmapped
+
+24
+00:01:34,740 --> 00:01:35,860
+SKU exception tray.
+
+25
+00:01:36,400 --> 00:01:39,260
+That way, the cash register totals never crash,
+
+26
+00:01:39,800 --> 00:01:42,040
+and every missing SKU stays visible for review.
+
+27
+00:01:42,840 --> 00:01:49,040
+All of today's lab files live inside your course repository under stages/stage-02/lesson-08.
+
+28
+00:01:49,760 --> 00:01:54,340
+Let's inspect our three source tables from the terminal first so nothing appears by
+
+29
+00:01:54,340 --> 00:01:54,660
+magic.
+
+30
+00:01:55,360 --> 00:01:59,560
+Starting from the two hundred and thirty-four reconciled clean orders we verified in Lesson
+
+31
+00:01:59,560 --> 00:02:05,140
+7 — totaling forty thousand, four hundred and ninety-five dollars and twenty-four cents —
+
+32
+00:02:05,140 --> 00:02:11,160
+raw/harbormart_orders_l08.csv adds
+
+33
+00:02:11,160 --> 00:02:15,840
+two operational columns: sku_id and sales channel.
+
+34
+00:02:16,460 --> 00:02:17,980
+Next, look at raw/harbormart_sku_master.csv.
+
+35
+00:02:22,220 --> 00:02:27,720
+Notice those twelve SKUs are ordered by supplier_code — SKU-308,
+
+36
+00:02:28,420 --> 00:02:33,720
+then 114, then 412 — completely unsorted by sku_id.
+
+37
+00:02:33,720 --> 00:02:39,220
+And when we grep for SKU-LEGACY-99, we immediately spot three
+
+38
+00:02:39,220 --> 00:02:44,480
+retired promo orders: HM-7018, HM-7096,
+
+39
+00:02:45,020 --> 00:02:50,240
+and HM-7190, totaling two hundred and twenty-one dollars and forty-five cents.
+
+40
+00:02:50,240 --> 00:02:55,660
+Finally, raw/harbormart_store_targets.csv holds
+
+41
+00:02:55,660 --> 00:02:57,460
+our five regional Q4 targets.
+
+42
+00:02:58,300 --> 00:03:04,740
+Now let's open raw/harbormart_vlookup_broken.xlsx in
+
+43
+00:03:04,740 --> 00:03:09,300
+LibreOffice Calc and watch all three classic VLOOKUP failures happen live.
+
+44
+00:03:10,080 --> 00:03:12,800
+Right at the top in cells B5 and B6,
+
+45
+00:03:13,380 --> 00:03:18,600
+Total COGS and Total Gross Margin have completely collapsed into #N/A —
+
+46
+00:03:19,200 --> 00:03:23,580
+even though two hundred and thirty-one of our two hundred and thirty-four orders matched
+
+47
+00:03:23,580 --> 00:03:23,920
+perfectly!
+
+48
+00:03:24,740 --> 00:03:25,100
+Why?
+
+49
+00:03:25,800 --> 00:03:28,080
+Look across columns G, H, and I.
+
+50
+00:03:28,680 --> 00:03:33,900
+In column G, our hardcoded column-index three VLOOKUP used to return the product category,
+
+51
+00:03:33,900 --> 00:03:40,220
+until someone inserted supplier_code — now every row silently prints SUP-01
+
+52
+00:03:40,220 --> 00:03:41,720
+instead of a category.
+
+53
+00:03:42,520 --> 00:03:47,400
+In column H, someone forgot the fourth argument or left approximate match set to
+
+54
+00:03:47,400 --> 00:03:52,200
+TRUE on our unsorted SKU_Master table, silently pulling wrong unit costs.
+
+55
+00:03:52,200 --> 00:03:57,540
+And in column I, even exact-match VLOOKUP returns #N/A on those
+
+56
+00:03:57,540 --> 00:04:03,260
+three SKU-LEGACY-99 rows, which poisons the entire SUM formula at
+
+57
+00:04:03,260 --> 00:04:04,340
+the top of the P&L.
+
+58
+00:04:05,280 --> 00:04:09,500
+Let's replace that brittle sheet with our clean six-tab analytical workbook,
+
+59
+00:04:10,000 --> 00:04:16,140
+work/harbormart_analysis_l08.xlsx.
+
+60
+00:04:16,760 --> 00:04:22,060
+On Enriched_Orders, every row uses XLOOKUP with direct return
+
+61
+00:04:22,060 --> 00:04:23,860
+ranges and exact match zero.
+
+62
+00:04:24,600 --> 00:04:30,140
+Column M looks up sku_name with an explicit UNMAPPED_SKU fallback,
+
+63
+00:04:30,140 --> 00:04:34,560
+and column N looks up unit_cost with a zero fallback.
+
+64
+00:04:35,140 --> 00:04:39,300
+Inserting a column in SKU_Master will never break this formula,
+
+65
+00:04:39,300 --> 00:04:44,740
+and column Q flags those three legacy orders as EXCEPTION_UNMAPPED instead
+
+66
+00:04:44,740 --> 00:04:45,920
+of poisoning our totals.
+
+67
+00:04:46,640 --> 00:04:48,740
+Now switch to KPI_Matrix.
+
+68
+00:04:49,420 --> 00:04:54,160
+Using SUMIFS, COUNTIFS, AVERAGEIFS, and XLOOKUP against Store_Targets,
+
+69
+00:04:54,820 --> 00:05:00,740
+we see West leading Q4 at thirteen thousand,
+
+70
+00:05:00,740 --> 00:05:02,508
+eight hundred and thirty-seven dollars and forty cents — one hundred and twenty-five point eight
+
+71
+00:05:02,508 --> 00:05:05,700
+percent of target — followed by North at eleven thousand,
+
+72
+00:05:05,700 --> 00:05:07,920
+three hundred and forty-eight dollars and thirty-one cents,
+
+73
+00:05:07,920 --> 00:05:11,070
+while East trails at sixty-seven point two percent.
+
+74
+00:05:11,070 --> 00:05:14,880
+Below it, our Category by Channel SUMIFS matrix breaks out Online,
+
+75
+00:05:15,340 --> 00:05:19,225
+Store, and B2B_Direct revenue, with Office at thirteen thousand,
+
+76
+00:05:19,225 --> 00:05:23,349
+seventy-seven dollars and twenty-five cents and Electronics at twelve thousand,
+
+77
+00:05:23,349 --> 00:05:26,900
+nine hundred and fifty-five dollars and seventeen cents.
+
+78
+00:05:26,900 --> 00:05:31,120
+Before we inspect our Reconciliation Controls and live Dynamic Arrays tab,
+
+79
+00:05:31,520 --> 00:05:36,040
+pause for five seconds and predict: when we compare both matrices against the forty
+
+80
+00:05:36,040 --> 00:05:39,480
+thousand, four hundred and ninety-five dollars and twenty-four cents source total,
+
+81
+00:05:39,480 --> 00:05:43,160
+and run a live FILTER formula for EXCEPTION_UNMAPPED,
+
+82
+00:05:43,420 --> 00:05:47,000
+what will our dollar variance be and how many rows will spill into the
+
+83
+00:05:47,000 --> 00:05:47,680
+exception queue?
+
+84
+00:05:48,240 --> 00:05:48,740
+Let's check.
+
+85
+00:05:49,340 --> 00:05:53,920
+Both matrix variances read zero dollars and zero cents — PASS across all four checks —
+
+86
+00:05:54,280 --> 00:05:56,220
+with three unmapped rows flagged for review.
+
+87
+00:05:56,800 --> 00:06:01,440
+And on Dynamic_Arrays, look at three live Calc 26.8.3.1 spills:
+
+88
+00:06:02,060 --> 00:06:05,680
+SORT around UNIQUE generates an alphabetized four-category spine automatically,
+
+89
+00:06:05,680 --> 00:06:09,070
+FILTER builds a live three-row exception queue for HM-7018,
+
+90
+00:06:09,070 --> 00:06:14,340
+HM-7096, and HM-7190, and SORT around FILTER ranks
+
+91
+00:06:14,340 --> 00:06:17,900
+all eleven high-value orders of two hundred and fifty dollars or more descending,
+
+92
+00:06:18,600 --> 00:06:21,739
+led by our two verified B2B wholesale orders at six thousand,
+
+93
+00:06:21,739 --> 00:06:24,560
+three hundred dollars and five thousand, five hundred dollars.
+
+94
+00:06:25,640 --> 00:06:30,820
+Every great spreadsheet analyst verifies their model in a second independent engine.
+
+95
+00:06:31,600 --> 00:06:37,520
+Back in our terminal inside stages/stage-02/lesson-08, let's
+
+96
+00:06:37,520 --> 00:06:38,100
+read sql/l08_duckdb_parity.sql.
+
+97
+00:06:44,480 --> 00:06:48,920
+Look how cleanly every spreadsheet pattern translates one-to-one into SQL:
+
+98
+00:06:50,040 --> 00:06:55,820
+XLOOKUP with an explicit fallback becomes a LEFT JOIN paired with COALESCE;
+
+99
+00:06:55,820 --> 00:07:01,400
+SUMIFS across channels becomes GROUP BY paired with DuckDB's clean SUM FILTER
+
+100
+00:07:01,880 --> 00:07:06,700
+WHERE clause; SORT around UNIQUE becomes SELECT DISTINCT ORDER BY;
+
+101
+00:07:07,180 --> 00:07:13,120
+and our dynamic FILTER exception queue becomes WHERE s.sku_id IS
+
+102
+00:07:13,120 --> 00:07:13,420
+NULL.
+
+103
+00:07:14,120 --> 00:07:21,880
+Let's run duckdb < sql/l08_duckdb_parity.sql now.
+
+104
+00:07:21,880 --> 00:07:25,820
+There are the exact numbers: two hundred and thirty-four orders,
+
+105
+00:07:26,340 --> 00:07:30,820
+forty thousand, four hundred and ninety-five dollars and twenty-four cents net revenue,
+
+106
+00:07:31,400 --> 00:07:35,160
+seventeen thousand, eight hundred and sixty-nine dollars flat in COGS,
+
+107
+00:07:35,740 --> 00:07:40,500
+twenty-two thousand, six hundred and twenty-six dollars and twenty-four cents in Gross Margin,
+
+108
+00:07:41,020 --> 00:07:44,320
+three unmapped SKU rows, and eleven high-value orders.
+
+109
+00:07:45,100 --> 00:07:49,520
+Finally, let's run python3 verify_lesson08.py.
+
+110
+00:07:49,520 --> 00:07:53,480
+It checks that our broken workbook exhibits #N/A poisoning,
+
+111
+00:07:54,040 --> 00:07:55,260
+confirms zero formula errors across all six tabs of our clean workbook,
+
+112
+00:07:55,260 --> 00:07:58,760
+and proves zero dollars and zero cents variance between LibreOffice Calc and DuckDB.
+
+113
+00:07:59,780 --> 00:08:04,340
+Before we wrap Stage 2, here is your thirty-second production reality check.
+
+114
+00:08:05,020 --> 00:08:10,700
+First, using a zero fallback in XLOOKUP or COALESCE keeps your P&L
+
+115
+00:08:10,700 --> 00:08:15,500
+totals from crashing, but it temporarily treats unmapped SKUs as zero cost,
+
+116
+00:08:16,160 --> 00:08:20,720
+which overstates Gross Margin — so NEVER use a zero fallback without pairing it with
+
+117
+00:08:20,720 --> 00:08:23,920
+a visible exception queue and alerting your catalog owner.
+
+118
+00:08:24,700 --> 00:08:30,400
+Second, avoid full-column SUMIFS like A:A on hundred-thousand-row
+
+119
+00:08:30,400 --> 00:08:36,040
+workbooks; bound your ranges tightly or shift multi-table joins into DuckDB or
+
+120
+00:08:36,040 --> 00:08:39,000
+PostgreSQL, which we start in Stage 3.
+
+121
+00:08:39,520 --> 00:08:44,060
+Third, never place static totals directly beneath a dynamic FILTER spill,
+
+122
+00:08:44,060 --> 00:08:47,020
+or the next data refresh will trigger a #SPILL!
+
+123
+00:08:47,020 --> 00:08:52,480
+collision — always put totals above spills or on a dedicated KPI_Matrix tab.
+
+124
+00:08:53,280 --> 00:08:55,940
+Let's recap what you mastered to close Stage 2.
+
+125
+00:08:57,100 --> 00:09:02,760
+First, retire fragile VLOOKUP — hardcoded column indexes, approximate-match
+
+126
+00:09:02,760 --> 00:09:07,520
+defaults, and unhandled #N/A values silently corrupt financial models.
+
+127
+00:09:08,240 --> 00:09:13,520
+Second, use XLOOKUP with direct return ranges, exact match zero,
+
+128
+00:09:14,060 --> 00:09:16,760
+and explicit fallbacks paired with an exception flag.
+
+129
+00:09:17,880 --> 00:09:23,240
+Third, build multi-criteria SUMIFS, COUNTIFS, and AVERAGEIFS KPI
+
+130
+00:09:23,240 --> 00:09:27,720
+matrices reconciled to zero dollars variance, plus live UNIQUE,
+
+131
+00:09:28,240 --> 00:09:32,140
+SORT, and FILTER dynamic arrays for exception queues and leaderboards.
+
+132
+00:09:32,140 --> 00:09:37,700
+Fourth, prove every spreadsheet model with a DuckDB SQL parity check.
+
+133
+00:09:38,240 --> 00:09:42,680
+Put these skills to work on the ten-row Q1 Flash Sale mini-challenge in the
+
+134
+00:09:42,680 --> 00:09:46,940
+challenge folder and grab your one-page Lesson 8 cheat sheet from the course resources.
+
+135
+00:09:48,100 --> 00:09:50,720
+I'm Emmanuel Corels, and I'll see you in Stage 3,
+
+136
+00:09:51,240 --> 00:09:51,740
+Lesson 9.

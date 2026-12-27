@@ -1,0 +1,12 @@
+{
+  "title": "Lesson 19: INNER JOIN, LEFT JOIN & Catching Fan-Out Traps (2027)",
+  "section": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "udemy_section_title": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "free_preview": false,
+  "lecture": 19,
+  "downloadable_resources": [
+    "Lesson_19_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson19.vtt",
+  "description": "Stage 5, Lesson 19: INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps in PostgreSQL 19. See how INNER JOIN to the 5-row regions table silently drops 10 NULL-region HarborMart orders ($796.73), how LEFT JOIN restores all 249 orders and $45,095.24 while an anti-join isolates unmatched rows, how joining orders to 277 multi-parcel shipments creates a 1:N fan-out that inflates revenue to $77,241.79 (+$32,146.55 phantom revenue), and how joining overlapping SKU promotions creates an M:N fan-out ($29,259.29 vs. $16,854.01 true). Verify $0.00 parity in DuckDB 2.0.1 LTS. Includes the channel fan-out audit mini-challenge and 1-page Lesson 19 Cheat Sheet PDF."
+}

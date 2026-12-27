@@ -1,0 +1,19 @@
+{
+  "title": "Stop Leaking Customer PII: Lock Raw and Mask Working #sql #dataprivacy #dataanalysis",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStop leaking customer PII. Emmanuel Corels locks the raw HarborMart export read-only with a SHA-256 fingerprint, masks emails, phones, and addresses before anything enters working/, and checks that PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice Calc agree on 212,471 dollars with zero PII leaks.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "Data Privacy",
+    "PII",
+    "SQL",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson04_short.mp4",
+  "related_video": "Data Analysis 2027 \u2014 Lesson 4: Data Privacy, Raw-vs-Working Folders & End-to-End Check"
+}

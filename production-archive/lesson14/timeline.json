@@ -1,0 +1,105 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson14/audio/lesson14_master.wav",
+  "audio_dur": 320.5682,
+  "transition_sfx_count": 6,
+  "output": "/workspace/data-analysis-2027/lesson14/lesson14_4k.mp4",
+  "master": null,
+  "total_frames": 9617,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 320.5667,
+      "frames": 9617
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 38.06,
+      "frame_start": 0,
+      "frame_end": 1142,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to stage"
+    },
+    {
+      "idx": 1,
+      "start": 38.06,
+      "end": 71.36,
+      "frame_start": 1142,
+      "frame_end": 2141,
+      "placed_start": 38.0667,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "to stop missing"
+    },
+    {
+      "idx": 2,
+      "start": 71.36,
+      "end": 115.68,
+      "frame_start": 2141,
+      "frame_end": 3470,
+      "placed_start": 71.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 115.68,
+      "end": 169.03,
+      "frame_start": 3470,
+      "frame_end": 5071,
+      "placed_start": 115.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "watch the number"
+    },
+    {
+      "idx": 4,
+      "start": 169.03,
+      "end": 216.49,
+      "frame_start": 5071,
+      "frame_end": 6495,
+      "placed_start": 169.0333,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "there is one"
+    },
+    {
+      "idx": 5,
+      "start": 216.49,
+      "end": 261.62,
+      "frame_start": 6495,
+      "frame_end": 7849,
+      "placed_start": 216.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "let us verify"
+    },
+    {
+      "idx": 6,
+      "start": 261.62,
+      "end": 308.22,
+      "frame_start": 7849,
+      "frame_end": 9247,
+      "placed_start": 261.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "before moving on"
+    },
+    {
+      "idx": 7,
+      "start": 308.22,
+      "end": 320.568,
+      "frame_start": 9247,
+      "frame_end": 9617,
+      "placed_start": 308.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson14/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "download the postgres"
+    }
+  ]
+}

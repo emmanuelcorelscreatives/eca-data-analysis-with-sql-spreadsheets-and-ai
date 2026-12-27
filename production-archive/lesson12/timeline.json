@@ -1,0 +1,133 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson12/audio/master_narration.wav",
+  "audio_dur": 307.4352,
+  "transition_sfx_count": 8,
+  "output": "/workspace/data-analysis-2027/lesson12/lesson12_4k.mp4",
+  "master": null,
+  "total_frames": 9223,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 10,
+      "start": 0.0,
+      "end": 307.4333,
+      "frames": 9223
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 26.88,
+      "frame_start": 0,
+      "frame_end": 806,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to the"
+    },
+    {
+      "idx": 1,
+      "start": 26.88,
+      "end": 50.98,
+      "frame_start": 806,
+      "frame_end": 1529,
+      "placed_start": 26.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "think of a"
+    },
+    {
+      "idx": 2,
+      "start": 50.98,
+      "end": 88.78,
+      "frame_start": 1529,
+      "frame_end": 2663,
+      "placed_start": 50.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us open"
+    },
+    {
+      "idx": 3,
+      "start": 88.78,
+      "end": 131.8,
+      "frame_start": 2663,
+      "frame_end": 3954,
+      "placed_start": 88.7667,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 4,
+      "start": 131.8,
+      "end": 185.2,
+      "frame_start": 3954,
+      "frame_end": 5556,
+      "placed_start": 131.8,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "the workbook audited"
+    },
+    {
+      "idx": 5,
+      "start": 185.2,
+      "end": 226.52,
+      "frame_start": 5556,
+      "frame_end": 6796,
+      "placed_start": 185.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "before any analyst"
+    },
+    {
+      "idx": 6,
+      "start": 226.52,
+      "end": 260.1,
+      "frame_start": 6796,
+      "frame_end": 7803,
+      "placed_start": 226.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "when you present"
+    },
+    {
+      "idx": 7,
+      "start": 260.1,
+      "end": 272.659,
+      "frame_start": 7803,
+      "frame_end": 8180,
+      "placed_start": 260.1,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m1.mp4",
+      "cue_phrase": "congratulations on completing"
+    },
+    {
+      "idx": 8,
+      "start": 272.659,
+      "end": 285.519,
+      "frame_start": 8180,
+      "frame_end": 8566,
+      "placed_start": 272.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m2.mp4"
+    },
+    {
+      "idx": 9,
+      "start": 285.519,
+      "end": 297.8,
+      "frame_start": 8566,
+      "frame_end": 8934,
+      "placed_start": 285.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m3.mp4"
+    },
+    {
+      "idx": 10,
+      "start": 297.8,
+      "end": 307.435,
+      "frame_start": 8934,
+      "frame_end": 9223,
+      "placed_start": 297.8,
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "as partial months"
+    }
+  ]
+}

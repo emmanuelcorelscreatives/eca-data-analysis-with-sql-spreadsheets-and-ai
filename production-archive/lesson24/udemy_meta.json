@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 24: Project 2 — Validated SQL Executive Analysis Pack (2027)",
+  "udemy_section_title": "Stage 6: Readable SQL — CTEs, Window Functions & Project 2",
+  "description": "Stage 6 Capstone Project 2: walk line by line through building and validating a boardroom-ready SQL executive analysis pack on HarborMart (249 orders, 110 customers, $45,095.24 revenue, $25,136.24 gross margin) with deduplicated customer cohorts, FIRST_VALUE() retention curves, reconciled category & segment margin, and $0.00-variance PostgreSQL 19 + DuckDB 2.0.1 LTS parity.",
+  "resources": [
+    "Lesson_24_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson24.vtt"
+  ]
+}

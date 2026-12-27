@@ -1,0 +1,250 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.740
+Look at two charts built from the exact same 246 HarborMart orders.
+
+00:00:04.720 --> 00:00:11.300
+One makes electronics look 65% bigger than Office and screams that January revenue crashed 70%.
+
+00:00:11.840 --> 00:00:12.840
+The other tells the truth.
+
+00:00:13.920 --> 00:00:19.760
+Electronics leads office by just 1% and January only has 12 orders from January 3-14.
+
+00:00:20.380 --> 00:00:26.740
+Welcome to Stage 3, Lesson 11 of Data Analysis 2027, taught by Emmanuel Corels.
+
+00:00:26.740 --> 00:00:31.940
+In Lesson 10, you audited pivot tables down to $0.00 and 0 cents variance.
+
+00:00:32.720 --> 00:00:40.280
+Today, you will stop misleading chart from undoing all of that careful math and build executive visuals that leaders can trust in 3 seconds.
+
+00:00:40.720 --> 00:00:44.340
+Before we open a single workbook, let us ground this in plain English.
+
+00:00:45.380 --> 00:00:48.360
+Every bar chart makes a silent visual promise to the reader.
+
+00:00:49.580 --> 00:00:51.220
+Pixel length equals numeric value.
+
+00:00:52.180 --> 00:00:53.700
+Think of a capenta state measure.
+
+00:00:54.420 --> 00:01:00.760
+If someone saws off the first 13 feet of a tape measure and compares a 14-foot wall to a 13-foot 9-inch wall,
+
+00:01:01.400 --> 00:01:05.380
+the taller wall looks dramatically bigger even though the real difference is tiny.
+
+00:01:06.280 --> 00:01:09.560
+A truncated y-axis does the exact same thing to revenue bars.
+
+00:01:10.320 --> 00:01:14.460
+And tilting a pie chart in three dimensions is like looking into a fawnhouse mirror.
+
+00:01:15.180 --> 00:01:19.620
+The slice closest to the viewer looks artificially wide while back slices shrink.
+
+00:01:20.340 --> 00:01:23.740
+Honest executive charting walks like a calibrated architect's blueprint.
+
+00:01:24.540 --> 00:01:31.240
+Zero baselines on bars, flat uncluttered comparisons, and deliberate color that directs the eye straight to the decision.
+
+00:01:31.600 --> 00:01:34.860
+Let us inspect our exact files so nothing appears by magic.
+
+00:01:35.600 --> 00:01:42.180
+All data sets, workbooks, charts, and SQL scripts for this lesson live in your course resources folder.
+
+00:01:42.880 --> 00:01:44.680
+Under stages, slash stage,
+
+00:01:44.680 --> 00:01:47.180
+iphone zero three, slash lesson,
+
+00:01:47.500 --> 00:01:55.200
+iphone eleven. Inside Raw, we carry forward the verified 246-order HarborMart data set from lesson 10.
+
+00:01:55.860 --> 00:02:04.520
+234 full month Q4 orders, totaling $40,495 and 24 cents, plus 12 January orders,
+
+00:02:04.900 --> 00:02:11.840
+totaling $4,600 for a combined grand total of $45,095 and 24 cents.
+
+00:02:12.560 --> 00:02:19.240
+Let us run a quick DuckDB 2.0.1 LTS check right in the terminal so we have our exact region,
+
+00:02:19.540 --> 00:02:23.840
+category, and monthly ground truth on screen before we judge a single chart.
+
+00:02:24.300 --> 00:02:28.500
+Now let us look at how a clean data set still produces three deceptive charts.
+
+00:02:29.280 --> 00:02:41.060
+Here are our three HarborMart traps side by side in chat slash misleading underscore chats
+
+00:02:41.060 --> 00:02:43.520
+block 26.8.3.1.
+
+00:02:43.980 --> 00:02:46.360
+Trap 1 is a truncated Y axis.
+
+00:02:47.140 --> 00:02:56.220
+Electronics brought in $13,875.17 while office brought in $13,727.25.
+
+00:02:57.040 --> 00:03:02.500
+The real difference is just $147.92 or 1.08%.
+
+00:03:03.220 --> 00:03:10.380
+Yet by starting the Y axis at $13,500, the electronics bar looks 65.1% taller.
+
+00:03:11.060 --> 00:03:14.820
+Pause for 5 seconds and predict Edward Tovte's Lie Factor here.
+
+00:03:15.480 --> 00:03:20.080
+How many times larger is that visual exaggeration than the true 1.08% gap?
+
+00:03:20.720 --> 00:03:28.380
+Ready? Divide 65.09% by 1.08% and you get a Lie Factor of 60.4 times.
+
+00:03:29.180 --> 00:03:32.520
+An honest chart sits between 0.95 and 1.05.
+
+00:03:33.480 --> 00:03:37.200
+Trap 2 is a three dimensional tilted pie chart across six regions.
+
+00:03:37.860 --> 00:03:47.440
+South at $7,751.54 and East at $7,551.26 are only $200 apart.
+
+00:03:48.380 --> 00:03:52.400
+Yet perspective tilled and a rainbow legend force executives to hunt back and forth.
+
+00:03:53.140 --> 00:03:54.920
+Trap 3 is the partial-month cliff.
+
+00:03:55.480 --> 00:04:02.580
+Plotting January's $4,600 as a solid line right after December's $15,379.65
+
+00:04:03.320 --> 00:04:10.580
+invents a fake minus 70.1% collapse, even though January only holds 12 orders from January 3rd to 14th.
+
+00:04:10.660 --> 00:04:15.320
+Now let us fix all three traps using our five layer executive visual hierarchy in charts,
+
+00:04:15.320 --> 00:04:23.520
+slash honest underscore executive underscore charts underscore L11 dot HTML and work slash
+
+00:04:23.520 --> 00:04:30.280
+HarborMart underscore charts underscore L11 dot ODS. Layer 1 is the action title.
+
+00:04:30.820 --> 00:04:34.880
+State the takeaway upfront, not a vague label like sales by region.
+
+00:04:35.600 --> 00:04:40.540
+Layer 2 is the scope subtitle, name the exact grain, count and unit.
+
+00:04:41.100 --> 00:04:48.040
+246 audited orders, $45,095 and 24 cents, zero baseline US dollars.
+
+00:04:48.760 --> 00:04:53.700
+Layer 3 is preattentive color restraint. Keep routine bars in calm neutral slate.
+
+00:04:54.420 --> 00:05:02.720
+Use one focal emerald accent for a leader West at $14,177.40, 31.4% of revenue.
+
+00:05:03.440 --> 00:05:10.680
+And one amber alert color for unknown at $796.73, so leadership spots the unmapped region
+
+00:05:10.680 --> 00:05:16.820
+immediately. Layer 4 is direct data labels and zero chartjunk. Put values directly on each
+
+00:05:16.820 --> 00:05:22.700
+sorted horizontal bar. Restore the category bar Y axis to zero, so electronics and office show
+
+00:05:22.700 --> 00:05:32.700
+their true 1% neck and neck tie with a Lie Factor of 1.0 and connect December to partial
+
+00:05:33.580 --> 00:05:40.900
+layer 5 is the audited source footer. In LibreOffice Calc 26.8.3.1, double click the Y axis,
+
+00:05:41.440 --> 00:05:47.360
+open scale and set minimum to zero. In Microsoft Excel 365, open format axis,
+
+00:05:47.920 --> 00:05:54.000
+set bounds minimum to 0.0 and link your action title directly to a formula cell using equals
+
+00:05:54.000 --> 00:05:59.440
+A1 in the formula bar. An executive chart is only as honest as the query behind it.
+
+00:06:00.240 --> 00:06:09.180
+Let us switch back to a terminal and run SQL slash L11 underscore chat underscore data underscore
+
+00:06:09.180 --> 00:06:29.420
+audit dot SQL in DuckDB 2.0.1 LTS. Every plotted number appears in black and white
+
+00:06:29.420 --> 00:06:38.060
+source sense gross margin. West leading at 31.44% the exact 60.4 Lie Factor on the $13,500
+
+00:06:38.060 --> 00:06:46.300
+truncated axis and January flagged as partial third through January 14th. Next we run Python 3
+
+00:06:46.300 --> 00:06:59.400
+verify underscore lesson 1 1 dot pyy. It checks our raw CSVs, verifies all five sheets of our
+
+00:06:59.400 --> 00:07:06.260
+$0 and 0 sense variants and validates our mini challenge data set. All lesson 11 checks pass.
+
+00:07:06.680 --> 00:07:13.320
+Before we recap, here is a 30 second production reality check. First is a non zero baseline ever
+
+00:07:13.320 --> 00:07:19.640
+acceptable. Never on a bar chart because bar length encodes absolute magnitude from zero.
+
+00:07:20.440 --> 00:07:25.500
+On a line chart tracking a narrow band metric like a stock price or server latency moving
+
+00:07:25.500 --> 00:07:32.380
+between 98 and 101. Zooming the y-axis can be legitimate provided you add an unmistakable
+
+00:07:32.380 --> 00:07:38.180
+axis break call out. Second roughly 8% of men have red green color vision deficiency.
+
+00:07:39.160 --> 00:07:44.100
+So always prefer colorblind-safe pairings like teal or blue with warm amber instead of red
+
+00:07:44.100 --> 00:07:50.740
+against green. Third never hand type chart numbers into slides always reconcile your visual totals
+
+00:07:50.740 --> 00:07:57.340
+back to SQL so executive decks never drift from the database. Let us recap what you master today.
+
+00:07:58.220 --> 00:08:05.960
+You expose three silent chart traps on Haber-Mads 246 orders. A truncated y-axis with a 60.4 live
+
+00:08:05.960 --> 00:08:13.460
+factor, a distorted six slice three dimensional pie chart and a fake minus 70.1% January cliff
+
+00:08:13.460 --> 00:08:19.940
+from a 12 order partial batch. You rebuilt every view with our five layer executive visual hierarchy
+
+00:08:20.740 --> 00:08:27.560
+action title, scope subtitle, pre-attentive color restraint, direct labels and an audited
+
+00:08:27.560 --> 00:08:33.500
+source footer and proved zero dollars and zero sense variance in DuckDB 2.0.1 LTS.
+
+00:08:34.180 --> 00:08:38.580
+Now put this into practice with the support tickets and CSAT chart audit mini challenge
+
+00:08:39.140 --> 00:08:46.140
+in challenge slash readme.md where a 90% truncated axis creates a 110.8 Lie Factor
+
+00:08:46.140 --> 00:08:53.720
+and a partial January batch fakes a minus 73.5% drop. Grab your one page lesson 11 cheat sheet PDF
+
+00:08:53.720 --> 00:08:56.880
+in the course resources. I will see you in the next lesson.

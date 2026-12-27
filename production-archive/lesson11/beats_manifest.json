@@ -1,0 +1,107 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s01_badged.mp4",
+      "start": 0.0,
+      "end": 40.72,
+      "transition": "smoothleft",
+      "cue_phrase": "look at two",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s02_badged.mp4",
+      "start": 40.72,
+      "end": 91.6,
+      "transition": "wipeleft",
+      "cue_phrase": "before we open",
+      "cue_time": 40.72
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s03_badged.mp4",
+      "start": 91.6,
+      "end": 144.3,
+      "transition": "slideleft",
+      "cue_phrase": "let us inspect",
+      "cue_time": 91.6
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s04_badged.mp4",
+      "start": 144.3,
+      "end": 250.66,
+      "transition": "smoothright",
+      "cue_phrase": "now let us",
+      "cue_time": 144.3
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s05_badged.mp4",
+      "start": 250.66,
+      "end": 355.98,
+      "transition": "wiperight",
+      "cue_phrase": "now let us",
+      "cue_time": 250.66
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s06_badged.mp4",
+      "start": 355.98,
+      "end": 426.68,
+      "transition": "circleopen",
+      "cue_phrase": "an executive chart",
+      "cue_time": 355.98
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s07_badged.mp4",
+      "start": 426.68,
+      "end": 475.38,
+      "transition": "slideup",
+      "cue_phrase": "before we recap",
+      "cue_time": 426.68
+    },
+    {
+      "id": "s08_m1",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m1.mp4",
+      "start": 475.38,
+      "end": 496.456,
+      "transition": "wipetl",
+      "cue_phrase": "let us recap",
+      "cue_time": 475.38
+    },
+    {
+      "id": "s08_m2",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m2.mp4",
+      "start": 496.456,
+      "end": 508.896,
+      "transition": "radial"
+    },
+    {
+      "id": "s08_m3",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m3.mp4",
+      "start": 508.896,
+      "end": 519.196,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "s08_m4",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m4.mp4",
+      "start": 519.196,
+      "end": 535.66,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/outro_4k.mp4",
+      "start": 535.66,
+      "end": 537.156,
+      "transition": "fadeblack",
+      "cue_phrase": "i will see",
+      "cue_time": 535.66
+    }
+  ],
+  "audio_duration": 537.156
+}

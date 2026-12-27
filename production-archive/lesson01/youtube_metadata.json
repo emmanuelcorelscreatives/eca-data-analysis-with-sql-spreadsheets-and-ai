@@ -1,0 +1,10 @@
+{
+  "title": "Data Analysis 2027 — Lesson 1: What Modern Data Analysts Actually Do (SQL, Spreadsheets & AI)",
+  "visibility": "Public",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 1 of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels shows how a modern data analyst turns a vague business worry into a measurable question, then checks the evidence before recommending a decision.\n\nHarborMart Retail looks healthy if you only read gross sales: December gross sales rose 2.50%, from $480,000 to $492,000. Net revenue fell 7.53%, from $438,000 to $405,000. The decline sits in Apparel, where returns rose from $4,000 to $28,000 and discounts rose from $7,000 to $20,000.\n\nYou will see the four-step analyst loop: business question, data question, checked evidence, and actionable decision. The live lab uses the HarborMart Retail files, a spreadsheet snapshot, DuckDB 2.0.1, and PostgreSQL 19.0, plus a checked AI prompt compared with a SQL control total.\n\n0:00 Gross sales went up, but the month felt weak\n1:03 A cafe worry becomes a measurable question\n2:03 The 2027 analyst loop\n2:59 Inspect the HarborMart Retail files\n4:19 Spreadsheet snapshot\n5:31 DuckDB headline check\n6:51 Category bridge in PostgreSQL\n8:05 Checked AI prompt\n9:22 Production reality check\n9:49 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": ["Data Analysis 2027", "SQL", "Spreadsheets", "DuckDB", "PostgreSQL", "HarborMart Retail", "Emmanuel Corels", "data analyst"],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson01.srt"
+}

@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson24",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Project 2 Brief: What Makes an Executive SQL Pack Audit-Ready",
+      "text": "When a CFO asks for a monthly executive pack, they rarely want a single number. They want three answers that agree with each other down to the penny: how well we retain customers by acquisition cohort, how much gross margin each category actually earns after product cost, and proof that the pack reconciles to the finance ledger with zero variance. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage 6, Lesson 24 — Project 2 — we will build and validate a complete SQL executive analysis pack on HarborMart's 249 orders, 110 customers, $45,095.24 net revenue, and $25,136.24 gross margin across PostgreSQL 19 and DuckDB 2.0.1 LTS."
+    },
+    {
+      "id": "s02",
+      "title": "The Apartment Building & Monthly Roster Analogy",
+      "text": "Before we touch SQL, picture an apartment building tracking tenant retention. Every tenant has one move-in month — their cohort month. If a tenant walks through the front lobby three times in October, you still only have one tenant living in that apartment, not three! That is why cohort analysis must collapse raw transactions down to a clean monthly attendance roster — strictly one row per customer per month — before counting who came back one, two, or three months later. Meanwhile, gross margin is your building's net rent minus upkeep, and your validation gate is the accountant's sign-off proving every room total adds back to the master ledger."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Fixing the Cohort Grain Trap (83 Order Rows vs 55 Customers)",
+      "text": "Let's load our Project 2 schema in PostgreSQL 19 and test our first trap — remember, every exact copy-pasteable query lives in your Lesson 24 cheat sheet, the course repository, and the Commands and Explanations Guide so you can focus completely on why each clause works. Look at our setup summary: 249 orders, 110 distinct customers, $45,095.24 revenue, $19,959.00 COGS, and $25,136.24 gross margin. Now look at the Month-0 cohort trap right below it. In the first_m CTE, we find each customer's earliest order month using MIN(order_month) grouped by customer_id. Then we compare naive COUNT(*) against COUNT(DISTINCT customer_id) for each cohort's acquisition month. Because 28 repeat orders happened in October, naive COUNT(*) claims 83 October customers when the true cohort size is 55 — a 50.9 percent overcount! November inflates from 32 to 41, and December inflates from 18 to 22. Choosing the right grain is step one."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Line-by-Line Cohort Retention Matrix with FIRST_VALUE()",
+      "text": "Now let's walk line by line through how our four-step cohort retention query produces an exact retention matrix. Step one, the cust_months CTE runs SELECT DISTINCT customer_id and order_month, deduplicating multiple same-month orders down to one row per active customer-month. At the same time, it converts the text month like 2026-10 into an integer month index — year times 12 plus month — so subtracting two months gives an exact integer offset even across a calendar year boundary from December 2026 to January 2027! Step two, the first_m CTE takes MIN(order_month) and MIN(ym_idx) per customer to lock in each buyer's cohort month. Step three, cohort_activity joins those two CTEs, subtracts cohort_idx from ym_idx to compute month_offset 0, 1, 2, and 3, and counts active customers. Finally, our outer SELECT uses FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_month ORDER BY month_offset) to fetch Month 0's cohort size onto every row of that cohort, and wraps the denominator in NULLIF(..., 0). Look at the clean curve: October starts at 55 customers and retains 50.91 percent in Month 1 and 36.36 percent in Month 2, while November retains exactly 50.00 percent in Month 1."
+    },
+    {
+      "id": "s05",
+      "title": "Live PG19: Reconciling Category Gross Margin ($25,136.24 / 55.74%)",
+      "text": "Next, let's examine how the category profitability pack computes and reconciles gross margin without fan-out. In our cat_margin CTE, we join orders to products on sku_id. Why is that join safe? Because sku_id is the primary key of products, making it a guaranteed many-to-one lookup that preserves all 249 order rows. On each order we recompute cost as units times products.unit_cost and subtract that from net_amount. Then in the outer SELECT, we compute margin_pct as 100.0 times gross_margin divided by NULLIF(net_rev, 0), and share_of_margin_pct using SUM(gross_margin) OVER () so leadership sees both rate and dollar contribution side by side. Notice the insight executives love: Electronics generates the most gross margin dollars at $7,293.67 with a 52.57 percent margin rate, while Home Goods is our highest-efficiency category at 67.84 percent margin — and overall HarborMart earns $25,136.24, or 55.74 percent."
+    },
+    {
+      "id": "s06",
+      "title": "Live PG19: Automated Executive Pack Validation Gate & DuckDB Parity",
+      "text": "Never hand an executive pack to leadership without an automated reconciliation query at the bottom. Look at query four: raw_ctrl reads 249 orders, $45,095.24 revenue, and $25,136.24 margin straight from the raw orders table; pack_margin computes the same totals after joining products; and cohort_ctrl verifies all 110 unique customers are accounted for. Cross-joining those three one-row summaries computes rev_variance and margin_variance — both $0.00 — and prints PACK_VALIDATED_OK. Right below that, our DuckDB 2.0.1 LTS parity script runs the exact same cohort retention and margin logic directly on the CSV files and reproduces 249 orders, 110 customers, 50.91 percent October Month-1 retention, $45,095.24 revenue, and $25,136.24 margin with $0.00 variance. And our Project 2 starter-to-solution script splits profitability across B2B and Consumer segments while using SUM(...) OVER () to prove both totals reconcile, confirmed by verify_lesson24.py."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Rules for Executive SQL Packs",
+      "text": "Before you close Stage 6, lock in four production rules for every executive SQL pack you ship. First, always deduplicate to one row per entity per period before counting cohorts or retention so repeat activity never inflates Month 0. Second, convert year-month labels to an integer month index before subtracting offsets so year rollovers from December to January never break. Third, recompute COGS and gross margin across verified many-to-one lookups and display both dollar margin and margin percentage. Fourth, embed an automated control-total validation query that explicitly prints zero variance before anyone opens your slides."
+    },
+    {
+      "id": "s08",
+      "title": "Stage 6 Wrap-Up & Next Up: Stage 7 DuckDB 2.0 LTS",
+      "text": "Congratulations — you just completed Stage 6 and delivered Project 2: a validated SQL executive analysis pack covering customer cohorts, retention curves, category and segment gross margin, and zero-variance reconciliation across PostgreSQL 19 and DuckDB 2.0.1 LTS. Grab your one-page Lesson 24 cheat sheet, run the Project 2 starter and verify_lesson24.py from the course repo, and I will see you in Stage 7, Lesson 25, where we unlock fast local analytics on large CSV, JSON, and Parquet files with DuckDB 2.0 LTS."
+    }
+  ]
+}

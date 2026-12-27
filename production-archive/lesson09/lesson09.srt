@@ -1,0 +1,519 @@
+1
+00:00:00,000 --> 00:00:01,140
+Zero formula errors.
+
+2
+00:00:01,640 --> 00:00:05,020
+Every single cell on the HarborMart executive summary looked clean,
+
+3
+00:00:05,520 --> 00:00:09,611
+green, and ready for the Monday board meeting — yet two thousand nine hundred and
+
+4
+00:00:09,611 --> 00:00:13,440
+thirty dollars of real January revenue had silently vanished.
+
+5
+00:00:14,280 --> 00:00:19,520
+HarborMart opened a fifth region, Southwest, and launched a new Smart Home product line,
+
+6
+00:00:19,940 --> 00:00:25,560
+and the classic hardcoded SUMIFS summary quietly ignored all eight Southwest orders without
+
+7
+00:00:25,560 --> 00:00:26,880
+throwing a single error flag.
+
+8
+00:00:27,700 --> 00:00:31,740
+Welcome to Stage 3, Lesson 9 of Data Analysis 2027.
+
+9
+00:00:32,460 --> 00:00:38,300
+I'm Emmanuel Corels, and today we replace brittle hardcoded summaries with self-updating dynamic
+
+10
+00:00:38,300 --> 00:00:43,720
+aggregations using LET, dynamic arrays, GROUPBY, PIVOTBY, and
+
+11
+00:00:43,720 --> 00:00:44,140
+DuckDB.
+
+12
+00:00:44,540 --> 00:00:48,260
+Before we touch a single formula, let's anchor this in plain English.
+
+13
+00:00:49,200 --> 00:00:54,160
+A hardcoded SUMIFS summary is like a painted wooden flight board at an airport
+
+14
+00:00:54,160 --> 00:00:55,320
+with five fixed rows.
+
+15
+00:00:56,260 --> 00:01:00,660
+The moment a new Southwest route launches, the painted board has nowhere to display
+
+16
+00:01:00,660 --> 00:01:06,160
+it — the paint still looks neat, so nobody notices missing flights until passengers complain.
+
+17
+00:01:07,020 --> 00:01:10,400
+Dynamic aggregations work like a live electronic departure board:
+
+18
+00:01:11,100 --> 00:01:15,400
+new regions and categories appear automatically, totals adjust immediately,
+
+19
+00:01:16,160 --> 00:01:19,100
+and a reconciliation check proves zero dollars were left behind.
+
+20
+00:01:19,720 --> 00:01:23,820
+And the LET function works like labeling your prep bowls in a kitchen — you
+
+21
+00:01:23,820 --> 00:01:27,580
+compute revenue and cost once, name them rev and cogs,
+
+22
+00:01:28,040 --> 00:01:31,100
+and reuse them cleanly without repeating ugly nested formulas.
+
+23
+00:01:31,640 --> 00:01:36,920
+All datasets, workbooks, SQL scripts, and verification checks for this
+
+24
+00:01:36,920 --> 00:01:40,280
+lesson live in your course resources folder under stages,
+
+25
+00:01:41,220 --> 00:01:43,000
+stage-03, lesson-09.
+
+26
+00:01:43,640 --> 00:01:45,980
+Let's inspect what we have in the terminal.
+
+27
+00:01:46,620 --> 00:01:50,720
+First, we list the lesson workspace and check our baseline file,
+
+28
+00:01:51,300 --> 00:01:56,400
+raw slash harbormart_orders_enriched_l09.csv.
+
+29
+00:01:57,280 --> 00:02:02,700
+It continues directly from Lesson 8 with two hundred and thirty-four reconciled Q4 orders
+
+30
+00:02:03,100 --> 00:02:07,720
+totaling forty thousand four hundred and ninety-five dollars and twenty-four cents in revenue,
+
+31
+00:02:08,180 --> 00:02:12,140
+seventeen thousand eight hundred and sixty-nine dollars in cost of goods sold,
+
+32
+00:02:12,560 --> 00:02:17,140
+and twenty-two thousand six hundred and twenty-six dollars and twenty-four cents in gross margin.
+
+33
+00:02:17,860 --> 00:02:24,080
+Next, we inspect raw slash harbormart_expansion_batch.csv — twelve
+
+34
+00:02:24,080 --> 00:02:28,120
+brand-new January 2027 orders introducing our fifth region,
+
+35
+00:02:28,680 --> 00:02:31,400
+Southwest, and a fifth category, Smart Home.
+
+36
+00:02:31,820 --> 00:02:38,760
+Let's open the failure-first workbook, harbormart_static_summary_broken.xlsx,
+
+37
+00:02:38,760 --> 00:02:44,000
+in LibreOffice Calc 26.8.3.1 so you can see the silent trap with
+
+38
+00:02:44,000 --> 00:02:44,520
+your own eyes.
+
+39
+00:02:45,300 --> 00:02:50,000
+Look at the Orders_Input tab: all two hundred and forty-six orders are loaded,
+
+40
+00:02:50,420 --> 00:02:53,680
+totaling forty-five thousand and ninety-five dollars and twenty-four cents.
+
+41
+00:02:54,240 --> 00:02:57,240
+Now switch back to Static_Summary_Broken.
+
+42
+00:02:58,000 --> 00:03:00,880
+Not a single cell shows a formula error — zero hash-REF,
+
+43
+00:03:01,880 --> 00:03:04,340
+zero hash-VALUE, zero hash-NAME.
+
+44
+00:03:04,340 --> 00:03:07,237
+Yet look at the red reconciliation row right beneath the table:
+
+45
+00:03:07,237 --> 00:03:09,380
+the hardcoded five-region summary only reports forty-two thousand one hundred and sixty-five dollars and
+
+46
+00:03:09,380 --> 00:03:10,220
+twenty-four cents.
+
+47
+00:03:10,640 --> 00:03:14,620
+Eight Southwest orders worth two thousand nine hundred and thirty dollars vanished silently!
+
+48
+00:03:15,460 --> 00:03:19,480
+And look at cell F6 in the formula bar — repeating the same SUMIFS expression
+
+49
+00:03:19,480 --> 00:03:22,260
+three times just to compute gross margin percentage.
+
+50
+00:03:22,920 --> 00:03:25,100
+That is fragile, slow, and dangerous.
+
+51
+00:03:25,580 --> 00:03:33,060
+Now let's open our rebuilt six-tab workbook, harbormart_dynamic_summary_l09.xlsx,
+
+52
+00:03:33,900 --> 00:03:36,960
+in LibreOffice Calc 26.8.3.1.
+
+53
+00:03:37,360 --> 00:03:41,640
+Start on Tab 1, Dynamic_LET_Summary.
+
+54
+00:03:42,220 --> 00:03:47,240
+Instead of typing region names by hand, column A uses INDEX over SORT,
+
+55
+00:03:47,640 --> 00:03:52,940
+UNIQUE, and FILTER to pull every active region dynamically from Orders_Enriched.
+
+56
+00:03:53,720 --> 00:03:55,960
+Look at cell F6 in the formula bar:
+
+57
+00:03:56,500 --> 00:04:01,320
+using native LET, we bind rev to C6 and gm to E6 once,
+
+58
+00:04:01,820 --> 00:04:06,280
+guard against division by zero, and compute gross margin percentage cleanly.
+
+59
+00:04:06,760 --> 00:04:09,880
+Across all two hundred and thirty-four baseline Q4 orders,
+
+60
+00:04:10,420 --> 00:04:14,840
+revenue totals forty thousand four hundred and ninety-five dollars and twenty-four cents,
+
+61
+00:04:15,380 --> 00:04:20,320
+gross margin is twenty-two thousand six hundred and twenty-six dollars and twenty-four cents — fifty-five
+
+62
+00:04:20,320 --> 00:04:25,620
+point nine percent — and our green reconciliation variance reads exactly zero dollars and
+
+63
+00:04:25,620 --> 00:04:26,960
+zero cents, PASS.
+
+64
+00:04:27,720 --> 00:04:31,580
+Now click Tab 2, Dynamic_CrossTab_Pivot.
+
+65
+00:04:32,260 --> 00:04:36,840
+Both the region rows AND the channel column headers — B2B_Direct,
+
+66
+00:04:36,840 --> 00:04:41,020
+Online, and Store — populate dynamically with SORT and UNIQUE,
+
+67
+00:04:41,340 --> 00:04:46,660
+while LET identifies each region's top channel, like B2B_Direct leading West
+
+68
+00:04:46,660 --> 00:04:50,080
+at seven thousand three hundred and forty dollars and eighty-three cents.
+
+69
+00:04:50,600 --> 00:04:52,900
+Total revenue reconciles to zero dollars variance.
+
+70
+00:04:53,640 --> 00:04:56,320
+Now here is a quick five-second Pause and Predict moment.
+
+71
+00:04:56,980 --> 00:05:02,300
+Before I click Tab 3, Expansion_Stress_Test, which loads all two
+
+72
+00:05:02,300 --> 00:05:05,660
+hundred and forty-six orders including the twelve new January orders,
+
+73
+00:05:06,060 --> 00:05:10,720
+pause and predict: will Southwest appear automatically without editing a single formula,
+
+74
+00:05:11,420 --> 00:05:13,380
+and what will the reconciliation variance read?
+
+75
+00:05:13,960 --> 00:05:17,400
+Let's click Expansion_Stress_Test and find out.
+
+76
+00:05:17,900 --> 00:05:22,840
+Boom — Southwest appears automatically right between South and Unknown with eight orders,
+
+77
+00:05:23,320 --> 00:05:25,480
+two thousand nine hundred and thirty dollars in revenue,
+
+78
+00:05:25,480 --> 00:05:28,040
+and sixty point six percent gross margin.
+
+79
+00:05:28,560 --> 00:05:32,600
+Grand total jumps to two hundred and forty-six orders and forty-five thousand and ninety-five
+
+80
+00:05:32,600 --> 00:05:37,360
+dollars and twenty-four cents, and the reconciliation variance stays locked at zero dollars and
+
+81
+00:05:37,360 --> 00:05:39,040
+zero cents, PASS.
+
+82
+00:05:39,600 --> 00:05:45,200
+Finally, let's check Tab 6, Excel365_GROUPBY_PIVOTBY.
+
+83
+00:05:45,440 --> 00:05:51,140
+Because Microsoft's GROUPBY and PIVOTBY functions are currently Excel 365-only and
+
+84
+00:05:51,140 --> 00:05:56,460
+return hash-NAME in Calc 26.8.3.1, this reference tab gives you the
+
+85
+00:05:56,460 --> 00:06:01,680
+exact one-cell Excel 365 GROUPBY and PIVOTBY formulas right next to our live
+
+86
+00:06:01,680 --> 00:06:05,640
+Calc LET plus SORT-UNIQUE pattern and DuckDB SQL,
+
+87
+00:06:06,300 --> 00:06:08,780
+so your analytics stay portable across every tool.
+
+88
+00:06:08,880 --> 00:06:13,660
+Spreadsheets are great for interactive models, and SQL is our independent auditor.
+
+89
+00:06:14,540 --> 00:06:22,000
+Let's run sql slash l09_duckdb_groupby_pivot.sql
+
+90
+00:06:22,000 --> 00:06:26,400
+in DuckDB 2.0.1 LTS right here in the terminal.
+
+91
+00:06:27,300 --> 00:06:32,720
+First, GROUP BY ROLLUP on region produces the exact two hundred and thirty-four baseline
+
+92
+00:06:32,720 --> 00:06:37,720
+orders and forty thousand four hundred and ninety-five dollars and twenty-four cents grand total
+
+93
+00:06:37,720 --> 00:06:38,320
+in milliseconds.
+
+94
+00:06:39,600 --> 00:06:44,940
+Second, DuckDB's native PIVOT statement builds the exact Region by Channel cross-tab
+
+95
+00:06:44,940 --> 00:06:46,840
+in four readable lines of SQL.
+
+96
+00:06:47,780 --> 00:06:51,320
+Third, when we UNION ALL the twelve January expansion rows,
+
+97
+00:06:51,900 --> 00:06:56,600
+Southwest appears automatically at two thousand nine hundred and thirty dollars and Smart Home
+
+98
+00:06:56,600 --> 00:06:58,940
+appears automatically at two thousand six hundred and thirty dollars,
+
+99
+00:06:58,940 --> 00:07:04,300
+matching our expanded grand total of forty-five thousand and ninety-five dollars and
+
+100
+00:07:04,300 --> 00:07:04,980
+twenty-four cents.
+
+101
+00:07:05,800 --> 00:07:11,160
+Now let's run python3 verify_lesson09.py to
+
+102
+00:07:11,160 --> 00:07:12,140
+automate the cross-check.
+
+103
+00:07:12,140 --> 00:07:16,800
+Every single gate passes: zero formula errors across all six tabs,
+
+104
+00:07:16,800 --> 00:07:22,240
+static silent drop proved, and zero dollars and zero cents penny-exact variance between
+
+105
+00:07:22,240 --> 00:07:27,940
+LibreOffice Calc 26.8.3.1 and DuckDB 2.0.1
+
+106
+00:07:27,940 --> 00:07:28,360
+LTS.
+
+107
+00:07:28,780 --> 00:07:32,560
+Before we wrap up, here is your thirty-second Production Reality Check.
+
+108
+00:07:33,300 --> 00:07:37,060
+First, check version compatibility before sharing a workbook:
+
+109
+00:07:37,060 --> 00:07:42,520
+GROUPBY and PIVOTBY shine in Excel 365, but teammates on
+
+110
+00:07:42,520 --> 00:07:47,900
+LibreOffice Calc or Excel 2021 will see hash-NAME errors — use
+
+111
+00:07:47,900 --> 00:07:52,760
+LET plus SORT and UNIQUE whenever cross-platform compatibility matters.
+
+112
+00:07:53,220 --> 00:07:58,520
+Second, protect your dynamic spill zones: never park manual totals or
+
+113
+00:07:58,520 --> 00:08:03,200
+footnotes directly beneath a spilling array, or new rows will trigger hash-SPILL errors.
+
+114
+00:08:03,920 --> 00:08:09,300
+Third, respect the scale boundary: once your raw ledger crosses roughly one hundred thousand
+
+115
+00:08:09,300 --> 00:08:14,560
+rows, run GROUP BY ROLLUP and PIVOT inside DuckDB 2.0.1
+
+116
+00:08:14,560 --> 00:08:18,520
+LTS and feed only the reconciled summary back into your spreadsheet.
+
+117
+00:08:19,080 --> 00:08:20,760
+Let's recap what you mastered today.
+
+118
+00:08:21,560 --> 00:08:25,414
+You saw how hardcoded static SUMIFS tables silently drop two thousand nine hundred and
+
+119
+00:08:25,414 --> 00:08:29,480
+thirty dollars of new-region revenue with zero formula errors.
+
+120
+00:08:30,400 --> 00:08:35,860
+You built a six-tab reconciled workbook in LibreOffice Calc 26.8.3.1
+
+121
+00:08:35,860 --> 00:08:40,520
+powered by dynamic SORT and UNIQUE keys, clean LET named variables,
+
+122
+00:08:40,520 --> 00:08:43,280
+and an automated zero-dollar variance control.
+
+123
+00:08:44,100 --> 00:08:48,740
+You ran the live two hundred and forty-six order stress test proving Southwest and
+
+124
+00:08:48,740 --> 00:08:54,453
+Smart Home capture automatically, and you verified penny-exact parity against DuckDB
+
+125
+00:08:54,453 --> 00:08:57,900
+2.0.1 LTS GROUP BY ROLLUP and PIVOT.
+
+126
+00:08:58,720 --> 00:09:03,380
+To lock this in, try the Stage 3 Lesson 9 Regional Fulfillment Audit mini-challenge
+
+127
+00:09:03,380 --> 00:09:08,500
+in your course resources folder and download your one-page Lesson 9 Cheat Sheet PDF.
+
+128
+00:09:09,220 --> 00:09:12,180
+In Lesson 10, we build interactive Pivot Tables,
+
+129
+00:09:12,640 --> 00:09:14,420
+slicers, and executive dashboards.
+
+130
+00:09:15,200 --> 00:09:17,860
+I'm Emmanuel Corels, and I'll see you in the next lesson.

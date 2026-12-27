@@ -1,0 +1,313 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.140
+Your regional revenue report should show six HarborMart regions.
+
+00:00:04.320 --> 00:00:08.480
+Instead, PostgreSQL 19 prints 19 separate region labels,
+
+00:00:09.320 --> 00:00:13.840
+and West alone appears as West, West with Spaces, and WEST.
+
+00:00:14.800 --> 00:00:17.700
+The dollars are all still there, but the labels are dirty,
+
+00:00:18.240 --> 00:00:19.420
+so every group is split.
+
+00:00:20.160 --> 00:00:22.580
+Welcome back to Data Analysis 2027.
+
+00:00:23.260 --> 00:00:26.640
+I'm Emmanuel Corels, and in Stage 4, Lesson 16,
+
+00:00:26.640 --> 00:00:31.040
+the Stage 4 Finale, you will clean text, parse timestamps,
+
+00:00:31.480 --> 00:00:34.980
+and build reporting period buckets with DATE_TRUNC and EXTRACT.
+
+00:00:35.780 --> 00:00:38.560
+Before we type SQL, picture a mailroom.
+
+00:00:39.180 --> 00:00:42.840
+First, incoming envelopes arrive with smudged, padded,
+
+00:00:43.400 --> 00:00:44.940
+and differently capitalized labels.
+
+00:00:45.880 --> 00:00:50.740
+A clerk trims the edges and writes each label in one consistent style before sorting.
+
+00:00:51.540 --> 00:00:53.920
+That is TRIM, removing stray spaces,
+
+00:00:54.480 --> 00:00:56.560
+and INITCAP or a LOWER comparison,
+
+00:00:57.340 --> 00:00:58.920
+giving every region one spelling.
+
+00:00:59.740 --> 00:01:02.580
+Second, dates arrive written three ways.
+
+00:01:03.160 --> 00:01:06.060
+Year, month, day, month, slash, day, slash, year,
+
+00:01:06.480 --> 00:01:08.580
+and date, dash, month, name, dash, year.
+
+00:01:09.320 --> 00:01:12.660
+A date stamp converts each format into one real calendar date.
+
+00:01:13.440 --> 00:01:17.000
+Third, filing drawers hold one month or one quarter each.
+
+00:01:17.720 --> 00:01:21.780
+DATE_TRUNC drops every order onto the first day of its month or quarter,
+
+00:01:21.780 --> 00:01:25.100
+and EXTRACT pulls out the year, quarter, hour,
+
+00:01:25.560 --> 00:01:27.300
+or weekday number you need for the report.
+
+00:01:28.000 --> 00:01:31.000
+Let's open our Live PostgreSQL 19 terminal
+
+00:01:31.000 --> 00:01:33.940
+inside the Lesson 16 folder from the course resources.
+
+00:01:35.040 --> 00:01:38.220
+First, we run 01_setup_text_time_schema.sql.
+
+00:01:39.140 --> 00:01:42.860
+It loads the clean HarborMart orders, 249 rows,
+
+00:01:43.520 --> 00:01:47.720
+and the exact $45,095.24 control total,
+
+00:01:48.600 --> 00:01:52.080
+plus the messy raw order feed with the same 249 rows.
+
+00:01:52.840 --> 00:01:53.740
+Now the failure first.
+
+00:01:54.480 --> 00:01:57.380
+Grouping the raw region text produces 19 labels.
+
+00:01:58.080 --> 00:02:01.660
+West is split across West, padded West, and West,
+
+00:02:02.220 --> 00:02:03.940
+and the 10 blank regions sit apart.
+
+00:02:04.760 --> 00:02:05.360
+Watch the fix.
+
+00:02:06.080 --> 00:02:09.880
+TRIM strips the spaces, INITCAP writes one capital style,
+
+00:02:10.620 --> 00:02:13.020
+and NULLIF plus COALESCE labels the blanks Unassigned.
+
+00:02:13.760 --> 00:02:15.680
+The cleaned roll-up matches the known regions.
+
+00:02:15.680 --> 00:02:19.720
+West 67 orders and $14,177.40.
+
+00:02:21.100 --> 00:02:25.300
+North 52 orders, South 59, East 53,
+
+00:02:25.960 --> 00:02:31.120
+Southwest 8, and Unassigned 10 orders and $796.73.
+
+00:02:31.900 --> 00:02:33.900
+Channel aliases clean the same way.
+
+00:02:34.400 --> 00:02:35.780
+LOWER of TRIM maps online,
+
+00:02:36.600 --> 00:02:37.880
+Store, B2B Direct,
+
+00:02:38.560 --> 00:02:40.620
+and the short alias Direct onto three channels.
+
+00:02:41.340 --> 00:02:43.840
+Online 132, Store 89,
+
+00:02:43.840 --> 00:02:45.920
+and B2B Direct 28.
+
+00:02:46.700 --> 00:02:47.720
+Next, the dates.
+
+00:02:48.640 --> 00:02:51.900
+The raw feed stores the same calendar day in three text formats.
+
+00:02:52.940 --> 00:02:54.880
+If you sort that text alphabetically,
+
+00:02:55.540 --> 00:03:00.280
+day-month-name values such as 01-NOV-2026
+
+00:03:00.280 --> 00:03:01.500
+rise to the top,
+
+00:03:02.180 --> 00:03:03.920
+so the order is spelling, not time.
+
+00:03:04.880 --> 00:03:05.900
+We parse each pattern.
+
+00:03:06.680 --> 00:03:08.700
+ISO text casts straight to date,
+
+00:03:09.640 --> 00:03:13.560
+slash dates use TO_DATE with month slash day slash year.
+
+00:03:13.560 --> 00:03:18.940
+Day month name dates use TO_DATE with day dash month dash year.
+
+00:03:19.620 --> 00:03:22.080
+All 249 rows become real dates,
+
+00:03:22.640 --> 00:03:26.020
+and the timestamp texts cast to a timestamp with its hour.
+
+00:03:26.740 --> 00:03:30.320
+Then DATE_TRUNC of month snaps each date to the first day of its month.
+
+00:03:31.120 --> 00:03:37.700
+October 2026 has 83 orders and $15,626.97.
+
+00:03:38.620 --> 00:03:43.540
+November has 81 orders and $9,488.62.
+
+00:03:43.540 --> 00:03:50.160
+December has 70 orders and $15,379.65.
+
+00:03:51.480 --> 00:03:54.540
+January 2027 has 13 orders and $4,600.
+
+00:03:56.080 --> 00:03:59.500
+February and March each have one $0.00 replacement order.
+
+00:04:00.260 --> 00:04:05.020
+The six month buckets still add back to $45,095.24.
+
+00:04:05.520 --> 00:04:07.760
+Pause and predict for five seconds.
+
+00:04:08.560 --> 00:04:11.280
+If we EXTRACT the quarter from these parsed dates,
+
+00:04:11.280 --> 00:04:13.560
+how many reporting quarters appear?
+
+00:04:14.360 --> 00:04:17.640
+And does October through December stay in 2026 quarter four?
+
+00:04:18.280 --> 00:04:18.960
+Take your guess.
+
+00:04:19.660 --> 00:04:20.340
+Let's run it.
+
+00:04:20.980 --> 00:04:21.440
+Two quarters.
+
+00:04:22.160 --> 00:04:29.140
+2026 quarter four holds 234 orders and $40,495.24.
+
+00:04:30.140 --> 00:04:34.600
+2027 quarter one holds 15 orders and $4,600.
+
+00:04:35.880 --> 00:04:37.480
+EXTRACT also reads the timestamp.
+
+00:04:37.480 --> 00:04:42.240
+ISO day of week treats Monday as one and Sunday as seven.
+
+00:04:42.800 --> 00:04:44.460
+So Saturday and Sunday become weekend.
+
+00:04:45.280 --> 00:04:51.140
+Weekday orders are 171 and $28,893.84.
+
+00:04:52.020 --> 00:04:56.700
+Weekend orders are 78 and $16,201.40.
+
+00:04:57.440 --> 00:05:00.720
+The recorded hours run from eight in the morning through 1700.
+
+00:05:01.620 --> 00:05:07.120
+Before we trust the cleaned periods, let's check DuckDB 2.0.1 LTS
+
+00:05:07.120 --> 00:05:14.980
+by running 03_duckdb_parity_check.sql on the same raw feed from the lesson 16 folder.
+
+00:05:15.980 --> 00:05:22.880
+DuckDB does not have INITCAP, so the parity script builds title case with upper, left and lower instead.
+
+00:05:23.980 --> 00:05:27.200
+The cleaned regions match PostgreSQL 19 exactly.
+
+00:05:27.940 --> 00:05:35.900
+West 67, North 52, South 59, East 53, Southwest 8 and Unassigned 10.
+
+00:05:35.900 --> 00:05:41.280
+The month buckets match too, with $0.00 variance.
+
+00:05:41.280 --> 00:05:51.420
+Inside the challenge folder, your Stage 4 mini challenge asks you to build quarterly reporting buckets with DATE_TRUNC of quarter labeled by EXTRACT Year and EXTRACT Quarter.
+
+00:05:51.420 --> 00:06:05.360
+The solution returns 2026 quarter four at 234 orders and $40,495.24 and 2027 quarter one at 15 orders and $4,600.
+
+00:06:06.060 --> 00:06:08.760
+Here is your 30 second production reality check.
+
+00:06:09.460 --> 00:06:15.440
+First, clean text in a staging step and keep the raw column so you can audit what changed.
+
+00:06:16.440 --> 00:06:25.580
+Second, never group a report on untrimmed text because spaces and capital letters silently split one business category into several rows.
+
+00:06:26.220 --> 00:06:30.640
+Third, never sort or compare dates while they are still text in mixed formats.
+
+00:06:31.340 --> 00:06:33.560
+Parse them to DATE or timestamp first.
+
+00:06:34.600 --> 00:06:42.520
+Fourth, DATE_TRUNC changes the grain of a timestamp to the start of a period while EXTRACT returns a number such as a quarter or an hour.
+
+00:06:42.520 --> 00:06:50.540
+Fifth, function names differ across engines as INITCAP shows so confirm parity before you publish a metric.
+
+00:06:51.260 --> 00:07:00.680
+Up next, Stage 5 begins with Lesson 17, GROUP BY, output grain, WHERE versus HAVING and conditional aggregation with FILTER.
+
+00:07:01.360 --> 00:07:07.580
+To recap, you collapsed 19 dirty region labels into six clean regions with TRIM and INITCAP.
+
+00:07:08.580 --> 00:07:17.060
+Standardized channel aliases, parsed three date formats into real dates and built month, quarter and weekday buckets with DATE_TRUNC and EXTRACT.
+
+00:07:17.820 --> 00:07:19.740
+DuckDB matched with zero variance.
+
+00:07:20.760 --> 00:07:25.840
+Grab the one page Lesson 16 cheat sheet PDF and complete the quarterly reporting buckets challenge.
+
+00:07:26.700 --> 00:07:27.640
+That wraps Stage 4.
+
+00:07:28.300 --> 00:07:36.840
+Up next in Lesson 17, we start Stage 5 with GROUP BY, output grain, WHERE versus HAVING and conditional aggregation with FILTER.
+
+00:07:37.520 --> 00:07:40.240
+Thanks for watching and I'll see you in the next lesson.

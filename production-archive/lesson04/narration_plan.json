@@ -1,0 +1,50 @@
+{
+  "total_duration": 675.474,
+  "scenes": [
+    {
+      "id": "s01",
+      "duration": 54.1,
+      "text": "An analyst exports a fresh customer CSV, pastes the first fifty rows straight into a public AI chat to debug a join, and then edits the raw file in place to fix a typo. Two silent disasters in sixty seconds. Customer names, emails, phone numbers, street addresses, and live payment tokens just left the building, and the original source file can no longer be audited. Welcome to Lesson 4 \u2014 the Stage 1 Finale of Data Analysis 2027: SQL, Spreadsheets and AI. I'm Emmanuel Corels. Today we put privacy and reproducibility on rails: locking raw files read-only with SHA-256 checksums, masking personal data before it ever touches a working folder or an AI prompt, and running our first end-to-end check across PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice Calc."
+    },
+    {
+      "id": "s02",
+      "duration": 53.159,
+      "text": "Think about how a hospital laboratory or evidence room handles samples. When a sample jar arrives, nobody opens the master jar on the main bench. It gets sealed, logged with a tamper-evident fingerprint, and locked in the archive. That is our raw folder: read-only, checked with SHA-256, never overwritten. On the bench, technicians work only with de-identified aliquots labeled by a barcode token \u2014 never the patient's full name, phone number, or home address. That is our working folder: masked CSV and Parquet files safe for analysis and AI-assisted queries. The written lab protocol that anyone can rerun tomorrow lives in the sql folder. And the signed-off summary report that leaves the room lives in outputs. When raw, working, sql, and outputs stay strictly separated, you protect both customer privacy and your own numbers."
+    },
+    {
+      "id": "s03",
+      "duration": 50.599,
+      "text": "Before we touch a single file, let's ground our privacy checklist in two official references. Here is the official NIST Privacy Framework at nist dot gov slash privacy dash framework, which lays out how teams identify, govern, and protect personal data. And here is GDPR Article 5 at gdpr dash info dot eu slash art dash 5 dash gdpr, which defines data minimization: collect and expose only the fields your analysis actually needs. Every script, raw Harbor Mart dataset, and the Stage 1 Finale mini-challenge for this lesson live in your course's downloadable resources, inside stages, stage 01, lesson 04. Nothing appears out of thin air \u2014 we will inspect every file and run every command live."
+    },
+    {
+      "id": "s04",
+      "duration": 100.519,
+      "text": "Let's start with the failure first, so you can see exactly what leaks when you skip privacy checks. Inside our lesson 04 folder, let's inspect the first four lines of raw slash customers_raw dot csv. Look at what is sitting in plain text: Ada Eze, ada dot eze at harbormail dot example, phone number plus one 555 101 1017, street address 103 Harbor Ave, and a live payment token starting with tok_live. Now watch what happens if someone accidentally edits a raw file in place. I'll copy customers_raw dot csv to a temporary test file, append one harmless blank line, and verify its SHA-256 fingerprint. FAILED. Even a single blank line breaks the checksum and proves the raw file was tampered with. That is why we lock raw files read-only with chmod 444 and verify SHA256SUMS. All three files report OK: raw slash customers_raw dot csv, raw slash orders dot csv, and raw slash order_items dot csv. Now, pause for five seconds and predict: if we scan raw slash customers_raw dot csv with grep for at-signs, phone numbers, and tok_live tokens, versus our masked working folder later, what must the working folder return? Let's run that scan on raw slash customers_raw dot csv right now. Every single row lights up \u2014 250 customer records full of sensitive fields. Our goal is zero hits in working and outputs."
+    },
+    {
+      "id": "s05",
+      "duration": 86.753,
+      "text": "Now let's fix that inside PostgreSQL 19. Let's inspect lines 27 to 47 of sql slash l04_setup_and_mask dot sql. We load the restricted raw table l04_customers_raw and l04_orders, and immediately create a safe de-identified view called l04_customers_safe. Instead of exposing names, emails, phones, street addresses, or payment tokens, we hash customer_id with a project salt using PostgreSQL's built-in sha256 function, keep the first 16 hex characters as customer_token, keep only the email_domain after the at-sign, trim zip_code to a three-digit zip_prefix plus XX, and keep segment. Let's run sql slash l04_setup_and_mask dot sql against our harbormart database. COPY 250 customers, COPY 1000 orders, CREATE VIEW. Look at the masked preview: customer_token 00015e858a6f3e88, email_domain metrobox dot example, zip_prefix 018XX, segment Consumer. Zero personal details. And right underneath, our PostgreSQL 19 control total: 1000 order rows, 250 unique customers, and 212,471.00 in net revenue."
+    },
+    {
+      "id": "s06",
+      "duration": 99.553,
+      "text": "Next, let's build the exact same masked working files directly from raw CSV using DuckDB 2.0.1 LTS. Let's inspect the first 28 lines of sql slash l04_duckdb_mask_and_export dot sql. Notice we use the exact same sha256 formula and salt on customer_id, so DuckDB produces the exact same 16-character customer_token as PostgreSQL 19. First it exports working slash customers_safe dot csv. Then it joins raw slash orders dot csv to raw slash customers_raw dot csv and writes a clean, privacy-safe working slash orders_enriched dot parquet. Finally it aggregates channel revenue into outputs slash stage1_summary dot csv. Let's run duckdb with sql slash l04_duckdb_mask_and_export dot sql. 1000 order rows, 250 unique customers, and 212,471.00 in net revenue \u2014 an exact match to PostgreSQL 19. Let's check the first six lines of working slash customers_safe dot csv: 00015e858a6f3e88, metrobox dot example, 018XX, Consumer \u2014 identical token, zero PII. And let's check outputs slash stage1_summary dot csv: Web at 74,008.00, App at 72,529.00, and Store at 65,934.00."
+    },
+    {
+      "id": "s07",
+      "duration": 96.34,
+      "text": "Now comes the habit that turns a fragile notebook into a trustworthy analytics workflow: one repeatable end-to-end check. Let's run bash verify_stage1_e2e dot sh live. Step 1 verifies SHA256SUMS: all three raw files report OK. Step 2 runs our regex PII scanner across working slash customers_safe dot csv and outputs slash stage1_summary dot csv: zero PII patterns found. Steps 3, 4, and 5 pull the row count and net revenue control total from PostgreSQL 19, DuckDB 2.0.1 LTS Parquet, and our spreadsheet summary CSV: 1000 rows and 212,471.00 across all three tools. END-TO-END CHECK PASSED: 0 PII leaks, 3 out of 3 tools agree. Now let's open outputs slash stage1_e2e_summary dot xlsx right here in LibreOffice Calc so we can inspect the stakeholder view. At the top, our channel breakdown \u2014 Web, App, and Store \u2014 sums dynamically with a spreadsheet SUM formula to 1,000 orders and 212,471 dollars, with 0 PII leaks on every row. Below it, our Tool Reconciliation block compares PostgreSQL 19, DuckDB 2.0.1 LTS, and LibreOffice Calc side by side: zero-dollar delta, PASS across all three rows."
+    },
+    {
+      "id": "s08",
+      "duration": 83.226,
+      "text": "Before you jump into Stage 2, test everything you learned in Stage 1 with the Stage 1 Finale mini-challenge inside stages, stage 01, lesson 04, under challenge and solution. Harbor Mart's support team exported returns_raw dot csv with two real-world traps: raw customer emails and phone numbers, plus a duplicate return ID, RET-003, that inflates total refunds from 378 dollars 50 cents to 493 dollars. Lock the raw file, deduplicate the grain, mask the PII, and reconcile the true 378.50 control total \u2014 then check your work against the solution folder and grab the one-page Lesson 4 PDF cheat sheet. Now for a quick 30-second Production Reality Check. In a real company, privacy is enforced in layers, not by memory. Analysts get role-based access to masked staging views rather than raw PII tables. Raw data lakes stay immutable with automated checksums and audit logs. Data Loss Prevention rules block exports of emails or payment tokens. And the golden rule for 2027: never paste raw customer PII into a public AI chat \u2014 always redact or hash first, or share only schemas and synthetic samples."
+    },
+    {
+      "id": "s09",
+      "duration": 51.226,
+      "text": "Let's recap what you locked in to finish Stage 1. First, never edit raw files in place \u2014 protect raw with read-only permissions and a SHA256SUMS fingerprint. Second, mask or hash customer PII in PostgreSQL 19 and DuckDB 2.0 LTS before anything enters your working folder or an AI prompt. Third, run one automated end-to-end check so PostgreSQL, DuckDB, and your spreadsheet agree on the exact same control total with zero PII leaks. You have completed Stage 1 of Data Analysis 2027. In Stage 2, we dive deep into SQL querying, filtering, joins, and window functions on clean Harbor Mart data. I'm Emmanuel Corels, and I'll see you in Stage 2, Lesson 5."
+    }
+  ]
+}

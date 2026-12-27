@@ -1,0 +1,80 @@
+[
+  {
+    "scene": "s01",
+    "start": 0.0,
+    "duration": 54.1,
+    "drift": 0.0
+  },
+  {
+    "scene": "s02",
+    "start": 54.1,
+    "duration": 53.159,
+    "drift": 0.0
+  },
+  {
+    "scene": "s03",
+    "start": 107.259,
+    "duration": 50.599,
+    "drift": 0.0
+  },
+  {
+    "scene": "s04",
+    "start": 157.858,
+    "duration": 100.519,
+    "drift": 0.0
+  },
+  {
+    "scene": "s05",
+    "start": 258.377,
+    "duration": 86.753,
+    "drift": 0.0
+  },
+  {
+    "scene": "s06",
+    "start": 345.13,
+    "duration": 99.553,
+    "drift": 0.0
+  },
+  {
+    "scene": "s07",
+    "start": 444.683,
+    "duration": 96.339,
+    "drift": 0.0
+  },
+  {
+    "scene": "s08",
+    "start": 541.022,
+    "duration": 83.226,
+    "drift": 0.0
+  },
+  {
+    "scene": "recap_1",
+    "start": 624.248,
+    "duration": 11.795,
+    "drift": 0.0
+  },
+  {
+    "scene": "recap_2",
+    "start": 636.043,
+    "duration": 11.795,
+    "drift": 0.0
+  },
+  {
+    "scene": "recap_3",
+    "start": 647.838,
+    "duration": 11.795,
+    "drift": 0.0
+  },
+  {
+    "scene": "recap_4",
+    "start": 659.633,
+    "duration": 11.795,
+    "drift": 0.0
+  },
+  {
+    "scene": "outro",
+    "start": 671.428,
+    "duration": 4.046,
+    "drift": 0.0
+  }
+]

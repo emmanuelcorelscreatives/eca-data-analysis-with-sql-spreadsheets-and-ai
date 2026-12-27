@@ -1,0 +1,26 @@
+{
+  "title": "Data Analysis 2027 — Lesson 2: Tables, Keys, Grain & Data Types (Why Wrong Grain Silently Ruins Reports)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 2 of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels breaks a real HarborMart Retail join on purpose to show how wrong table grain silently inflates December revenue from $212,471.00 to $599,139.00 (2.82x) and shipping from $12,006.00 to $28,710.00 (2.39x) — with zero SQL error message.\n\nYou will learn:\n- Table grain (what one row represents) using a clear supermarket receipt vs. line-items walkthrough\n- Primary keys, foreign keys, and natural composite keys like (order_id, line_number)\n- How to fix a 1-to-many join fan-out in PostgreSQL 19 by aggregating to order grain in a CTE first\n- Three silent data-type traps in LibreOffice Calc and DuckDB 2.0.1: stripped leading zeros on ZIP/SKU codes, binary FLOAT rounding drift vs. exact NUMERIC(12,2), and ambiguous dates plus text-formatted spreadsheet numbers silently skipped by SUM()\n- The 3-line Production Reality Check (row_count, distinct_key_count, metric_control_total) to run before and after every join or import\n\n0:00 One silent join nearly tripled December revenue\n0:57 Supermarket receipt vs. four line items (what grain means)\n1:58 Keys enforce grain and data types protect values\n3:23 Live PostgreSQL 19 join fan-out failure + Pause & Predict\n5:06 Fixing the join fan-out with a CTE in PostgreSQL 19\n6:26 Silent spreadsheet data-type traps in LibreOffice Calc\n7:59 DuckDB 2.0.1 leading zeros, FLOAT vs DECIMAL & 3-line check\n9:23 30-second production reality check\n10:05 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "SQL",
+    "Table Grain",
+    "Join Fan-Out",
+    "Primary Keys",
+    "Data Types",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Spreadsheets",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson02.srt",
+  "short_title": "Silent SQL Join Trap: $212K Inflated to $599K With Zero Errors #sql #dataanalysis",
+  "short_visibility": "Public",
+  "short_thumbnail": "thumb_9x16.jpg"
+}

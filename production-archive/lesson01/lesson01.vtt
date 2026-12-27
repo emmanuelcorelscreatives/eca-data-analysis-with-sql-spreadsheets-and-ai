@@ -1,0 +1,283 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.800
+December gross sales at HarborMart retail went up 2.5% and the month still felt weak.
+
+00:00:06.800 --> 00:00:11.440
+If a team trusts only that headline, they can repeat a promotion that quietly lost money.
+
+00:00:12.440 --> 00:00:18.340
+Welcome to lesson 1 of Data Analysis 2027. SQL, Spreadsheets and AI.
+
+00:00:19.400 --> 00:00:23.920
+I'm Emmanuel Corels. Today we learn what a modern data analyst actually does.
+
+00:00:24.560 --> 00:00:30.240
+Turn a vague business worry into a measurable question. Check the evidence and recommend a
+
+00:00:30.240 --> 00:00:35.700
+decision. Our case is HarborMart retail, a fictional store with real analyst problems.
+
+00:00:36.620 --> 00:00:44.460
+November gross sales were $480,000. December gross sales were $492,000. That looks healthy.
+
+00:00:45.520 --> 00:00:50.600
+Net revenue tells a different story. November net revenue was $438,000.
+
+00:00:51.200 --> 00:00:59.560
+December net revenue was $405,000, a decline of 7.53%. The job is not to admire the first number.
+
+00:01:00.260 --> 00:01:05.140
+The job is to find out which number should drive the decision. Start with a cafe owner who says,
+
+00:01:05.700 --> 00:01:11.840
+sales felt weak this month. That sentence is a worry, not yet a question an analyst can answer.
+
+00:01:12.640 --> 00:01:19.480
+Weak compared with what? Last month, last year or the owner's hope? Weak for which customers
+
+00:01:20.120 --> 00:01:26.020
+and in which part of the business? Weak by which measure? Cops of coffee sold? Money collected?
+
+00:01:26.960 --> 00:01:32.500
+Or money kept after refunds and discounts? A good analyst turns that worry into four anchors.
+
+00:01:33.620 --> 00:01:40.140
+First, the population. Which sales count? Second, the time frame? Which month? And what we compare
+
+00:01:40.140 --> 00:01:46.400
+it with? Third, the metric definition. Gross sales or net revenue after discounts and returns?
+
+00:01:47.280 --> 00:01:53.120
+Fourth, the decision trigger. What result would make the owner change the menu, the price or the
+
+00:01:53.120 --> 00:01:58.720
+promotion? Once those four anchors are written down, the cafe owner is no longer asking for a
+
+00:01:58.720 --> 00:02:03.980
+feeling. They are asking for evidence that can support a decision. That is the four-step analyst
+
+00:02:03.980 --> 00:02:16.380
+loop we will use throughout this 2027 course. Step one is the business question. What decision
+
+00:02:16.380 --> 00:02:20.820
+one role represents? And name the metric, meaning exactly how the number is calculated.
+
+00:02:21.800 --> 00:02:28.340
+Step three is checked evidence. Use SQL, use a spreadsheet and treat an AI answer as a suggestion
+
+00:02:28.860 --> 00:02:34.380
+until a control total agrees. Step four is the actionable decision. Say what the team should do
+
+00:02:34.380 --> 00:02:40.460
+next and say what would change that recommendation. Skip step two and two people can both say sales
+
+00:02:40.460 --> 00:02:45.620
+while calculating different things. Skip step three and a confident chart can still point
+
+00:02:45.620 --> 00:02:50.520
+the team the wrong way. HarborMart is about to show that exact trap. Keep the loop in order.
+
+00:02:51.080 --> 00:02:56.420
+Do not open a query just because a tool is available. Write the decision first, then choose the roles
+
+00:02:56.420 --> 00:03:02.200
+and the metric that can change that decision. Let's open the lab on corals at EC Academy Dash Lab.
+
+00:03:03.120 --> 00:03:08.340
+The HarborMart files for this lesson are in the downloadable course resources. Inside the HarborMart
+
+00:03:08.340 --> 00:03:14.440
+lab folder. I will list that folder first so you can see the scripts, the SQL, the workbook
+
+00:03:14.440 --> 00:03:21.140
+and the data directories. Inside data we have clean files, messy exports for later cleaning lessons
+
+00:03:21.720 --> 00:03:29.420
+and two monthly extracts. Month one is November 2026 and month two is December 2026. For today's
+
+00:03:29.420 --> 00:03:36.100
+decision we use the clean tables. The customer CSV is one row per customer. The product CSV is
+
+00:03:36.100 --> 00:03:42.580
+one row per product and it carries the category. The order CSV is one row per order. The order item
+
+00:03:42.580 --> 00:03:49.700
+CSV is one row per order line with quantity, unit price and discount amount. The return CSV is
+
+00:03:49.700 --> 00:03:55.760
+one row per return order line with the refund amount. That row meaning is the grain. If we forget it,
+
+00:03:56.080 --> 00:04:00.840
+a join can count the same sale twice. I'll show the first lines of orders and order items,
+
+00:04:01.460 --> 00:04:05.480
+then the product categories so the columns are visible before we calculate anything.
+
+00:04:06.120 --> 00:04:10.580
+We will also open the starter workbook which already separates the monthly snapshot from the
+
+00:04:10.760 --> 00:04:15.400
+category bridge and the control totals. The point of looking at the files first is simple.
+
+00:04:15.920 --> 00:04:18.520
+Know what each table can prove before you ask it a question.
+
+00:04:19.020 --> 00:04:26.120
+Now the spreadsheet view in LibreOffice Calc using the workbook HarborMart L01 snapshot.xlsx
+
+00:04:26.120 --> 00:04:33.180
+from the same HarborMart lab resources. The readme sheet states the comparison. November 2026
+
+00:04:33.180 --> 00:04:39.280
+orders versus December 2026 orders. Returns are attributed to the month of the original order.
+
+00:04:39.920 --> 00:04:46.480
+On monthly snapshot, gross sales are 480,000 in November and 492,000 in December.
+
+00:04:47.420 --> 00:04:53.280
+The net revenue formula is gross sales minus discounts minus returns. November net revenue
+
+00:04:53.280 --> 00:05:01.680
+calculates to 438,000. December net revenue calculates to 405,000. The gross change is plus 2.50%.
+
+00:05:02.220 --> 00:05:09.800
+The net change is minus 7.53%. Same two months. Opposite directions. A spreadsheet is useful here
+
+00:05:09.800 --> 00:05:14.780
+because the formula makes the definition visible. You can see that net revenue is not the same column
+
+00:05:14.780 --> 00:05:20.240
+as gross sales. The category bridge sheet is where the story becomes specific. Apparel net
+
+00:05:20.240 --> 00:05:27.600
+revenue moves from $99,000 in November to $64,000 in December. We will confirm that bridge in SQL
+
+00:05:27.600 --> 00:05:33.460
+next so the spreadsheet is not the only witness. Let's check the same headline in DuckDB, version
+
+00:05:33.460 --> 00:05:41.320
+2.0.1. Reading the clean CSV files directly. I start DuckDB from the HarborMart lab folder.
+
+00:05:42.420 --> 00:05:47.580
+The query joins orders to order items to products and brings in returns by order item.
+
+00:05:48.620 --> 00:05:53.340
+It groups by the order month. Gross sales are the sum of quantity times unit price.
+
+00:05:54.140 --> 00:05:58.600
+Discounts are the sum of discount amount. Returns are the sum of refund amount.
+
+00:05:59.420 --> 00:06:06.520
+Net revenue is gross sales minus discounts minus returns. Here is the result. November gross sales
+
+00:06:06.520 --> 00:06:18.380
+480,000. Discounts 24,000. Returns 18,000. Net revenue 438,000. December gross sales 49,000.
+
+00:06:18.380 --> 00:06:26.920
+Discounts 41,000. Returns 46,000. Net revenue 405,000. DuckDB agrees with the workbook.
+
+00:06:27.460 --> 00:06:34.480
+Gross sales rose by $12,000. Net revenue fell by $33,000. If the decision is whether December
+
+00:06:34.480 --> 00:06:48.360
+was a good month, the gross headline is the wrong guide. Discounts rose from $24,000 to $41,000.
+
+00:06:54.240 --> 00:07:04.320
+The gross sales rose by $30,000. Net revenue down. Electronics, home, grocery, beauty, or apparel.
+
+00:07:05.480 --> 00:07:11.640
+Let's run the category bridge in PostgreSQL 19.0. The HarborMart tables were loaded into the local
+
+00:07:11.640 --> 00:07:17.660
+HarborMart database from the same clean CSV files. This query compares November and December for
+
+00:07:17.660 --> 00:07:18.340
+each category. The first category is the gross sales rose. The first category is the gross sales
+
+00:07:18.340 --> 00:07:25.060
+and sorts by the change in net revenue. Apparel is the outlier. Apparel net revenue fell from
+
+00:07:25.060 --> 00:07:34.540
+$99,000 to $64,000. A drop of $35,000. Apparel returns rose from $4,000 to $28,000. Apparel
+
+00:07:34.540 --> 00:07:42.800
+discounts rose from $7,000 to $20,000. Beauty fell by $3,000. Grocery was flat. Home rose by $1,000.
+
+00:07:42.800 --> 00:07:50.040
+Electronics rose by $4,000. Those other categories together gained $2,000 of net revenue. Apparel
+
+00:07:50.040 --> 00:07:56.460
+lost $35,000. The company net decline is $33,000. So the decision is not to repeat the December
+
+00:07:56.460 --> 00:08:02.340
+promotion across every category. Review apparel sizing, product descriptions, and the apparel
+
+00:08:02.340 --> 00:08:08.500
+promotion. Then check net revenue again. Now I checked AI example. I asked a vague question
+
+00:08:08.500 --> 00:08:15.020
+and I only gave the assistant the gross sales headline. Did sales grow in December? Should we
+
+00:08:15.020 --> 00:08:22.820
+repeat the December promotion? The answer said yes. Sales grew 2.5% and then said it had no data on
+
+00:08:22.820 --> 00:08:28.380
+promotions. That answer is not a lie about gross sales. It is the wrong frame for the decision
+
+00:08:29.140 --> 00:08:35.200
+because it never looks at discounts, returns, or net revenue. Then I asked the schema aware question.
+
+00:08:36.080 --> 00:08:41.380
+I named the tables, defined net revenue as gross sales minus discounts minus returns
+
+00:08:42.000 --> 00:08:48.060
+and supplied the check control totals and the category bridge. That answer said no. December
+
+00:08:48.060 --> 00:08:56.280
+did not perform better, named apparel and pointed back to net revenue of $438,000 versus $405,000.
+
+00:08:57.060 --> 00:09:01.360
+The habit is the same with any assistant. Give it the schema and the metric definition,
+
+00:09:02.080 --> 00:09:07.260
+then verify the number against SQL before you recommend an action. I'll rerun the monthly
+
+00:09:07.260 --> 00:09:12.900
+control total in PostgreSQL so the AI answer is checked against the database, not against confidence.
+
+00:09:13.720 --> 00:09:19.000
+If the assistant and the control total disagree, the control total wins and we rewrite the prompt.
+
+00:09:19.720 --> 00:09:31.260
+That is what checked AI means in this course. A 30 second production reality check. In a real
+
+00:09:31.260 --> 00:09:36.300
+dashboards may define sales differently. Write the metric definition down before the meeting.
+
+00:09:37.060 --> 00:09:42.480
+Keep raw files separate from working files and do not paste customer details into an AI tool
+
+00:09:42.480 --> 00:09:48.120
+just to get a faster answer. A checked total beats a fast total that nobody can reproduce.
+
+00:09:48.820 --> 00:09:55.740
+Let's recap lesson one. A vague worry, like sales felt weak, becomes useful only after we name the
+
+00:09:55.860 --> 00:10:03.100
+population, the timeframe, the metric and the decision trigger. The 2027 analyst loop is business
+
+00:10:03.100 --> 00:10:10.760
+question, data question, checked evidence and actionable decision. At HarborMart, December gross
+
+00:10:10.760 --> 00:10:24.560
+sales rose 2.5% from 480,000 to 492,000. December net revenue fell 7.53% from 438,000 to $405,000.
+
+00:10:25.140 --> 00:10:31.560
+Apparel net revenue fell by $35,000, driven by a return spike and heavier promo discounts.
+
+00:10:32.660 --> 00:10:36.980
+The right decision is to investigate Apparel not to spread the December promotion across
+
+00:10:36.980 --> 00:10:43.020
+every category. I'm Emmanuel Corels, thank you for learning with me and I will see you in lesson 2.

@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 26: Bridging DuckDB 2.0 & PostgreSQL 19 (Zero-ETL & COPY) (2027)",
+  "udemy_section_title": "Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment",
+  "description": "Connect DuckDB 2.0.1 LTS directly to PostgreSQL 19 using ATTACH (TYPE POSTGRES), join live PostgreSQL tables with local CSV/Parquet files, catch CSV NULL-handling traps that erase 10 NULL-region orders ($796.73), write reconciled marts back into PostgreSQL 19, and prove $0.00 variance across both engines.",
+  "resources": [
+    "Lesson_26_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson26.vtt"
+  ]
+}

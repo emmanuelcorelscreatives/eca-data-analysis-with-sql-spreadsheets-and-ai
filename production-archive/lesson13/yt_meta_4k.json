@@ -1,0 +1,22 @@
+{
+  "title": "Data Analysis 2027 — Lesson 13: PostgreSQL 19 Schemas, Keys & Core Queries (SELECT, WHERE, LIMIT)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 4 Opener (Lesson 13) of Data Analysis 2027: SQL, Spreadsheets & AI — PostgreSQL 19 Foundations: Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT).\n\nTransition the HarborMart dataset (246 verified orders, $45,095.24 net revenue) from spreadsheets into a real relational PostgreSQL 19 database with enforced constraints, debug the costly OR/AND operator precedence trap, build deterministic Top-5 queries, and confirm $0.00 parity in DuckDB 2.0.1 LTS.\n\nWhat you build and audit in Lesson 13:\n- Normalized PostgreSQL 19 Schema (lesson13.products with 16 SKUs + lesson13.orders with 246 unique orders): PRIMARY KEY, FOREIGN KEY, and CHECK constraints tested live against duplicate order IDs (HM-7001), orphan SKUs (SKU-FAKE), and zero-unit rows\n- SQL Logical Execution Order: FROM -> WHERE -> SELECT -> ORDER BY -> LIMIT (and why SELECT aliases cannot be used in WHERE)\n- The OR / AND Precedence Trap: Unparenthesized WHERE region = 'West' OR region = 'North' AND net_amount >= 150 inflates results to 80 rows ($22,730.95) vs. fixed WHERE region IN ('West', 'North') AND net_amount >= 150 at 30 rows ($18,269.35) — eliminating 50 leaked orders worth $4,461.60\n- Explicit SELECT projections + deterministic ORDER BY net_amount DESC, order_id ASC LIMIT 5\n- Live DuckDB 2.0.1 LTS Parity Check ($0.00 revenue variance and identical Top-5 order_ids)\n- Mini-Challenge (December 2026 Top-5 High-Margin Query: 14 matching orders, $8,907.25) + 1-page Lesson 13 Cheat Sheet PDF\n\nEnroll in the full structured course with downloadable SQL scripts, datasets, and certificates:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #DuckDB #DataAnalytics #DatabaseDesign #EmmanuelCorelsAcademy",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL Tutorial",
+    "Primary Key Foreign Key",
+    "SELECT WHERE ORDER BY LIMIT",
+    "DuckDB",
+    "Data Analytics",
+    "SQL Operator Precedence",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "Welcome to Stage 4: PostgreSQL 19 Foundations! Grab the HarborMart SQL schema scripts, DuckDB parity check, December mini-challenge, and 1-page Lesson 13 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

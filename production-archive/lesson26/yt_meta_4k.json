@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 \u2014 Lesson 26: Bridging DuckDB & PostgreSQL 19",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 7, Lesson 26 of Data Analysis 2027: Bridging DuckDB 2.0.1 LTS & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines).\n\nWhy export stale CSV dumps out of PostgreSQL when DuckDB 2.0.1 LTS can attach straight to PostgreSQL 19 in real time, join live database tables with local CSV or Parquet files in a single query, and write validated analytics marts right back? In this lesson, we walk line by line through how DuckDB's postgres extension works (including the Linux Unix socket host=/var/run/postgresql fix), why NUMERIC(10,2) maps cleanly to DECIMAL(10,2) over ATTACH, how misconfigured CSV nullstr settings silently erase HarborMart's 10 NULL-region orders ($796.73) while Parquet preserves true SQL NULLs, and how to prove $0.00 variance across PostgreSQL 19 raw tables, written-back marts, and local Parquet snapshots.\n\nWhat you will build:\n- Live zero-ETL ATTACH from DuckDB 2.0.1 LTS to PostgreSQL 19 (READ_ONLY for exploration, read-write for marts)\n- Cross-engine join combining live pg.lesson26.orders with a local CSV file in one SQL query\n- Failure-first NULL-handling trap: 10 true NULL-region orders ($796.73) in Parquet vs 0 in misconfigured CSV\n- Bidirectional DuckDB-to-PG19 mart pipeline writing lesson26.channel_region_mart + ZSTD Parquet snapshot\n- 3-way control-total parity gate proving 249 orders, $45,095.24 revenue, and $25,136.24 gross margin ($0.00 variance)\n\nChapters:\n00:00 Why Bridge DuckDB 2.0 LTS & PostgreSQL 19 Directly\n00:51 The Glass Skybridge Between Warehouse & Workbench Analogy\n01:36 Live Bridge: ATTACH PostgreSQL 19 & Type Mapping Check\n02:52 Live Trap: Why CSV NULL Settings Silently Break Control Totals\n04:06 Live Pipeline: Cross-Engine Join & Writing Marts Back to PG19\n05:35 3-Way Parity Gate, Mini-Challenge & verify_lesson26.py\n06:50 Production Reality Check: Four DuckDB-PostgreSQL Bridge Rules\n07:40 Recap & Next Up: Lesson 27 Distributions & Simpson's Paradox\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Want to bridge DuckDB 2.0 LTS directly to PostgreSQL 19 for zero-ETL local analytics and validated COPY pipelines? Enroll in the full Data Analysis 2027 course for every lab, dataset, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "DuckDB",
+    "PostgreSQL 19",
+    "DuckDB Postgres",
+    "Zero ETL",
+    "Parquet",
+    "SQL",
+    "Data Analysis 2027",
+    "COPY Pipeline",
+    "Data Engineering",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

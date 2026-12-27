@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 16: Text Cleaning, Timestamps & DATE_TRUNC Buckets (2027)",
+  "section": "Stage 4: PostgreSQL 19 Foundations — Reading & Cleaning Data",
+  "free_preview": false,
+  "lecture": 16,
+  "downloadable_resources": [
+    "Lesson_16_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson16.vtt",
+  "description": "Stage 4 finale, Lesson 16: Text Cleaning, Timestamps & Reporting Period Buckets (DATE_TRUNC, EXTRACT) in PostgreSQL 19. Clean HarborMart's messy raw order feed (249 orders, $45,095.24), collapse 19 dirty region labels into 6 clean regions with TRIM and INITCAP, standardize channel aliases, parse three date-text formats, and build month, quarter, and weekday buckets with DATE_TRUNC and EXTRACT. Verify $0.00 parity in DuckDB 2.0.1 LTS. Includes the quarterly reporting-period mini-challenge and 1-page Lesson 16 Cheat Sheet PDF."
+}

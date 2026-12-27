@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:10.580
+HarborMart's control total is 249 orders and $45,095.24. Join that table to regions with an inner join
+
+00:00:11.200 --> 00:00:22.820
+and $796 silently vanish. Join it to shipments and revenue explodes to $77,241.79, inventing
+
+00:00:22.820 --> 00:00:30.260
+over $32,000 of phantom sales without a single error message. Welcome back to Data Analysis 2027.
+
+00:00:31.040 --> 00:00:38.220
+I'm Emmanuel Corels and in stage 5 lesson 19 you will master inner join and left join and catch
+
+00:00:38.220 --> 00:00:44.260
+one to many and many to many fan out traps before they corrupt a report. Picture an event checking
+
+00:00:44.260 --> 00:00:51.700
+desk holding 249 order tickets. An inner join is a strict bouncer who only lets in tickets whose
+
+00:00:51.700 --> 00:00:56.780
+region is on the 5 row manager sheet, turning 10 blank region tickets away at the door.
+
+00:00:57.680 --> 00:01:02.920
+A left join keeps every single order ticket on the sheet and simply writes Unassigned beside the
+
+00:01:02.920 --> 00:01:08.220
+10 blanks. Now picture shipping labels. If one big order ships in 3 boxes,
+
+00:01:08.900 --> 00:01:14.600
+stapling the order total onto every box label makes that order count 3 times. That is a one to
+
+00:01:14.600 --> 00:01:20.060
+many fan out and if two promotional flyers apply to the same product, stapling both flyers onto
+
+00:01:20.060 --> 00:01:26.360
+every order of that product is a many to many fan out. Let's open our live PostgreSQL 19
+
+00:01:26.360 --> 00:01:36.660
+terminal in the lesson 19 folder. First we run 01_setup_joins_schema.sql. It loads 249 orders
+
+00:01:36.660 --> 00:01:46.980
+totaling $45,095.24. 5 region managers, 277 shipment parcels and 6 SKU promotions.
+
+00:01:47.940 --> 00:01:58.120
+Now watch failure first one. Inner join orders to regions returns only 239 rows and $44,298.51.
+
+00:01:58.980 --> 00:02:15.080
+$796.73 disappeared because NULL never equals any region name. Switch to left join and all
+
+00:02:15.080 --> 00:02:21.600
+assigned visible and when you want to inspect only the missing keys add WHERE r.region IS NULL.
+
+00:02:22.340 --> 00:02:25.360
+That anti-join pinpoints the exact 10 unmatched orders.
+
+00:02:26.240 --> 00:02:34.020
+Next failure first two. The one to many fan out trap. Every HarborMart order has at least one shipment
+
+00:02:34.020 --> 00:02:41.200
+parcel so a left join to shipments feels harmless. Watch what happens when we run count star count
+
+00:02:41.200 --> 00:02:52.460
+distinct order ID and sum of net amount. Joined rows jump from 249 to 277. 28 extra rows and
+
+00:02:52.460 --> 00:03:06.800
+sum of net amount leaps from $45,095.24 to $77,241.79. $32,146.55 of pure phantom inflation.
+
+00:03:07.500 --> 00:03:15.360
+Running a quick parcel count diagnostic shows why. 225 orders have one parcel, 20 orders have two
+
+00:03:15.360 --> 00:03:22.280
+parcels and four large B2B orders have three parcels tripling their revenue. Pause and predict before
+
+00:03:22.280 --> 00:03:28.800
+we run failure first three. Our SKU promotions table has six rows across four popular products
+
+00:03:28.800 --> 00:03:35.560
+and two of those products carry two overlapping promotions each. 94 HarborMart orders bought those
+
+00:03:35.560 --> 00:03:43.900
+four products totaling $16,854 and one cent. When we inner join orders to SKU promotions on
+
+00:03:43.900 --> 00:03:52.260
+SKU ID will the row count stay at 94 or jump higher. Let's run it. Row count jumps from 94 to 143
+
+00:03:53.160 --> 00:04:03.480
+and summed revenue inflates from $16,854 and one cent to $29,259 and 29 cents. Whenever neither side
+
+00:04:03.480 --> 00:04:09.740
+of a join key is unique you trigger a many to many fan out. Before trusting any audit we check
+
+00:04:09.740 --> 00:04:20.100
+parity in DuckDB 2.0.1 LTS. Running 03_duckdb_parity_check.sql reproduces 239 inner join rows
+
+00:04:20.740 --> 00:04:34.920
+249 left join rows at $45,095 and 24 cents. 277 shipment rows at $77,241 and 79 cents and 143
+
+00:04:35.460 --> 00:04:42.280
+promo rows with zero dollar variance. Now here is your lesson 19 mini challenge. Left join orders
+
+00:04:42.280 --> 00:04:49.040
+to shipments and audit the fan out by channel. Returning joined rows distinct orders extra fan
+
+00:04:49.040 --> 00:04:54.780
+out rows and inflated revenue. Here is the solution. Online has 12 extra rows,
+
+00:04:55.460 --> 00:05:03.760
+B2B direct has 9 extra rows that more than double its revenue to $42,655. Store has 7 extra rows
+
+00:05:03.760 --> 00:05:11.260
+and direct has zero. verify_lesson19.py confirms every check passes. Here is your 30 second
+
+00:05:11.260 --> 00:05:18.160
+production reality check for SQL joins. First know the grain of both tables before you type ON.
+
+00:05:19.040 --> 00:05:25.080
+Check whether the join key is unique on the right side. Second use left join from your primary
+
+00:05:25.080 --> 00:05:32.220
+fact table when you must preserve every order and run an IS null anti-join to inspect unmatched keys.
+
+00:05:33.000 --> 00:05:39.800
+Third after every join compare count star against count distinct primary key and compare SUM of
+
+00:05:39.800 --> 00:05:46.420
+revenue against your control total. Fourth if count star exceeds count distinct key stop immediately
+
+00:05:46.420 --> 00:05:52.800
+and never SUM fact amounts directly on the fan out table. In lesson 20 you will fix these fan
+
+00:05:52.800 --> 00:05:58.380
+outs cleanly by pre-aggregating child tables before joining and reconciling every control
+
+00:05:58.380 --> 00:06:08.660
+total back to $45,095.24. To recap you saw inner join silently drop 10 null region orders worth $796
+
+00:06:09.360 --> 00:06:16.340
+used left join and an IS null anti-join to preserve and inspect them and caught both a one-to-many
+
+00:06:16.340 --> 00:06:22.860
+shipment fan out and a many to many promotion fan out using count distinct and control totals in
+
+00:06:22.860 --> 00:06:31.780
+PostgreSQL 19 and DuckDB 2.0.1 LTS. Grab the one page lesson 19 cheat sheet from the course resources
+
+00:06:32.500 --> 00:06:38.520
+run the channel fan out mini challenge and I will see you in lesson 20 to fix fan outs by pre-aggregating
+
+00:06:38.520 --> 00:06:39.180
+before joining.

@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:00,740
+Twenty-five thousand,
+
+2
+00:00:00,740 --> 00:00:01,582
+nine hundred and
+
+3
+00:00:01,582 --> 00:00:03,600
+sixty-six dollars of
+
+4
+00:00:03,600 --> 00:00:04,900
+fake revenue just
+
+5
+00:00:04,900 --> 00:00:05,620
+slipped into a
+
+6
+00:00:05,620 --> 00:00:07,080
+HarborMart Q4 report
+
+7
+00:00:07,080 --> 00:00:08,240
+with zero formula
+
+8
+00:00:08,240 --> 00:00:08,680
+errors.
+
+9
+00:00:09,460 --> 00:00:10,500
+Ten exact webhook
+
+10
+00:00:10,500 --> 00:00:10,940
+retries,
+
+11
+00:00:11,560 --> 00:00:12,420
+eight stale pending
+
+12
+00:00:12,420 --> 00:00:13,640
+rows, and two
+
+13
+00:00:13,640 --> 00:00:14,100
+hundred-times
+
+14
+00:00:14,100 --> 00:00:15,420
+decimal-shift typos
+
+15
+00:00:15,420 --> 00:00:17,000
+inflated the raw total.
+
+16
+00:00:17,760 --> 00:00:19,080
+Never click blind Remove
+
+17
+00:00:19,080 --> 00:00:20,480
+Duplicates or delete
+
+18
+00:00:20,480 --> 00:00:21,460
+every high order,
+
+19
+00:00:21,460 --> 00:00:23,000
+or you wipe out eleven
+
+20
+00:00:23,000 --> 00:00:24,260
+thousand, eight hundred
+
+21
+00:00:24,260 --> 00:00:25,780
+dollars of real B2B
+
+22
+00:00:25,780 --> 00:00:26,720
+wholesale sales.
+
+23
+00:00:27,160 --> 00:00:28,260
+Flag duplicates,
+
+24
+00:00:28,680 --> 00:00:29,480
+quarantine missing
+
+25
+00:00:29,480 --> 00:00:29,920
+amounts,
+
+26
+00:00:30,480 --> 00:00:31,720
+verify outliers with
+
+27
+00:00:31,720 --> 00:00:32,220
+unit math,
+
+28
+00:00:32,820 --> 00:00:33,460
+and close with a
+
+29
+00:00:33,460 --> 00:00:34,720
+zero-variance bridge in
+
+30
+00:00:34,720 --> 00:00:35,700
+Calc and DuckDB.
+
+31
+00:00:36,540 --> 00:00:37,660
+I'm Emmanuel Corels.

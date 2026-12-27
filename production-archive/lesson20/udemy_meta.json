@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 20: Pre-Aggregating Joins & Control-Total Reconciliation (2027)",
+  "udemy_section_title": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "description": "Fix 1:N shipment and M:N promotion join fan-outs permanently by pre-aggregating child tables in CTEs before joining, then reconcile every multi-table report back to HarborMart's $45,095.24 revenue and $2,818.00 shipping control totals in PostgreSQL 19 and DuckDB 2.0.1 LTS.",
+  "resources": [
+    "Lesson_20_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson20.vtt"
+  ]
+}

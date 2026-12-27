@@ -1,0 +1,163 @@
+1
+00:00:00,000 --> 00:00:08,680
+Welcome to Stage 4, lesson 14 of Data Analysis 2027. SQL NULL and 3 valued logic. The number one
+
+2
+00:00:08,680 --> 00:00:15,660
+source of silently missing rows. I am Emmanuel Corels and today we audit HarborMart's 246 verified
+
+3
+00:00:15,660 --> 00:00:25,500
+orders totaling $45,095.24 inside PostgreSQL 19. In real production databases, missing attributes are
+
+4
+00:00:25,500 --> 00:00:31,180
+stored as SQL NULL, not placeholder text. If you filter nullable columns with standard
+
+5
+00:00:31,180 --> 00:00:36,840
+equals or not equals operators, your query will succeed with zero errors while quietly dropping
+
+6
+00:00:36,840 --> 00:00:42,500
+real revenue. To stop missing rows permanently, you need to understand SQL's 3 valued logic.
+
+7
+00:00:43,280 --> 00:00:50,120
+In everyday programming, comparisons are either true or false. In SQL, NULL means unknown. So
+
+8
+00:00:50,120 --> 00:00:55,240
+any comparison with NULL using equals or not equals returns a third state, unknown.
+
+9
+00:00:56,140 --> 00:01:01,580
+Here is the catch. A where clause keeps only rows that evaluate to true and silently
+
+10
+00:01:01,580 --> 00:01:07,500
+discards both false and unknown. That is why NULL equals NULL returns zero rows and NULL
+
+11
+00:01:07,500 --> 00:01:14,060
+not equal to west quietly disappears from your non-west report. Let us run this live in PostgreSQL 19
+
+12
+00:01:14,060 --> 00:01:21,780
+on our HarborMart database. Our setup script loads all 246 orders into lesson14.orders
+
+13
+00:01:22,380 --> 00:01:25,940
+with the nine unmapped region rows stored as true SQL NULL.
+
+14
+00:01:26,640 --> 00:01:34,660
+Right away, look at the fastest NULL diagnostic in SQL. COUNT(*) returns 246 while COUNT of
+
+15
+00:01:34,660 --> 00:01:41,680
+region returns 237, immediately flagging nine NULL regions because COUNT of a column skips NULLs.
+
+16
+00:01:42,240 --> 00:01:48,900
+Now watch trap 1. Running where region equals NULL returns zero rows. Switching to where region
+
+17
+00:01:48,900 --> 00:01:57,160
+is NULL recovers all nine unmapped orders totaling $796.73. Now watch the number one source of
+
+18
+00:01:57,160 --> 00:02:11,660
+missing rows in executive reporting. HarborMart has 66 west orders out of 246 total, which means
+
+19
+00:02:12,460 --> 00:02:20,260
+yet when you run where region not equal to west PostgreSQL 19 returns only 171 rows
+
+20
+00:02:20,260 --> 00:02:29,860
+and $30,121.11. Silently dropping all nine NULL region orders worth $796.73.
+
+21
+00:02:30,780 --> 00:02:37,340
+The clean SQL standard fix is WHERE region IS DISTINCT FROM west because IS DISTINCT FROM
+
+22
+00:02:37,410 --> 00:02:46,850
+Treats NULL as a comparable state. It recovers all 180 non-West orders and $30,917.84 closing the
+
+23
+00:02:46,850 --> 00:02:52,090
+reconciliation gap to zero. There is one more NULL trap that catches even senior analysts.
+
+24
+00:02:52,870 --> 00:03:00,210
+Not in over a subquery containing a NULL. Our excluded regions table holds two rows, west and
+
+25
+00:03:00,210 --> 00:03:06,390
+NULL. Watch what happens when we run where region not in select region from excluded regions.
+
+26
+00:03:07,230 --> 00:03:13,650
+PostgreSQL returns zero rows because not in expands to region not equal to west and region
+
+27
+00:03:13,650 --> 00:03:20,790
+not equal to NULL. Every single row evaluates to unknown. Replacing not in with where not exists
+
+28
+00:03:21,330 --> 00:03:29,330
+handles NULL safely and returns all 180 non-West orders. Finally remember that PostgreSQL sorts
+
+29
+00:03:29,330 --> 00:03:35,850
+NULLs first on DESC sorts by default. Always add NULLS LAST when ranking nullable columns.
+
+30
+00:03:36,490 --> 00:03:43,390
+Let us verify the standard NULL-safe SQL behaves identically across engines by running our parity
+
+31
+00:03:43,390 --> 00:03:52,050
+script in DuckDB 2.0.1 LTS directly over the raw HarborMart CSV file. Look at the side by side
+
+32
+00:03:53,020 --> 00:04:03,940
+DuckDB confirms 246 total orders 237 non-NULL regions 9 NULL regions totaling $796.73
+
+33
+00:04:04,940 --> 00:04:16,340
+171 rows on naive not equal west and 180 rows totaling $30,917.84 on IS DISTINCT FROM west
+
+34
+00:04:16,340 --> 00:04:24,400
+a $0 0 cent variance against PostgreSQL 19. Before moving on complete the lesson 14 mini
+
+35
+00:04:24,400 --> 00:04:30,380
+challenge in your lab folder. Exclude both west and east regions from lesson14.orders
+
+36
+00:04:30,380 --> 00:04:38,760
+without dropping the 9 NULL region orders. Compare naive not in west east which drops to 119 rows
+
+37
+00:04:38,760 --> 00:04:49,240
+and $22,569.85 against IS DISTINCT FROM west and IS DISTINCT FROM east which preserves all 128
+
+38
+00:04:49,240 --> 00:04:58,800
+orders totaling $23,366.58 verify every check with python3 verify_lesson14.py.
+
+39
+00:04:59,560 --> 00:05:06,920
+Next in lesson 15 we build business categories with CASE, Safe Division using NULLIF and COALESCE
+
+40
+00:05:06,920 --> 00:05:14,200
+and casting. Download the PostgreSQL scripts, DuckDB parity check and one page cheat sheet
+
+41
+00:05:14,200 --> 00:05:19,820
+from your lesson resources. Run the verification script locally and I will see you in lesson 15.

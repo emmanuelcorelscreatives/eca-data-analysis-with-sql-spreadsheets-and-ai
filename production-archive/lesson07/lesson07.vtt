@@ -1,0 +1,541 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.960
+Twenty-five thousand, nine hundred and sixty-six dollars and forty-eight cents of phantom revenue just
+
+2
+00:00:05.960 --> 00:00:09.880
+landed in HarborMart's Q4 report, and not a single formula threw an error.
+
+3
+00:00:10.820 --> 00:00:15.850
+The raw export totals sixty-six thousand, four hundred and sixty-one dollars and seventy-two cents
+
+4
+00:00:15.850 --> 00:00:17.960
+across two hundred and sixty rows.
+
+5
+00:00:18.960 --> 00:00:21.960
+Inside that file sit ten exact webhook-retry duplicates,
+
+6
+00:00:22.540 --> 00:00:25.740
+eight stale pending near-duplicates, six missing net amounts,
+
+7
+00:00:25.740 --> 00:00:28.480
+and two hundred-times decimal-shift typos.
+
+8
+00:00:28.940 --> 00:00:33.300
+Worse, if you blindly click Remove Duplicates or delete every high-value order,
+
+9
+00:00:33.880 --> 00:00:38.100
+you silently wipe out eleven thousand, eight hundred dollars of real B2B wholesale revenue.
+
+10
+00:00:38.920 --> 00:00:45.140
+In Lesson 7, I'm Emmanuel Corels, and we're building four audit-proof integrity controls — duplicate
+
+11
+00:00:45.140 --> 00:00:50.700
+flags, typed missing-value triage, unit-verified outlier checks, and a penny-exact
+
+12
+00:00:50.700 --> 00:00:53.640
+reconciliation bridge in LibreOffice Calc and DuckDB.
+
+13
+00:00:54.436 --> 00:00:58.756
+Before we touch a single formula, picture how a bank vault handles a night
+
+14
+00:00:58.756 --> 00:00:59.496
+deposit bag.
+
+15
+00:01:00.396 --> 00:01:03.936
+You never toss crumpled bills in the trash and hope the final count looks
+
+16
+00:01:03.936 --> 00:01:04.296
+reasonable.
+
+17
+00:01:05.236 --> 00:01:10.296
+When a teller opens the bag, every double-stamped duplicate deposit slip goes into a
+
+18
+00:01:10.296 --> 00:01:11.296
+labeled voided stack.
+
+19
+00:01:12.016 --> 00:01:17.256
+Every torn slip with an unreadable dollar amount goes into a pending-review tray so
+
+20
+00:01:17.256 --> 00:01:20.716
+the branch can follow up — nobody writes zero dollars on it.
+
+21
+00:01:20.716 --> 00:01:24.536
+And when a huge fifty-thousand-dollar corporate bundle shows up,
+
+22
+00:01:25.016 --> 00:01:27.676
+the teller does not throw it away just because it looks unusual;
+
+23
+00:01:28.656 --> 00:01:30.316
+they verify it against the signed invoice.
+
+24
+00:01:31.296 --> 00:01:34.176
+At the end of the shift, the teller signs a control sheet:
+
+25
+00:01:34.796 --> 00:01:40.096
+opening slips minus voided duplicates minus pending exceptions must equal the clean
+
+26
+00:01:40.096 --> 00:01:41.576
+deposit to the exact penny.
+
+27
+00:01:42.476 --> 00:01:45.516
+That is our four-step data model: flag duplicates,
+
+28
+00:01:46.076 --> 00:01:50.336
+triage missing values by type, verify outliers against unit math,
+
+29
+00:01:50.936 --> 00:01:53.296
+and prove zero variance on a reconciliation bridge.
+
+30
+00:01:54.306 --> 00:01:59.586
+Every dataset, workbook, SQL audit, and verification script for this
+
+31
+00:01:59.586 --> 00:02:05.546
+lesson lives in the course repository under stages/stage-02/lesson-07.
+
+32
+00:02:06.566 --> 00:02:15.146
+Let's inspect raw/harbormart_orders_l07_raw.csv live
+
+33
+00:02:15.146 --> 00:02:19.006
+in our terminal at corels@ecacademy-lab.
+
+34
+00:02:19.006 --> 00:02:23.946
+First, we count total data rows: two hundred and sixty rows,
+
+35
+00:02:24.466 --> 00:02:27.646
+even though there are only two hundred and forty-two distinct order IDs.
+
+36
+00:02:28.566 --> 00:02:32.226
+That immediately tells us eighteen duplicate rows are hiding in this feed.
+
+37
+00:02:32.946 --> 00:02:36.486
+Next, let's inspect two real examples side by side.
+
+38
+00:02:37.126 --> 00:02:40.626
+Look at an exact webhook retry: identical order ID,
+
+39
+00:02:41.786 --> 00:02:44.846
+identical updated_at timestamp, identical status, posted twice.
+
+40
+00:02:45.626 --> 00:02:50.406
+Now compare that to a stale near-duplicate: the same order ID appears first as
+
+41
+00:02:50.406 --> 00:02:55.546
+pending with an earlier timestamp, then minutes later as completed with the final discount
+
+42
+00:02:55.546 --> 00:02:56.106
+applied.
+
+43
+00:02:56.926 --> 00:03:01.406
+Finally, let's spot our blank cells — twenty-four blank discount percentages,
+
+44
+00:03:02.126 --> 00:03:07.746
+sixteen blank regions or segments, and six blank net amounts — plus two eye-popping typos,
+
+45
+00:03:08.266 --> 00:03:13.469
+including order HM-7088 entered as fourteen thousand, nine hundred dollars for
+
+46
+00:03:13.469 --> 00:03:14.666
+a single one-hundred-forty-nine-dollar item.
+
+47
+00:03:15.622 --> 00:03:23.862
+Now let's open raw/harbormart_orders_l07_raw.xlsx in
+
+48
+00:03:23.862 --> 00:03:27.162
+LibreOffice Calc to see why quick fixes backfire.
+
+49
+00:03:27.722 --> 00:03:33.470
+On the Naive_Summary_Broken tab, a plain SUM of net_amount
+
+50
+00:03:33.470 --> 00:03:39.062
+reports sixty-six thousand, four hundred and sixty-one dollars and seventy-two cents — inflated
+
+51
+00:03:39.062 --> 00:03:43.342
+by twenty-five thousand, nine hundred and sixty-six dollars and forty-eight cents.
+
+52
+00:03:43.342 --> 00:03:48.502
+Here is trap number one: if you run Excel or Calc's built-in Remove Duplicates
+
+53
+00:03:48.502 --> 00:03:51.522
+on order_id, it keeps whichever row appears first.
+
+54
+00:03:52.202 --> 00:03:55.282
+Because our stale pending rows arrived before the completed rows,
+
+55
+00:03:56.082 --> 00:03:59.602
+blind deduplication keeps the wrong status and destroys your audit trail.
+
+56
+00:04:00.382 --> 00:04:04.882
+Trap number two is blank cells: six blank net amounts are quietly skipped by
+
+57
+00:04:04.882 --> 00:04:08.402
+SUM, while filling them with zero would tank average order value.
+
+58
+00:04:08.402 --> 00:04:11.302
+And trap number three is blind outlier deletion:
+
+59
+00:04:12.022 --> 00:04:16.546
+look at row eleven — two legitimate B2B wholesale orders total eleven thousand,
+
+60
+00:04:16.546 --> 00:04:18.282
+eight hundred dollars.
+
+61
+00:04:18.722 --> 00:04:22.022
+Delete everything above the statistical fence without checking unit math,
+
+62
+00:04:22.022 --> 00:04:23.622
+and you erase real revenue.
+
+63
+00:04:24.451 --> 00:04:31.271
+Let's switch to work/harbormart_reconciled_l07.xlsx,
+
+64
+00:04:31.671 --> 00:04:37.071
+where Raw_Export stays completely untouched and every decision is auditable.
+
+65
+00:04:38.031 --> 00:04:41.711
+On the Audit_Flags tab, we handle missing values by type first:
+
+66
+00:04:42.791 --> 00:04:46.371
+blank discount_pct becomes zero because no promo code was used,
+
+67
+00:04:46.891 --> 00:04:52.431
+while blank region and customer_segment map to Unknown so revenue stays intact and
+
+68
+00:04:52.431 --> 00:04:53.671
+data gaps remain visible.
+
+69
+00:04:54.571 --> 00:05:00.071
+Next, column J flags exact duplicates with a running COUNTIFS over
+
+70
+00:05:00.071 --> 00:05:05.831
+order_id, updated_at, and status, and catches stale near-duplicates
+
+71
+00:05:06.211 --> 00:05:11.531
+with SUMPRODUCT checking whether a newer timestamp exists for the same order_id.
+
+72
+00:05:12.171 --> 00:05:16.813
+Column K checks every order above our IQR upper fence of three hundred and
+
+73
+00:05:16.813 --> 00:05:22.111
+nine dollars and eight cents against expected_net — units times unit_price times
+
+74
+00:05:22.111 --> 00:05:23.211
+one minus discount.
+
+75
+00:05:24.031 --> 00:05:29.291
+Orders HM-7088 and HM-7174 fail unit
+
+76
+00:05:29.291 --> 00:05:34.791
+math by a hundred-fold and route to Quarantine_Exceptions alongside the six unsettled
+
+77
+00:05:34.791 --> 00:05:37.951
+blank net amounts, giving us eight quarantined rows total.
+
+78
+00:05:38.711 --> 00:05:44.271
+Meanwhile, orders HM-7052 and HM-7199 match
+
+79
+00:05:44.271 --> 00:05:48.431
+unit math to the cent and stay in Clean_Reporting as verified bulk orders.
+
+80
+00:05:49.051 --> 00:05:51.731
+Before I click over to the Reconciliation_Bridge tab,
+
+81
+00:05:51.731 --> 00:05:56.631
+pause for five seconds and predict: starting from two hundred and sixty raw rows
+
+82
+00:05:56.631 --> 00:06:01.311
+and sixty-six thousand, four hundred and sixty-one dollars and seventy-two cents,
+
+83
+00:06:01.311 --> 00:06:05.231
+once we subtract ten exact duplicates, eight stale near-duplicates,
+
+84
+00:06:05.231 --> 00:06:09.691
+and eight quarantined exceptions, how many clean rows and clean dollars should remain?
+
+85
+00:06:10.451 --> 00:06:12.331
+Let's check Reconciliation_Bridge now.
+
+86
+00:06:12.851 --> 00:06:16.212
+Two hundred and thirty-four clean reporting rows and forty thousand,
+
+87
+00:06:16.212 --> 00:06:21.711
+four hundred and ninety-five dollars and twenty-four cents — matching the Clean_Reporting tab with
+
+88
+00:06:21.711 --> 00:06:26.071
+zero row variance and zero dollars and zero cents of dollar variance.
+
+89
+00:06:26.101 --> 00:06:31.741
+Spreadsheets are great for interactive inspection, and DuckDB 2.0.1 LTS
+
+90
+00:06:31.741 --> 00:06:36.081
+lets us reproduce the exact same governance controls in repeatable SQL.
+
+91
+00:06:37.261 --> 00:06:53.361
+Let's inspect the core window and quartile logic in sql/l07_duckdb_reconciliation.sql first.
+
+92
+00:06:53.361 --> 00:06:55.681
+We read raw/harbormart_orders_l07_raw.csv as text, cast cleanly with TRY_CAST,
+
+93
+00:06:55.681 --> 00:06:58.821
+flag exact retries with a running window COUNT,
+
+94
+00:06:58.821 --> 00:07:04.401
+and flag stale near-duplicates whenever updated_at is earlier than MAX of updated_at
+
+95
+00:07:04.401 --> 00:07:05.981
+over each order_id.
+
+96
+00:07:06.501 --> 00:07:11.411
+Then PERCENTILE_CONT computes Q1 at seventy-seven dollars and seventy-five cents,
+
+97
+00:07:11.411 --> 00:07:14.671
+Q3 at one hundred and seventy dollars and twenty-eight cents,
+
+98
+00:07:14.671 --> 00:07:19.386
+and our upper fence at three hundred and nine dollars and eight cents.
+
+99
+00:07:19.386 --> 00:07:23.341
+Let's run duckdb with sql/l07_duckdb_reconciliation.sql now.
+
+100
+00:07:25.661 --> 00:07:31.101
+Look at section two — high-value outlier triage: exactly four rows sit above
+
+101
+00:07:31.101 --> 00:07:34.986
+three hundred and nine dollars and eight cents.
+
+102
+00:07:34.986 --> 00:07:39.441
+HM-7088 and HM-7174 are quarantined as decimal-shift outliers,
+
+103
+00:07:39.441 --> 00:07:44.681
+while HM-7199 and HM-7052 stay cleanly labeled
+
+104
+00:07:44.681 --> 00:07:45.941
+VERIFIED_BULK_KEEP.
+
+105
+00:07:45.941 --> 00:07:50.893
+Section three shows our exact disposition bridge, and section four confirms two hundred and
+
+106
+00:07:50.893 --> 00:07:53.921
+sixty raw rows down to two hundred and thirty-four clean rows,
+
+107
+00:07:54.301 --> 00:07:58.491
+forty thousand, four hundred and ninety-five dollars and twenty-four cents,
+
+108
+00:07:58.491 --> 00:07:59.921
+and bridge_variance zero point zero zero.
+
+109
+00:08:00.421 --> 00:08:06.101
+Finally, let's run python3 verify_lesson07.py to cross-check LibreOffice
+
+110
+00:08:06.101 --> 00:08:07.681
+Calc directly against DuckDB.
+
+111
+00:08:07.681 --> 00:08:12.901
+Every single control passes — raw rows, duplicates, quarantined exceptions,
+
+112
+00:08:13.601 --> 00:08:18.261
+upper fence, verified bulk dollars, and clean totals match to the exact row and
+
+113
+00:08:18.261 --> 00:08:18.561
+cent.
+
+114
+00:08:19.417 --> 00:08:22.017
+Here is your thirty-second production reality check.
+
+115
+00:08:22.917 --> 00:08:27.137
+In real streaming pipelines, event time and ingestion time rarely match,
+
+116
+00:08:27.797 --> 00:08:33.517
+so deduplicate on business updated_at timestamps inside a defined lookback window rather
+
+117
+00:08:33.517 --> 00:08:34.857
+than file arrival order.
+
+118
+00:08:35.817 --> 00:08:41.057
+Second, never run a blanket COALESCE of zero on monetary columns — a zero-dollar
+
+119
+00:08:41.057 --> 00:08:45.577
+order looks like a free giveaway and quietly distorts average order value,
+
+120
+00:08:46.077 --> 00:08:47.797
+margin, and conversion KPIs.
+
+121
+00:08:48.477 --> 00:08:53.697
+Third, automate your reconciliation bridge inside CI or dbt tests so
+
+122
+00:08:53.697 --> 00:08:57.897
+the pipeline fails loudly whenever row variance or dollar variance drifts from zero,
+
+123
+00:08:58.557 --> 00:09:01.577
+instead of letting silent inflation reach an executive dashboard.
+
+124
+00:09:02.333 --> 00:09:04.353
+Let's recap what we locked in today.
+
+125
+00:09:05.053 --> 00:09:10.273
+First, keep Raw_Export untouched and flag exact retries
+
+126
+00:09:10.273 --> 00:09:14.533
+versus stale near-duplicates instead of clicking blind Remove Duplicates.
+
+127
+00:09:15.213 --> 00:09:20.173
+Second, triage missing values by type: true zero for blank discounts,
+
+128
+00:09:21.113 --> 00:09:25.273
+Unknown for missing dimensions, and quarantine for missing monetary measures.
+
+129
+00:09:26.393 --> 00:09:31.933
+Third, pair statistical IQR fences with unit-math verification so decimal-shift
+
+130
+00:09:31.933 --> 00:09:36.253
+typos get quarantined while real B2B bulk orders stay protected.
+
+131
+00:09:37.053 --> 00:09:42.013
+And fourth, close every model with a row and dollar reconciliation bridge verified in
+
+132
+00:09:42.013 --> 00:09:43.313
+both Calc and DuckDB.
+
+133
+00:09:43.973 --> 00:09:49.233
+Practice these controls on the eight-row mini-challenge and download the one-page Lesson 7
+
+134
+00:09:49.233 --> 00:09:50.653
+cheat sheet from the course resources.
+
+135
+00:09:51.673 --> 00:09:54.453
+I'm Emmanuel Corels, and I'll see you in Lesson 8.

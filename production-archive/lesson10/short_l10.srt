@@ -1,0 +1,143 @@
+1
+00:00:00,000 --> 00:00:01,240
+This Pivot Table shows
+
+2
+00:00:01,240 --> 00:00:02,480
+zero formula errors,
+
+3
+00:00:02,980 --> 00:00:03,980
+yet it just dropped
+
+4
+00:00:03,980 --> 00:00:04,640
+fourteen thousand one
+
+5
+00:00:04,640 --> 00:00:05,285
+hundred seventy-seven
+
+6
+00:00:05,285 --> 00:00:07,190
+dollars and forty cents
+
+7
+00:00:07,190 --> 00:00:08,680
+of HarborMart revenue.
+
+8
+00:00:09,780 --> 00:00:09,980
+Why?
+
+9
+00:00:10,580 --> 00:00:11,600
+Someone unchecked the
+
+10
+00:00:11,600 --> 00:00:12,440
+West region filter,
+
+11
+00:00:13,360 --> 00:00:14,600
+left a stale Q4 source
+
+12
+00:00:14,600 --> 00:00:16,160
+range that missed four
+
+13
+00:00:16,160 --> 00:00:16,673
+thousand six hundred
+
+14
+00:00:16,673 --> 00:00:17,860
+dollars of January
+
+15
+00:00:17,860 --> 00:00:18,280
+orders,
+
+16
+00:00:18,820 --> 00:00:20,160
+and left six text-typed
+
+17
+00:00:20,160 --> 00:00:21,340
+amounts that forced
+
+18
+00:00:21,340 --> 00:00:22,720
+Count instead of Sum.
+
+19
+00:00:24,140 --> 00:00:25,080
+Never ship an unaudited
+
+20
+00:00:25,080 --> 00:00:25,820
+Pivot Table.
+
+21
+00:00:26,520 --> 00:00:27,140
+Put a reconciliation
+
+22
+00:00:27,140 --> 00:00:28,680
+cell right beside the
+
+23
+00:00:28,680 --> 00:00:29,180
+grand total
+
+24
+00:00:29,700 --> 00:00:30,796
+comparing it against SUM
+
+25
+00:00:30,796 --> 00:00:31,500
+of the source table,
+
+26
+00:00:32,180 --> 00:00:33,600
+verify every page filter
+
+27
+00:00:33,600 --> 00:00:34,200
+reads All,
+
+28
+00:00:34,960 --> 00:00:36,080
+check COUNTA minus COUNT
+
+29
+00:00:36,080 --> 00:00:36,900
+equals zero,
+
+30
+00:00:36,900 --> 00:00:38,220
+and cross-check every
+
+31
+00:00:38,220 --> 00:00:40,180
+cell in DuckDB PIVOT to
+
+32
+00:00:40,180 --> 00:00:41,260
+zero dollars and zero
+
+33
+00:00:41,260 --> 00:00:41,820
+cents variance.
+
+34
+00:00:42,720 --> 00:00:43,060
+I'm Emmanuel
+
+35
+00:00:44,280 --> 00:00:45,020
+Corels—audit your pivots
+
+36
+00:00:45,020 --> 00:00:45,920
+before you send them.

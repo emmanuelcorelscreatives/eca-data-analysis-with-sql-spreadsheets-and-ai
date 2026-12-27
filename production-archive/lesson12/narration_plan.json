@@ -1,0 +1,46 @@
+{
+  "lesson": "Stage 3, Lesson 12 (Stage 3 Finale): Project 1 — Build & Present a HarborMart Retail Sales Snapshot",
+  "voice": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open — Project 1 Capstone Promise",
+      "text": "Welcome to the Stage 3 finale of Data Analysis 2027, taught by Emmanuel Corels. In Lessons 9, 10, and 11, you mastered dynamic summaries, audited pivot tables, and honest executive charts. Today, in Project 1, you combine all three skills into one board-ready HarborMart Retail Sales Snapshot covering 246 orders, 45,095 dollars and 24 cents in revenue, and zero dollars in reconciliation variance."
+    },
+    {
+      "id": "s02",
+      "title": "Everyday Analogy — The Aircraft Pre-Flight Instrument Panel",
+      "text": "Think of a one-page executive sales snapshot like an aircraft pre-flight panel. A pilot does not flip through 246 raw sensor logs on the runway. They scan four headline gauges at the top, three honest trend instruments in the middle, and two amber warning lights that surface anomalies before takeoff. That is the exact architecture we are building for HarborMart leadership today."
+    },
+    {
+      "id": "s03",
+      "title": "Live Terminal — Dataset Provenance & Project 1 Architecture",
+      "text": "Let us open the Project 1 workspace in the terminal and inspect the exact inputs. We have 234 full-month Q4 orders totaling 40,495 dollars and 24 cents, plus 12 partial January orders from January 3rd through 14th totaling 4,600 dollars. Combined, our source of truth holds 246 orders, 45,095 dollars and 24 cents in net revenue, and 25,386 dollars and 24 cents in gross margin, which is a 56.29 percent margin rate."
+    },
+    {
+      "id": "s04",
+      "title": "Live Calc — Building the 5-Tab Audited Project 1 Workbook",
+      "text": "Now let us open our 5-tab Project 1 workbook in LibreOffice Calc. Tab 1 is the Executive Snapshot control bar. Every headline KPI pulls directly from the 246-row Orders sheet, and three reconciliation checks verify that our Region by Channel matrix, our Category pivot summary, and our Monthly Trend table all agree with the raw orders to zero dollars and zero cents. Notice the two explicit amber audit flags at the bottom: 9 unmapped Unknown-region orders worth 796 dollars and 73 cents, and the 12 partial January orders. In Excel 365, the exact same layout connects directly to GROUPBY, PIVOTBY, and LET formulas."
+    },
+    {
+      "id": "s05",
+      "title": "Live Browser — Presenting the 1-Page Executive Sales Snapshot",
+      "text": "With the workbook audited, here is the finished one-page HarborMart Executive Sales Snapshot built for a three-second leadership scan. At the top, an action headline tells the decision immediately: West and North drive 57.8 percent of sales, with gross margin strong at 56.3 percent. Right below sit four crisp KPI cards, including our zero-dollar reconciliation badge. Across the middle, three zero-baseline charts tell the complete story: a ranked horizontal bar spotlighting West at 14,177 dollars and flagging Unknown in amber; a category bar showing Electronics and Office neck and neck; and a monthly trend line keeping Q4 solid while dashing January 3rd through 14th so nobody mistakes a partial month for a crash. Along the bottom, three concrete decision bullets turn numbers into action."
+    },
+    {
+      "id": "s06",
+      "title": "Live Terminal — End-to-End DuckDB 2.0.1 LTS Parity & Verification",
+      "text": "Before any analyst shares a capstone report, we verify every single figure independently in DuckDB 2.0.1 LTS. Running our end-to-end audit script confirms 246 orders, 45,095 dollars and 24 cents in net revenue, 25,386 dollars and 24 cents in gross margin, 56.29 percent margin rate, and 183 dollars and 31 cents average order value. The DuckDB PIVOT matches every Region by Channel cell across Online, B2B Direct, and Store, and our automated verify script passes every check with zero-dollar variance."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check — Presenting Under Executive Pressure",
+      "text": "When you present this snapshot in a real leadership review, follow three production rules. First, lead with the headline decision and total scope in the first fifteen seconds, never a tour of spreadsheet tabs. Second, point out your own data quality flags — those 9 Unknown orders and the partial January window — before an executive catches them, because proactive transparency builds instant trust. Third, keep the workbook, the DuckDB parity script, and the exported PDF versioned together so any follow-up question can be answered in seconds."
+    },
+    {
+      "id": "s08",
+      "title": "Stage 3 Recap, Mini-Challenge & Outro",
+      "text": "Congratulations on completing Stage 3! You now combine dynamic summaries, audited pivot tables, honest zero-baseline charts, and DuckDB parity into a single executive deliverable. For your Stage 3 finale mini-challenge, open the challenge folder and refresh Project 1 with the 10-order February batch worth 3,850 dollars. Confirm your control total updates cleanly to 256 orders and 48,945 dollars and 24 cents with zero variance, verify West grows to 15,427 dollars and 40 cents, and keep February dashed as partial month-to-date. Grab the Lesson 12 cheat sheet PDF from the course resources, and I will see you in Stage 4 as we move into SQL foundations."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson26/audio/lesson26_master.wav",
+  "audio_dur": 504.5747,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson26/lesson26_4k.mp4",
+  "master": null,
+  "total_frames": 15137,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 504.5667,
+      "frames": 15137
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 50.45,
+      "frame_start": 0,
+      "frame_end": 1514,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "in lesson 25"
+    },
+    {
+      "idx": 1,
+      "start": 50.45,
+      "end": 95.63,
+      "frame_start": 1514,
+      "frame_end": 2869,
+      "placed_start": 50.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "picture postgres sql"
+    },
+    {
+      "idx": 2,
+      "start": 95.63,
+      "end": 172.33,
+      "frame_start": 2869,
+      "frame_end": 5170,
+      "placed_start": 95.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's load our"
+    },
+    {
+      "idx": 3,
+      "start": 172.33,
+      "end": 245.97,
+      "frame_start": 5170,
+      "frame_end": 7379,
+      "placed_start": 172.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "watch how moving"
+    },
+    {
+      "idx": 4,
+      "start": 245.97,
+      "end": 334.86,
+      "frame_start": 7379,
+      "frame_end": 10046,
+      "placed_start": 245.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "once the bridge"
+    },
+    {
+      "idx": 5,
+      "start": 334.86,
+      "end": 410.1,
+      "frame_start": 10046,
+      "frame_end": 12303,
+      "placed_start": 334.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "trust a cross"
+    },
+    {
+      "idx": 6,
+      "start": 410.1,
+      "end": 460.24,
+      "frame_start": 12303,
+      "frame_end": 13807,
+      "placed_start": 410.1,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "are four production"
+    },
+    {
+      "idx": 7,
+      "start": 460.24,
+      "end": 504.575,
+      "frame_start": 13807,
+      "frame_end": 15137,
+      "placed_start": 460.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "recap stage seven"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 14060,
+    "copied_frames": 1077
+  }
+}

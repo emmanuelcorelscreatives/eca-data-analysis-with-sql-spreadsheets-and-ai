@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:01,540
+An analyst pastes a raw
+
+2
+00:00:01,540 --> 00:00:02,920
+customer export into a
+
+3
+00:00:02,920 --> 00:00:03,900
+public AI chat,
+
+4
+00:00:04,540 --> 00:00:05,960
+then edits the only raw
+
+5
+00:00:05,960 --> 00:00:06,940
+CSV in place.
+
+6
+00:00:07,900 --> 00:00:08,800
+Two silent disasters:
+
+7
+00:00:09,600 --> 00:00:10,960
+customer privacy leaks,
+
+8
+00:00:11,740 --> 00:00:12,420
+and the audit trail
+
+9
+00:00:12,420 --> 00:00:12,760
+breaks.
+
+10
+00:00:13,540 --> 00:00:15,240
+Lock raw read-only with
+
+11
+00:00:15,240 --> 00:00:16,900
+a SHA-256 fingerprint,
+
+12
+00:00:17,720 --> 00:00:18,360
+and mask emails,
+
+13
+00:00:19,220 --> 00:00:19,420
+phones,
+
+14
+00:00:19,760 --> 00:00:21,000
+and addresses before
+
+15
+00:00:21,000 --> 00:00:22,140
+anything enters working.
+
+16
+00:00:22,140 --> 00:00:24,360
+Then run one end-to-end
+
+17
+00:00:24,360 --> 00:00:26,220
+check so PostgreSQL 19,
+
+18
+00:00:27,280 --> 00:00:28,880
+DuckDB 2.0 LTS,
+
+19
+00:00:29,620 --> 00:00:30,500
+and Calc agree on
+
+20
+00:00:30,500 --> 00:00:34,260
+212,471 dollars with
+
+21
+00:00:34,260 --> 00:00:35,340
+zero PII leaks.
+
+22
+00:00:36,000 --> 00:00:37,200
+I'm Emmanuel Corels.

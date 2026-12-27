@@ -1,0 +1,47 @@
+{
+  "lesson": "lesson20",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "From $77K Fan-Out Back to $45,095.24",
+      "text": "In Lesson 19, joining HarborMart's 249 orders to shipments blew revenue up from $45,095.24 to $77,241.79, and joining to promotions inflated $16,854 to $29,259. Today we fix both traps for good without hacky DISTINCT bandages. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage 5, Lesson 20 — the finale of Stage 5 — you will pre-aggregate child tables before joining and build an automated control-total reconciliation gate in PostgreSQL 19 and DuckDB."
+    },
+    {
+      "id": "s02",
+      "title": "The Folder-Summary Analogy",
+      "text": "Picture a finance binder with 249 order invoices. In the warehouse, 277 individual box receipts sit in a separate tray. If you staple every box receipt directly to its invoice, multi-box orders get counted twice or three times. The fix is simple: before touching the finance binder, summarize the warehouse tray onto one sticky note per order — total boxes and total shipping cost. Now each order invoice matches at most one sticky note. One-to-many becomes one-to-one, and the same rule turns many-to-many SKU promotions into one clean summary row per SKU."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Fix 1:N Shipment Fan-Out with ship_per_order CTE",
+      "text": "Let's open our live PostgreSQL 19 terminal in the lesson20 folder. First we run 01_setup_reconciliation_schema.sql. It loads our exact HarborMart baseline: 249 orders totaling $45,095.24, 277 shipment parcels totaling $2,818.00 in shipping cost, and 6 SKU promotions. Now watch Fix 1. Instead of joining raw shipments directly, we write a ship_per_order CTE that groups shipments by order_id, computing parcel_count and total_shipping_cost. When we left join orders to ship_per_order, joined_rows is 249, distinct_orders is 249, reconciled revenue snaps back to $45,095.24, total_parcels is 277, total_shipping_cost is $2,818.00, and rev_variance is exactly zero dollars and zero cents."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Fix M:N Promotion Fan-Out with promo_per_sku CTE",
+      "text": "Now watch Fix 2 for our many-to-many promotion trap. Remember from Lesson 19 that two popular products carry two overlapping promotions each, which blew 94 promo orders up to 143 rows and inflated revenue from $16,854.01 to $29,259.29. We solve it with a promo_per_sku CTE that groups sku_promotions by sku_id, counting promo_count and collecting promo_names with string_agg. Now sku_id is strictly unique on the right side. When we inner join orders to promo_per_sku, promo_orders_rows is 94, distinct_promo_orders is 94, reconciled_promo_rev is $16,854.01, and promo_rev_variance is zero dollars."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: Joining All Four Tables Together",
+      "text": "Pause and predict before we run our executive channel report. We are about to left join orders to three tables at the exact same time: regions, ship_per_order, and promo_per_sku, then group by channel. Will the sum of net_revenue across all four channels inflate above $45,095.24, drop below it, or reconcile to the exact penny? Let's run it. Every single channel reconciles cleanly: Online is $17,823.76 across 132 orders, B2B_Direct is $16,221.03 across 27 orders, Store is $11,050.45 across 89 orders, and Direct is $0.00 for 1 sample order. Our automated reconciliation query confirms baseline_orders 249, joined_orders 249, rev_variance 0.00, ship_variance 0.00, and status RECONCILED_OK."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Region Manager Mini-Challenge",
+      "text": "Let's verify cross-engine parity in DuckDB 2.0.1 LTS. Running 03_duckdb_parity_check.sql executes the exact same pre-aggregated CTEs directly over our CSV files and returns 249 orders, $45,095.24 revenue, 277 parcels, $2,818.00 shipping, 94 promo-eligible orders, and zero dollar variance. Now here is your Lesson 20 mini-challenge: pre-aggregate both shipments and promotions, left join orders and regions, and build a reconciled report by region_manager using COALESCE for Unassigned. Running solution/challenge_solution.sql shows all 6 managers — Maya Lin at $14,177.40 down to Unassigned at $796.73 — summing to 249 orders and $45,095.24. And verify_lesson20.py confirms every check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four-Step Reconciliation Gate",
+      "text": "Here is your 30-second production reality check for multi-table SQL reporting. First, never fix a join fan-out by slapping SELECT DISTINCT onto a broken query; DISTINCT hides duplicate keys and still corrupts identical order amounts. Second, collapse every many-row child table to one row per join key inside a CTE before joining to your fact table. Third, always attach a reconciliation query comparing joined row counts and summed revenue and shipping back to your raw table control totals with zero dollar tolerance. Fourth, if any variance is non-zero, fail the report before it ever reaches a dashboard. This wraps up Stage 5 — you now control SQL grain, ratios, joins, and reconciliation."
+    },
+    {
+      "id": "s08",
+      "title": "Stage 5 Recap & Next Up: Stage 6",
+      "text": "To recap Stage 5 Lesson 20, you collapsed 277 shipment parcels into ship_per_order and 6 SKU promotions into promo_per_sku, joined four HarborMart tables cleanly at order grain, and automated a RECONCILED_OK control-total check across PostgreSQL 19 and DuckDB 2.0.1 LTS with zero dollar variance. Download the one-page Lesson 20 cheat sheet from the course resources, run the region manager mini-challenge, and I will see you in Stage 6, Lesson 21 for Common Table Expressions, EXISTS, UNION ALL, and reusable SQL views."
+    }
+  ],
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz"
+}

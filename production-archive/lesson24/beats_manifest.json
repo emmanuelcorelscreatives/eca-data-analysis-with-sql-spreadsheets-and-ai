@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 52.54,
+      "transition": "smoothleft",
+      "cue_phrase": "when a cfo",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s02_prep.mp4",
+      "start": 52.54,
+      "end": 95.28,
+      "transition": "wipeleft",
+      "cue_phrase": "before we touch",
+      "cue_time": 52.54
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s03_prep.mp4",
+      "start": 95.28,
+      "end": 167.26,
+      "transition": "slideleft",
+      "cue_phrase": "let's load our",
+      "cue_time": 95.28
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s04_prep.mp4",
+      "start": 167.26,
+      "end": 255.86,
+      "transition": "smoothright",
+      "cue_phrase": "now let's walk",
+      "cue_time": 167.26
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s05_prep.mp4",
+      "start": 255.86,
+      "end": 330.44,
+      "transition": "wiperight",
+      "cue_phrase": "next let's examine",
+      "cue_time": 255.86
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s06_prep.mp4",
+      "start": 330.44,
+      "end": 411.9,
+      "transition": "circleopen",
+      "cue_phrase": "hand an executive",
+      "cue_time": 330.44
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s07_prep.mp4",
+      "start": 411.9,
+      "end": 455.56,
+      "transition": "slideup",
+      "cue_phrase": "before you close",
+      "cue_time": 411.9
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/outro_4k.mp4",
+      "start": 455.56,
+      "end": 494.962,
+      "transition": "fadeblack",
+      "cue_phrase": "congratulations you just",
+      "cue_time": 455.56
+    }
+  ],
+  "audio_duration": 494.962
+}

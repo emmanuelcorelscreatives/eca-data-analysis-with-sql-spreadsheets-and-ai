@@ -1,0 +1,34 @@
+# Data Analysis 2027 — published lesson URLs (YouTube 4K / Short)
+
+| Lesson | YouTube 4K | Short |
+|---|---|---|
+| 1 | https://youtu.be/Rk4tzTL-_p0 (Public) | |
+| 2 | https://youtu.be/_NfUnkDB6Fg | |
+| 3 | https://youtu.be/XSRvhJu5ohc | |
+| 4 | https://youtu.be/T21ucJgd-k8 | |
+| 5 | https://youtu.be/pnCWroBtQXA | |
+| 6 | https://youtu.be/xmTCp0ssji8 | |
+| 7 | https://youtu.be/CVZ6XlpFnlU | |
+| 8 | https://youtu.be/m3cSND2w_cc | |
+| 9 | https://youtu.be/UMqx3utexZg | https://youtube.com/shorts/unUR7FNcwgI |
+| 10 | https://youtu.be/qvIOnJpaE5A | https://youtube.com/shorts/_XLO2qO5OLs |
+| 11 | https://youtu.be/qBITgMYbV6I | https://youtube.com/shorts/-ygUNb9_kRo |
+| 12 | https://youtu.be/xxkUyymf8z8 | https://youtube.com/shorts/0JLhd4YHAcI |
+| 13 | https://youtu.be/0y8Q8NTQfQ0 | https://youtube.com/shorts/0AsLQMDRl1Y |
+| 14 | https://youtu.be/N7TVBHkLQBE | https://youtube.com/shorts/MXa8amXaeQ0 |
+| 15 | https://youtu.be/qWcyTC27btw | https://youtube.com/shorts/uNDfxZGVVdU |
+| 16 | https://youtu.be/YzjcFra6qy4 | https://youtube.com/shorts/-AumFUT5yLk |
+| 17 | https://youtu.be/CgC-CjN7KtI | https://youtube.com/shorts/7K9k0arwjgI |
+| 18 | https://youtu.be/dXtCfSL5YWg | https://youtube.com/shorts/qyFD31fmg-Y |
+| 19 | https://youtu.be/Gwi_8imqzDE | https://youtube.com/shorts/rQX_yzaYRkc |
+| 20 | https://youtu.be/aCX8lMQyH64 | https://youtube.com/shorts/fOY6rf4iYt0 |
+| 21 | https://youtu.be/SSIUJ7E3qtU | https://youtube.com/shorts/pOEm-BrFfu8 |
+| 22 | https://youtu.be/Eiv9eubJEx8 | https://youtube.com/shorts/JLYuC__kLMc |
+| 23 | https://youtu.be/Ns2wVasJh7g | https://youtube.com/shorts/6_o7wFE5iL4 |
+| 24 | https://youtu.be/Acy4jTFBp1o | https://youtube.com/shorts/uK9XfQD9NJg |
+| 25 | https://youtu.be/DrmcnHPKTHs | https://youtube.com/shorts/auLdjfSr7-U |
+| 26 | https://youtu.be/cV9Fu-NJBik | https://youtube.com/shorts/J9iSDZ-z8wQ |
+| 27 | https://youtu.be/KdPMnNQmDgU | https://youtube.com/shorts/IEbK3a3AjyU |
+
+Lessons 2+ are Members-only on YouTube; Shorts are Public.
+Udemy: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/ (course 7410957). L9–L19 = Lectures 114–124; L20–L27 = Lectures 125–132.

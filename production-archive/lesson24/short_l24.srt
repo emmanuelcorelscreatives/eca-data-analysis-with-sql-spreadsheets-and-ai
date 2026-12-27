@@ -1,0 +1,75 @@
+1
+00:00:00,000 --> 00:00:01,560
+Why did your SQL cohort
+
+2
+00:00:01,560 --> 00:00:03,400
+table claim 83 October
+
+3
+00:00:03,400 --> 00:00:04,960
+customers when
+
+4
+00:00:04,960 --> 00:00:06,440
+HarborMart only had 55?
+
+5
+00:00:07,540 --> 00:00:08,760
+Because counting raw
+
+6
+00:00:08,760 --> 00:00:10,020
+order rows double-counts
+
+7
+00:00:10,020 --> 00:00:11,140
+repeat buyers in the
+
+8
+00:00:11,140 --> 00:00:11,580
+same month!
+
+9
+00:00:12,440 --> 00:00:13,520
+Here is the fix from
+
+10
+00:00:13,520 --> 00:00:14,464
+Emmanuel Corels:
+
+11
+00:00:14,464 --> 00:00:16,540
+deduplicate to one row
+
+12
+00:00:16,540 --> 00:00:17,640
+per customer per month
+
+13
+00:00:17,640 --> 00:00:17,980
+first,
+
+14
+00:00:18,660 --> 00:00:19,840
+compute retention with
+
+15
+00:00:19,840 --> 00:00:21,380
+FIRST_VALUE, and
+
+16
+00:00:21,380 --> 00:00:22,580
+reconcile gross margin
+
+17
+00:00:22,580 --> 00:00:27,640
+to $25,136.24 with zero
+
+18
+00:00:27,640 --> 00:00:28,080
+variance,
+
+19
+00:00:28,840 --> 00:00:29,920
+watch Lesson 24.

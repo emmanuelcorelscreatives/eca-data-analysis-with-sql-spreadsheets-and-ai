@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson23",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Why Naive Running Totals & Growth Formulas Break",
+      "text": "Every finance team asks for three time-series metrics: cumulative revenue, a three-month rolling average, and month-over-month growth. Yet two subtle SQL defaults break naive queries: omitting an explicit frame silently lumps same-day orders together, and dividing directly by a prior month crashes the moment a quiet month hits zero dollars. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage 6, Lesson 23 you will learn how and why explicit ROWS frames, LAG, LEAD, and NULLIF work line by line on HarborMart's $45,095.24 dataset in PostgreSQL 19 and DuckDB."
+    },
+    {
+      "id": "s02",
+      "title": "The Bank Ledger & Sliding Window Analogy",
+      "text": "Picture a paper bank ledger with transactions listed by date. A running total starts at the very top of the page — UNBOUNDED PRECEDING — and stops right at the line your finger is pointing to — CURRENT ROW. If you omit ROWS, SQL defaults to RANGE, which means whenever two deposits share the same date, the bank adds both deposits before you even finish reading the first line. A three-month rolling average is a tiny cardboard cutout sliding down the ledger, showing only the current month and the two months right above it. And LAG simply peeks one row up, while LEAD peeks one row down."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Why Default RANGE Lumps Same-Day Ties vs Explicit ROWS",
+      "text": "Let's walk through the first query in our live PostgreSQL 19 terminal — remember, every exact copy-pasteable command lives in your Lesson 23 cheat sheet and the course repository so you can focus on why each clause works. Look at October first, 2026: we have two orders, HM-7057 for $90.45 and HM-7217 for $196.00. Because the naive SUM writes only ORDER BY order_date, SQL applies its hidden RANGE default, sees both rows share the same date, and prints $286.45 on the very first row! When we add order_id as a deterministic tie-breaker and specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, SQL counts physical rows strictly one at a time, giving $90.45 on HM-7057 and $286.45 on HM-7217."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Monthly Running Totals, 3-Month Rolling Averages & LAG/LEAD",
+      "text": "Now let's examine how our monthly time-series query works clause by clause. First, why do we start with a monthly CTE using GROUP BY order_month? Because window offsets count rows, not calendar dates. If you ran LAG or a two-preceding rolling average directly on the raw 249-row orders table, SQL would step back one individual order instead of one month. Collapsing to 6 clean monthly rows guarantees strictly one row per month. Next, SUM with ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW climbs smoothly from $15,626.97 in October 2026 to $40,495.24 in December, reaching our exact $45,095.24 control total in January 2027. Right beside it, watch how AVG with ROWS BETWEEN 2 PRECEDING AND CURRENT ROW evaluates row by row at the start of the series: October has no prior rows so it averages just 1 month at $15,626.97; November averages 2 months at $12,557.80; and December finally fills all 3 rows at $13,498.41. Finally, LAG(month_rev) peeks one row up — returning NULL on October because there is no prior month, then giving November's minus 39.28 percent dip and December's plus 62.09 percent rebound — while LEAD(month_rev) peeks one row down and returns NULL on March."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: How NULLIF Saves 2027-03 From Crashing",
+      "text": "Pause and predict on the bottom row of our monthly table: March 2027. February 2027 had one sample order worth $0.00, so LAG of month_rev returns 0.00 for March. If you divide month_rev minus prev_month_rev directly by prev_month_rev, will PostgreSQL return zero, NULL, or crash the entire query with a division-by-zero error? It crashes the entire query! That is why we wrap the denominator in NULLIF(LAG(month_rev), 0): whenever the prior month equals zero, NULLIF turns that zero into NULL, and dividing by NULL safely returns NULL instead of breaking your executive dashboard."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Channel Running-Total Mini-Challenge",
+      "text": "Let's verify that DuckDB 2.0.1 LTS follows the exact same ANSI window frame rules. Our parity script reproduces HM-7057's $286.45 RANGE jump versus $90.45 explicit ROWS sum, the $45,095.24 final running total, December's 62.09 percent growth, and $0.00 variance. Now try the Lesson 23 mini-challenge from the course repo: compute a monthly running total and month-over-month dollar delta separately for each sales channel. Why does PARTITION BY channel ORDER BY order_month matter here? Because PARTITION BY creates an independent timeline for Online, Store, and Wholesale so both the running total and LAG reset cleanly at each channel boundary and never subtract a Store month from an Online month. Our solution filters to Online, reconciles its final running total to $17,823.76, and verify_lesson23.py confirms every check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Time-Series Window Rules",
+      "text": "Here is your 30-second production reality check for time-series window functions. First, never rely on SQL's silent RANGE default for running totals on dates — always write an explicit ROWS frame plus a unique tie-breaker column. Second, aggregate to one row per reporting period in a CTE before applying LAG, LEAD, or rolling averages so missing-grain duplicates never skew your window. Third, wrap every period-over-period growth denominator in NULLIF(..., 0) so quiet months never crash scheduled refreshes. Fourth, always reconcile the final running-total value against your raw table control total."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Up: Lesson 24 Project 2 Executive SQL Pack",
+      "text": "To recap Stage 6 Lesson 23, you saw why default RANGE lumps same-day ties, fixed it with explicit ROWS frames, built HarborMart's $45,095.24 cumulative running total and three-month rolling average, and guarded LAG and LEAD growth metrics with NULLIF across PostgreSQL 19 and DuckDB 2.0.1 LTS. Grab the one-page Lesson 23 cheat sheet and course repo for every copy-pasteable command, run the channel running-total mini-challenge, and I will see you in Lesson 24 for Project 2: delivering a validated SQL executive analysis pack."
+    }
+  ]
+}

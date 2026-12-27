@@ -1,0 +1,17 @@
+{
+  "status": "PASSED",
+  "video": "/workspace/data-analysis-2027/lesson10/lesson10_short.mp4",
+  "is_short": true,
+  "manifest": null,
+  "engine_enforced": true,
+  "passed_utc": "2026-12-26T12:16:33.584171Z",
+  "short_subtitles_qa": {
+    "verbatim_match_ratio": 1.0,
+    "cue_count": 36,
+    "auth_word_count": 119,
+    "ass_word_count": 119,
+    "matched_cues": 34,
+    "median_drift_s": 0.0,
+    "max_drift_s": 0.2
+  }
+}

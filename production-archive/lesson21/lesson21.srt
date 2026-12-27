@@ -1,0 +1,215 @@
+1
+00:00:00,000 --> 00:00:08,520
+Welcome to Stage 6 of Data Analysis 2027. Readable SQL, CTEs, Window Functions and Project 2.
+
+2
+00:00:09,380 --> 00:00:16,380
+I'm Emmanuel Corels and in lesson 21 we take our reconciled HarborMart pipeline of 249 orders
+
+3
+00:00:16,380 --> 00:00:25,840
+and $45,095.24 and make it clean, null safe and reusable. Today you will catch a not-in query
+
+4
+00:00:25,840 --> 00:00:33,200
+that silently returns zero rows. Watch plain UNION quietly delete $3,147 of real revenue
+
+5
+00:00:33,760 --> 00:00:40,220
+and package your entire multi-table join into a single reusable SQL view in PostgreSQL 19
+
+6
+00:00:40,220 --> 00:00:46,920
+and DuckDB. Think of a busy restaurant kitchen. Nested subqueries are like dumping raw
+
+7
+00:00:46,920 --> 00:00:53,360
+onions, sauces and pasta into one giant pot at the same time. Nobody can debug what went wrong.
+
+8
+00:00:54,160 --> 00:01:00,080
+Common table expressions are labeled prep bowls lined up left to right. First ship per order,
+
+9
+00:01:00,820 --> 00:01:06,900
+then promo_per_sku, then enriched orders. Exists is a quick yes or no checklist that never
+
+10
+00:01:06,900 --> 00:01:12,320
+duplicates rows. Union all stacks two clean trays without throwing away identical dishes.
+
+11
+00:01:13,200 --> 00:01:18,360
+And a SQL View is a laminated house recipe card that any analyst on your team can query in
+
+12
+00:01:18,360 --> 00:01:25,100
+three lines. Let's open our live Postgres 19 terminal in the lesson 21 folder and run
+
+13
+00:01:25,100 --> 00:01:33,320
+01_setup_stage6_schema.sql. Our HarborMart control
+
+14
+00:01:33,320 --> 00:01:44,080
+totals are intact, 249 orders, $45,095 and 24 cents in revenue and 277 shipment parcels total in
+
+15
+00:01:45,060 --> 00:01:52,100
+$2818. First, our three stage CTE pipeline runs linearly from ship_per_order
+
+16
+00:01:52,100 --> 00:02:01,540
+to promo_per_sku to enriched orders and reconciles to 249 orders and $45,095 and 24 cents.
+
+17
+00:02:02,440 --> 00:02:08,060
+Now watch failure first one. Filtering regions with not in against online orders returns zero
+
+18
+00:02:08,060 --> 00:02:14,700
+rows because one online order has a null region and in SQL nothing is ever provably not equal to
+
+19
+00:02:14,700 --> 00:02:23,660
+null. Switch to exist for multi-parcel orders and we get 24 orders totaling $19,199.55. Switch
+
+20
+00:02:23,660 --> 00:02:31,580
+to not exist for unmatched regions and we cleanly recover all 10 null region orders totaling $796.73.
+
+21
+00:02:32,540 --> 00:02:39,300
+Now watch Failure-First 2, the silent union trap. Suppose you stack online orders on top of
+
+22
+00:02:39,300 --> 00:02:45,600
+non-online orders projecting channel and net amount. If you write plain union, Postgres
+
+23
+00:02:45,600 --> 00:02:53,220
+source the rows and deletes every duplicate pair. Watch the output. Union keeps only 222 rows and
+
+24
+00:02:53,220 --> 00:03:04,160
+$41,947 silently erasing 27 real orders and $3,147 and 95 cents of revenue without a single warning.
+
+25
+00:03:04,860 --> 00:03:12,180
+Switch to union all and all 249 rows and $45,095 and 24 cents return instantly,
+
+26
+00:03:12,480 --> 00:03:17,660
+faster and completely intact. Pause and predict before we create our reusable view.
+
+27
+00:03:18,380 --> 00:03:24,920
+Instead of pasting 35 lines of pre-aggregated CTEs into every dashboard query, we run create
+
+28
+00:03:24,920 --> 00:03:32,900
+or replace view lesson21.v_orders_reconciled. Does a standard SQL view
+
+29
+00:03:32,900 --> 00:03:38,240
+store a frozen copy of the data on disk or does it run the saved query fresh against the live
+
+30
+00:03:38,240 --> 00:03:43,520
+tables every time someone selects from it? It runs fresh on the live tables every time.
+
+31
+00:03:44,480 --> 00:03:50,420
+Watch how clean downstream reporting becomes. Querying v_orders_reconciled
+
+32
+00:03:50,420 --> 00:04:01,060
+by channel takes just six lines and reconciles every channel. Online at $17,823.76, b2b underscore
+
+33
+00:04:01,060 --> 00:04:13,100
+direct at $16,221.03 store at $11,050.45 and direct at 0 cents right back to $45,095
+
+34
+00:04:13,100 --> 00:04:22,620
+and 24 cents. Let's confirm parity in DuckDB 2.0.1 LTS. Running 0.3 DuckDB parity check
+
+35
+00:04:22,620 --> 00:04:31,360
+.sql builds the exact same V orders reconciled view over our CSVs and returns 249 view orders,
+
+36
+00:04:31,980 --> 00:04:41,020
+$45,095 and 24 cent revenue, 24 multi-parcel orders, 10 unmatched region orders and 0 dollar
+
+37
+00:04:41,020 --> 00:04:48,280
+variance. Now here is your lesson 21 mini challenge. Query lesson 21 dot V orders reconciled
+
+38
+00:04:48,280 --> 00:04:53,820
+with union all to build a two-row scorecard comparing multi-parcel orders against single
+
+39
+00:04:53,820 --> 00:05:02,320
+parcel orders. Running solution challenge .sql shows 24 multi-parcel orders, totaling $19,199
+
+40
+00:05:02,320 --> 00:05:13,060
+and 56 cent in shipping plus 225 single-parcel orders, totaling $25,895 and 69 cent in $2,250
+
+41
+00:05:13,840 --> 00:05:23,100
+in shipping, summing to 249 orders and $45,095 and 24 cent. verify_lesson21.py confirms
+
+42
+00:05:23,100 --> 00:05:28,560
+every check passes. Here is your 30 second production reality check for stage 6 SQL.
+
+43
+00:05:29,200 --> 00:05:36,180
+First, replace deeply nested subqueries with named single-purpose CTEs that read top to bottom
+
+44
+00:05:36,180 --> 00:05:43,640
+like a checklist. Second, prefer exists and not exists over in and not in whenever checking membership
+
+45
+00:05:43,640 --> 00:05:49,660
+across another table. They are immune to null traps and never cause join fan-out. Third,
+
+46
+00:05:50,080 --> 00:05:56,180
+always default to union all unless you explicitly need deduplication and verify your row count
+
+47
+00:05:56,180 --> 00:06:02,380
+against your control total. Fourth, encapsulate verified multi-table joins inside a reusable
+
+48
+00:06:02,380 --> 00:06:08,960
+SQL view so your whole team queries one reconciled source of truth. To recap stage 6 lesson 21,
+
+49
+00:06:09,660 --> 00:06:15,040
+you structured multi-step CTEs. Replace the broken not in query with null safe exists
+
+50
+00:06:15,620 --> 00:06:26,160
+and not exists, prevented 3147 of silent row loss with union all and packaged HarborMart's
+
+51
+00:06:26,160 --> 00:06:32,880
+24 cent logic into lesson21.v_orders_reconciled across postgres 19
+
+52
+00:06:32,880 --> 00:06:39,820
+and DuckDB 2.0.1 LTS. Grab the one page lesson 21 cheat sheet from the course resources.
+
+53
+00:06:40,400 --> 00:06:45,540
+Run the parcel scorecard mini challenge and I will see you in lesson 22 for window functions
+
+54
+00:06:45,540 --> 00:06:48,960
+foundations over row and dense rank.

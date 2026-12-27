@@ -1,0 +1,15 @@
+{
+  "title": "Why Your SQL Running Total Jumps on Tied Dates! ROWS vs RANGE (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nNever trust SQL's default RANGE frame on tied dates — it lumps same-day orders together! Use explicit ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW and guard LAG() MoM growth with NULLIF.\n\nFrom Stage 6, Lesson 23 of Data Analysis 2027 (PostgreSQL 19 & DuckDB 2.0.1 LTS).\n\n#sql #postgresql #duckdb #windowfunctions #dataanalysis2027\n",
+  "tags": [
+    "SQL",
+    "PostgreSQL",
+    "DuckDB",
+    "Window Functions",
+    "LAG",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

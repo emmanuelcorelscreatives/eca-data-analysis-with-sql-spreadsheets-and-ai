@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 14: SQL NULL & Three-Valued Logic in PostgreSQL 19 (2027)",
+  "section": "Stage 4: PostgreSQL 19 Foundations — Reading & Cleaning Data",
+  "free_preview": false,
+  "lecture": 14,
+  "downloadable_resources": [
+    "Lesson_14_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson14.vtt",
+  "description": "Stage 4, Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows) in PostgreSQL 19. Audit HarborMart's 246 verified orders ($45,095.24, 9 NULL regions = $796.73), master TRUE / FALSE / UNKNOWN, fix = NULL vs. IS NULL, != 'West' vs. IS DISTINCT FROM 'West', NOT IN with NULL vs. NOT EXISTS, and ORDER BY ... NULLS LAST, and verify $0.00 parity in DuckDB 2.0.1 LTS. Includes the West & East exclusion mini-challenge and 1-page Lesson 14 Cheat Sheet PDF."
+}

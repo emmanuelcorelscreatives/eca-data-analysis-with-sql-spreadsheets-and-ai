@@ -1,0 +1,25 @@
+{
+  "title": "Data Analysis 2027 — Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 9 opens Stage 3, Modern Spreadsheet Summaries, Pivot Tables & Project 1, of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels opens a HarborMart executive summary that shows zero formula errors, yet silently drops 8 Southwest orders worth $2,930.00 and $2,630.00 of Smart Home revenue the moment a fifth region and a new January category arrive.\n\nYou will learn:\n- Why hardcoded static SUMIFS rows silently omit new regions and categories without #REF!, #VALUE!, or #NAME?\n- How LET names revenue, COGS, and gross margin once instead of repeating nested expressions\n- Dynamic SORT(UNIQUE(FILTER(...))) keys that expand automatically in LibreOffice Calc 26.8.3.1\n- A Region x Channel cross-tab equivalent to Excel 365 PIVOTBY, plus a copy-ready Excel 365 GROUPBY / PIVOTBY reference\n- A live 246-order stress test where Southwest appears automatically with $0.00 reconciliation variance\n- DuckDB 2.0.1 LTS GROUP BY ROLLUP and PIVOT parity verified by verify_lesson09.py\n- A 30-second Production Reality Check on compatibility, spill safety, and the 100k-row scale boundary\n\nCourse resources for this lesson are in stages/stage-03/lesson-09/.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "GROUPBY",
+    "PIVOTBY",
+    "LET function",
+    "Dynamic Arrays",
+    "LibreOffice Calc",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson09.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHave you ever shipped an executive summary that looked error-free while a new region or category was silently missing?",
+  "video": "lesson09_4k.mp4",
+  "tags_chars": 109
+}

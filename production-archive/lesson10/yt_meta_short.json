@@ -1,0 +1,20 @@
+{
+  "title": "Hidden Pivot Filter Dropped $14,177 With Zero Errors #dataanalysis #pivottables",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA Pivot Table can look spotless and still drop $14,177.40 from a hidden West filter, $4,600.00 from a stale Q4 cache range, or default to Count on text-typed amounts. Emmanuel Corels shares the 4-point Pivot Audit Checklist and verifies $0.00 variance in DuckDB PIVOT.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "Pivot Tables",
+    "Hidden Filter",
+    "DuckDB",
+    "Excel 365",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson10_short.mp4",
+  "related_video": "Data Analysis 2027 — Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps"
+}

@@ -1,0 +1,13 @@
+{
+  "title": "Lesson 12: Project 1 — HarborMart Retail Sales Snapshot (2027)",
+  "section": "Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1",
+  "free_preview": false,
+  "lecture": 12,
+  "after_lecture": 116,
+  "downloadable_resources": [
+    "Lesson_12_Cheat_Sheet.pdf",
+    "harbormart_sales_snapshot_l12.pdf"
+  ],
+  "captions": "lesson12.vtt",
+  "description": "Stage 3 Finale (Lesson 12) — Project 1: Build & Present a HarborMart Retail Sales Snapshot. Combine dynamic Region x Channel summaries, audited Category pivots, honest zero-baseline charts, and DuckDB 2.0.1 LTS parity ($0.00 variance across 246 orders and $45,095.24 net revenue) into a 1-page board-ready executive snapshot. Includes the February 2027 10-order refresh mini-challenge and the 1-page Lesson 12 Stage 3 Finale Cheat Sheet PDF."
+}

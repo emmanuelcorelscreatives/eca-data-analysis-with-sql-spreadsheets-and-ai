@@ -1,0 +1,1 @@
+Your SQL join just inflated $45,095 to $77,241. Do not use DISTINCT to hide it! Here is the real fix from Emmanuel Corels: pre-aggregate the child table to one row per order ID inside a CTE before you join. Two hundred seventy-seven shipment parcels collapse to 249 clean rows, revenue snaps right back to $45,095.24 with $0 variance, and every metric reconciles. Watch Lesson 20.

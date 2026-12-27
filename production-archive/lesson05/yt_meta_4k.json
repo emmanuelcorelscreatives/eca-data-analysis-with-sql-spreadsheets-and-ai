@@ -1,0 +1,25 @@
+{
+  "title": "Data Analysis 2027 \u2014 Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 5 opens Stage 2, Spreadsheet Foundations & Clean Data Models, of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels starts with a HarborMart orders sheet where someone sorts only the order total column. The totals move, the order IDs and customer tokens stay put, and the Q4 revenue report is silently corrupted. Then he rebuilds the sheet as one structured table, sorts and filters whole records, and locks formulas with absolute and mixed dollar-sign references.\n\nYou will learn:\n- Why a single-column sort can pair the wrong customer with the wrong order total\n- Structured table hygiene: one header row, no merged cells, no blank separator rows, and consistent data types\n- Relative, absolute, and mixed references, including =F2*$J$2 and =$A4*(1-B$3)\n- AutoFilter with SUBTOTAL(9) and SUBTOTAL(3), and why SUM still counts hidden rows\n- A live DuckDB 2.0.1 LTS cross-check of 1,000 orders and $212,471.00 net\n- A 30-second Production Reality Check on spreadsheet scale and filtered executive reports\n\nCourse resources for this lesson are in stages/stage-02/lesson-05/.\n\n0:00 One column sorted, the whole report scrambled\n0:53 Bound guest ledger versus loose index cards\n1:56 HarborMart working export and course resources\n3:09 Broken single-column sort and sliding tax formulas\n4:39 Clean structured table, locked references, and Pause and Predict\n6:19 AutoFilter, SUBTOTAL versus SUM, and the DuckDB cross-check\n7:40 30-second Production Reality Check\n8:26 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "spreadsheets",
+    "LibreOffice Calc",
+    "structured tables",
+    "absolute references",
+    "SUBTOTAL",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson05.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, workbooks, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHave you ever sorted one column and watched the rest of the row stay behind?",
+  "video": "lesson05_4k.mp4",
+  "tags_chars": 118
+}

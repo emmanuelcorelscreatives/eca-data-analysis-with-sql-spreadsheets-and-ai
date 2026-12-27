@@ -1,0 +1,169 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:13.520
+Habomat earned $25,136.24 of gross margin on $45,095.24 of revenue. That is 55.74%.
+
+00:00:13.520 --> 00:00:21.840
+Yet, one careless SQL average of per-order margins reports 44.38% off by more than 11 points.
+
+00:00:22.560 --> 00:00:29.160
+Welcome back to Data Analysis 2027. I'm Emmanuel Corels and in stage 5, lesson 18,
+
+00:00:29.900 --> 00:00:34.580
+you will build trustworthy business ratios, calculate return rates with the right denominator,
+
+00:00:35.100 --> 00:00:40.200
+and replace broken averages of averages with true weighted averages. Picture two coffee
+
+00:00:40.200 --> 00:00:47.680
+pictures on a counter. One tiny cup holds 10% cream. A full gallon picture holds 60% cream.
+
+00:00:48.560 --> 00:00:55.080
+If you average 10 and 60, you get 35%. Even though almost all the coffee in the room is in the
+
+00:00:55.080 --> 00:01:01.060
+gallon picture. A weighted average pulls both pictures together first. Some denumerators,
+
+00:01:01.640 --> 00:01:07.580
+then divide by the sum of the denominators. Every business ratio follows two rules. First,
+
+00:01:07.960 --> 00:01:14.880
+always aggregate before dividing. Never average pre-computed ratios. Second, name your denominator
+
+00:01:14.880 --> 00:01:19.880
+out loud, because dividing returns by all orders instead of paid orders changes the answer,
+
+00:01:20.460 --> 00:01:26.780
+and dividing by zero crashes the query. Let's open our live post-gres SQL 19 terminal inside
+
+00:01:26.780 --> 00:01:34.560
+the lesson 18 folder. First, we run 01, setup ratios, schema.sql. It loads the exact same
+
+00:01:34.560 --> 00:01:44.520
+249 Habomat orders, 246 paid orders, 427 units, $45,095 and 24 cents in revenue,
+
+00:01:45.180 --> 00:01:49.500
+and 21 returned orders. Now watch our first failure of first query.
+
+00:01:50.460 --> 00:01:57.520
+Averaging per order gross margin gives 44.38%, while sum of gross margin divided by knowledge of
+
+00:01:57.520 --> 00:02:05.100
+sum of net amount, gives 55.74%. The same trap hits average selling price. Averaging per
+
+00:02:05.100 --> 00:02:12.320
+order unit prices gives 88.51, while sum of revenue divided by sum of units gives a true weighted
+
+00:02:12.320 --> 00:02:21.860
+price of 105.61. Even at the region level, averaging the 6-region margin percentages gives 52.94%
+
+00:02:21.860 --> 00:02:30.860
+of 55.74%, because on assigned with $796 gets the same vote as West with $14,177.
+
+00:02:31.960 --> 00:02:38.140
+Next, return rates and bad denominators. Watch what happens when you divide integer count of
+
+00:02:38.140 --> 00:02:46.040
+returned orders by integer count of paid orders in postgres 19. Online, store and B2B direct
+
+00:02:46.040 --> 00:02:53.940
+all return 0, because integer division drops the fraction. Now multiply the numerator by 100.0
+
+00:02:53.940 --> 00:03:00.460
+and wrap the denominator in no leave. Online has 14 returns out of 130 paid orders,
+
+00:03:01.080 --> 00:03:16.020
+which is 10.77%, compared to 10.61%, if you wrongly include its $20 replacement orders in the
+
+00:03:16.020 --> 00:03:22.660
+look at the direct channel, $10 replacement order and 0 paid orders, because we wrapped
+
+00:03:22.660 --> 00:03:27.920
+the denominator in no leave, postgres returns null instead of crashing with division by 0.
+
+00:03:28.500 --> 00:03:35.060
+Pause and predict before we run the overall return rate query. Online is 10.77%,
+
+00:03:35.060 --> 00:03:44.680
+store is 6.74%, and B2B direct is 3.70%. The simple average of those three numbers is 7.07%,
+
+00:03:45.480 --> 00:03:52.040
+will Haber-March's true company paid return rate be higher or lower than 7.07%? Let's run it.
+
+00:03:52.680 --> 00:04:01.840
+21 returns divided by 246 paid orders is 8.54%, noticeably higher than 7.07%, because online
+
+00:04:01.840 --> 00:04:07.800
+carries 130 of the 246 paid orders. And notice the denominator shift again.
+
+00:04:08.360 --> 00:04:16.800
+Dividing 21 by all 249 orders gives 8.43%, instead of 8.54%. Always state whether your
+
+00:04:16.800 --> 00:04:25.000
+denominator is all orders or paid orders. Before we trust any metric, we verify parity in DuckDB 2.0.1 LTS.
+
+00:04:25.740 --> 00:04:33.180
+Running 03 DuckDB parity check.SQL reproduces 55.74% weighted margin.
+
+00:04:33.900 --> 00:04:43.040
+105.61% weighted unit price and 8.54% paid return rate, plus every channel figure with zero variants.
+
+00:04:43.980 --> 00:04:49.960
+Now here is your lesson 18 mini challenge. Group orders by category and return total orders.
+
+00:04:50.440 --> 00:04:57.020
+Paid orders, returned orders, revenue, true weighted margin percent, and paid return rate percent,
+
+00:04:57.020 --> 00:05:04.600
+ordered by revenue descending. Here is the solution. Electronics leads revenue at $13,875
+
+00:05:05.580 --> 00:05:14.140
+with 52.57% margin and 6.25% returns. Office has the highest paid return rate at 11.59%.
+
+00:05:14.960 --> 00:05:23.360
+Home goods leads margin at 67.84%, apparel is at 9.52% returns, and Smart Home has zero returns.
+
+00:05:24.160 --> 00:05:27.740
+Verify lesson 18.py confirms every accession passes.
+
+00:05:28.600 --> 00:05:31.980
+Here is your 30 second production reality check for business ratios.
+
+00:05:32.920 --> 00:05:39.140
+First, never average percentages or unit prices across rows or across groups. Always compute
+
+00:05:39.140 --> 00:05:47.260
+the ratio of sums. Second, multiply integer counts by 100.0 or cast to numeric, so post-grade SQL
+
+00:05:47.900 --> 00:05:53.740
+never truncates a rate to zero. Third, wrap every denominator in NOLIF against zero,
+
+00:05:54.280 --> 00:05:59.880
+so empty or replacement only segments like direct return null, cleanly instead of breaking a scheduled
+
+00:05:59.880 --> 00:06:06.240
+report. Fourth, document the exact denominator in your column alias and metric sheet, such as
+
+00:06:06.240 --> 00:06:12.480
+paid return rate percent, rather than a vague return rate. In lesson 19, we bring in inner join
+
+00:06:12.480 --> 00:06:17.160
+and left join and catch the one to many fan-out traps that silently inflate totals.
+
+00:06:18.180 --> 00:06:23.760
+To recap, you replaced broken on weighted averages of ratios with true weighted averages,
+
+00:06:24.020 --> 00:06:31.140
+using sum divided by NOLIF of sum. Fix the integer division trap on return rates with 100.0,
+
+00:06:31.500 --> 00:06:37.520
+separated all order denominators from paid order denominators and verified zero variants in
+
+00:06:37.580 --> 00:06:44.000
+DuckDB 2.0.1 LTS. Grab the one page lesson 18 cheat sheet from the course resources,
+
+00:06:44.640 --> 00:06:49.780
+run the category mini-challenge yourself and I will see you in lesson 19 for SQL joins
+
+00:06:50.300 --> 00:06:51.720
+and preventing fan-out inflation.

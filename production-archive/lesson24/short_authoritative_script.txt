@@ -1,0 +1,1 @@
+Why did your SQL cohort table claim 83 October customers when HarborMart only had 55? Because counting raw order rows double-counts repeat buyers in the same month! Here is the fix from Emmanuel Corels: deduplicate to one row per customer per month first, compute retention with FIRST_VALUE, and reconcile gross margin to $25,136.24 with zero variance, watch Lesson 24.

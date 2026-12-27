@@ -1,0 +1,52 @@
+[
+  {
+    "scene": "s01",
+    "start": 0.0,
+    "duration": 63.4
+  },
+  {
+    "scene": "s02",
+    "start": 63.4,
+    "duration": 59.23
+  },
+  {
+    "scene": "s03",
+    "start": 122.63,
+    "duration": 56.03
+  },
+  {
+    "scene": "s04",
+    "start": 178.67,
+    "duration": 80.37
+  },
+  {
+    "scene": "s05",
+    "start": 259.03,
+    "duration": 71.71
+  },
+  {
+    "scene": "s06",
+    "start": 330.74,
+    "duration": 80.04
+  },
+  {
+    "scene": "s07",
+    "start": 410.78,
+    "duration": 74.27
+  },
+  {
+    "scene": "s08",
+    "start": 485.04,
+    "duration": 77.14
+  },
+  {
+    "scene": "s09",
+    "start": 562.18,
+    "duration": 26.6
+  },
+  {
+    "scene": "s10",
+    "start": 588.78,
+    "duration": 54.44
+  }
+]

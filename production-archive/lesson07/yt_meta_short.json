@@ -1,0 +1,20 @@
+{
+  "title": "$25,966 Fake Revenue Hid in This Spreadsheet (Zero Errors) #dataanalysis #spreadsheets #duckdb",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n$25,966.48 of phantom revenue hid inside a HarborMart Q4 export with zero formula errors. Emmanuel Corels flags exact and stale near-duplicates, triages missing values by type, verifies IQR outliers against unit math so real B2B bulk orders stay protected, and proves $0.00 variance in Calc and DuckDB.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "data cleaning",
+    "outliers",
+    "reconciliation",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson07_short.mp4",
+  "related_video": "Data Analysis 2027 — Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls"
+}

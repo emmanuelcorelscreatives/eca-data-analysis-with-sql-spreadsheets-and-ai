@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson26",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Why Bridge DuckDB 2.0 LTS & PostgreSQL 19 Directly",
+      "text": "In Lesson 25 you saw how fast DuckDB 2.0.1 LTS queries local CSV, JSON, and Parquet files. Now comes the question every working analyst asks: our company's live transactions live in PostgreSQL 19, while my fast exploration and Parquet files live on my laptop — how do I connect the two without writing brittle Python scripts or passing around stale CSV dumps? Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage 7, Lesson 26 you will learn how DuckDB's postgres extension attaches straight to PostgreSQL 19, why type mapping and NULL handling can silently corrupt control totals when data moves between engines, and how to build a validated bidirectional pipeline with $0.00 variance."
+    },
+    {
+      "id": "s02",
+      "title": "The Glass Skybridge Between Warehouse & Workbench Analogy",
+      "text": "Picture PostgreSQL 19 as your company's locked vault warehouse — built for reliable multi-user writes, primary keys, and permanent records. Picture DuckDB as your high-speed personal analytics workbench right across the street. Exporting CSVs is like photocopying paper binders and carrying them across traffic: every time you copy text to paper, you risk losing exact decimal precision or turning empty NULL cells into blank strings. DuckDB's ATTACH command builds a sealed glass skybridge directly between the two buildings: you stream typed binary columns straight from PostgreSQL into DuckDB, explore with READ_ONLY safety, or send clean summary marts back across the bridge and check the scale on both sides."
+    },
+    {
+      "id": "s03",
+      "title": "Live Bridge: ATTACH PostgreSQL 19 & Type Mapping Check",
+      "text": "Let's load our lesson26 schema in PostgreSQL 19 and open our live DuckDB bridge — remember, every exact copy-pasteable command lives in your Lesson 26 cheat sheet, the course repository, and the Commands and Explanations Guide so you can focus completely on how and why each statement works. First, look at our PostgreSQL 19 baseline: 249 orders, 10 NULL-region orders, $45,095.24 net revenue, and $25,136.24 gross margin. Next, inside DuckDB we run LOAD postgres and ATTACH 'dbname=harbormart host=/var/run/postgresql' AS pg (TYPE POSTGRES, READ_ONLY). Notice two critical details: passing host=/var/run/postgresql tells DuckDB's libpq driver exactly where Linux PostgreSQL listens, and adding READ_ONLY guarantees exploratory queries can never accidentally modify production tables! When we run DESCRIBE on pg.lesson26.orders, DuckDB maps PostgreSQL's NUMERIC(10,2) straight to exact DECIMAL(10,2) — zero floating-point drift."
+    },
+    {
+      "id": "s04",
+      "title": "Live Trap: Why CSV NULL Settings Silently Break Control Totals",
+      "text": "Now watch how moving data through text CSV can silently corrupt a control total if NULL handling is misconfigured. Over our live ATTACH bridge, we export pg.lesson26.orders twice using COPY: once to ZSTD Parquet (exports/orders_from_pg.parquet) and once to CSV (exports/orders_from_pg.csv). In HarborMart, 10 real orders totaling $796.73 have a SQL NULL region. When we query the Parquet snapshot, COUNT(*) FILTER (WHERE region IS NULL) returns 10 orders and $796.73 because Parquet stores a dedicated binary validity bitmap for every NULL! Now look at the CSV query right below it: if a downstream script reads that CSV with a mismatched nullstr option — treating blank fields as empty strings instead of SQL NULL — COUNT(*) FILTER (WHERE region IS NULL) silently drops from 10 to 0, hiding $796.73 of unassigned revenue without raising a single error! That is why Parquet is the safest snapshot format across engines."
+    },
+    {
+      "id": "s05",
+      "title": "Live Pipeline: Cross-Engine Join & Writing Marts Back to PG19",
+      "text": "Once the bridge is open, you can do something almost magical in a single SQL query: join a live PostgreSQL 19 table directly to a local file on your laptop! In query four of sql/02_duckdb_pg_attach_bridge.sql, we LEFT JOIN pg.lesson26.orders directly to read_csv('raw/harbormart_regions_l26.csv') on region and wrap region_manager in COALESCE(..., 'Unassigned'), aggregating all 249 orders without ever uploading the local CSV into PostgreSQL! Next, in sql/03_copy_pipeline_and_parity.sql, we attach PostgreSQL in read-write mode, clear lesson26.channel_region_mart, and run INSERT INTO pg.lesson26.channel_region_mart SELECT ... FROM read_parquet('exports/orders_from_pg.parquet'), computing channel, region_clean, orders, net_rev, gross_margin, and margin_pct in DuckDB and writing the finished mart straight back into PostgreSQL 19 while also saving a local Parquet copy."
+    },
+    {
+      "id": "s06",
+      "title": "3-Way Parity Gate, Mini-Challenge & verify_lesson26.py",
+      "text": "Never trust a cross-engine pipeline until an automated parity gate proves both engines agree down to the penny. Look at our 3-way UNION ALL reconciliation at the bottom of sql/03_copy_pipeline_and_parity.sql: PG19_RAW_ORDERS, PG19_MART_TABLE, and LOCAL_PARQUET_MART all report 249 orders, $45,095.24 net revenue, $25,136.24 gross margin, and $0.00 revenue and margin variance! Right below that, try the Lesson 26 mini-challenge: attach PostgreSQL 19 with READ_ONLY, group pg.lesson26.orders by category, count NULL-region orders per category with FILTER, and attach window totals verifying 249 orders, 10 NULL regions, and $45,095.24. Finally, python3 verify_lesson26.py runs the entire bridge end to end and confirms every PostgreSQL and DuckDB check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four DuckDB-PostgreSQL Bridge Rules",
+      "text": "Here are four production rules for bridging DuckDB 2.0 LTS and PostgreSQL 19 safely. First, always pass READ_ONLY on your ATTACH statement during exploration so a mistyped query can never touch production tables. Second, snapshot large PostgreSQL tables to ZSTD Parquet rather than CSV so DECIMAL types and binary SQL NULL bitmaps survive intact. Third, remember that on Linux local sockets you may need host=/var/run/postgresql in your connection string — or standard host and port over TLS in production. Fourth, end every write-back pipeline with a 3-way parity query comparing source table, target mart, and Parquet snapshot for $0.00 variance."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Up: Lesson 27 Distributions & Simpson's Paradox",
+      "text": "To recap Stage 7 Lesson 26, you attached DuckDB 2.0.1 LTS directly to PostgreSQL 19 with zero ETL, verified exact DECIMAL type mapping, caught how CSV NULL settings can silently hide 10 NULL-region orders worth $796.73, joined live PostgreSQL tables with local CSVs, and wrote a reconciled channel-region mart back into PostgreSQL with $0.00 variance. Grab the Lesson 26 cheat sheet and run verify_lesson26.py from the course repo, and I will see you in Lesson 27, where we dive into distributions, mean versus median, segmentation, and Simpson's Paradox."
+    }
+  ]
+}

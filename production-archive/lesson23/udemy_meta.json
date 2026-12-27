@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & MoM Growth (2027)",
+  "udemy_section_title": "Stage 6: Readable SQL — CTEs, Window Functions & Project 2",
+  "description": "Learn how and why SQL window frames work line by line: fix default RANGE tie-lumping with explicit ROWS frames, build HarborMart's $45,095.24 cumulative running total and 3-month rolling average, and compute NULLIF-safe Month-over-Month growth with LAG() and LEAD() in PostgreSQL 19 and DuckDB 2.0.1 LTS.",
+  "resources": [
+    "Lesson_23_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson23.vtt"
+  ]
+}

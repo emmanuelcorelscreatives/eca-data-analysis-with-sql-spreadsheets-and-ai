@@ -1,0 +1,21 @@
+{
+  "title": "Data Analysis 2027 — Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & FILTER",
+  "visibility": "Members",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 5, Lesson 17 of Data Analysis 2027: SQL, Spreadsheets & AI — GROUP BY, Output Grain, WHERE vs HAVING & FILTER in PostgreSQL 19. This is the first lesson of Stage 5, SQL Aggregation, Joins & Preventing Metric Inflation.\n\nGroup HarborMart orders live in PostgreSQL 19. The table has 249 orders and the $45,095.24 control total. See how GROUP BY changes the output grain, why a selected column must be grouped or aggregated, and how WHERE, HAVING, and FILTER answer different questions.\n\nWhat you build and audit in Lesson 17:\n- Output grain: GROUP BY region collapses 249 orders into 6 region rows\n- Failure-first: selecting channel while grouping only by region raises the GROUP BY error\n- Finer grain: GROUP BY region and channel returns 19 rows\n- WHERE net_amount greater than 0 removes 3 zero-dollar rows before grouping and leaves 6 regions\n- HAVING SUM(net_amount) greater than 10000 keeps West 67 / $14,177.40 and North 52 / $11,888.31\n- FILTER counts paid and zero-dollar orders inside each region without dropping the region\n- DuckDB 2.0.1 LTS parity ($0.00 variance)\n- Channel mini-challenge and 1-page Lesson 17 Cheat Sheet PDF\n\nChapters:\n0:00 249 orders collapse into six region rows\n0:36 Sorting trays, summary slips, and two checkpoints\n1:28 Live PostgreSQL 19: GROUP BY grain and the missing column error\n2:47 Live PostgreSQL 19: WHERE filters rows, HAVING filters groups\n4:06 Pause and predict: FILTER inside each region\n5:02 DuckDB parity and the channel mini-challenge\n6:07 Production reality check and Lesson 18 preview\n7:02 Recap and signout\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL GROUP BY",
+    "SQL HAVING",
+    "SQL FILTER",
+    "output grain",
+    "DuckDB",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "GROUP BY sets the output grain: one row per group. Grab the PostgreSQL 19 GROUP BY, WHERE vs HAVING, and FILTER scripts, the DuckDB parity check, the channel mini-challenge, and the 1-page Lesson 17 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

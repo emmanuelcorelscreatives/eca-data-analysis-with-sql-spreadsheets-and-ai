@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:01,680
+Your SQL average just
+
+2
+00:00:01,680 --> 00:00:03,220
+lied to you—and there is
+
+3
+00:00:03,220 --> 00:00:04,220
+not a single bug in
+
+4
+00:00:04,220 --> 00:00:04,540
+the query!
+
+5
+00:00:05,440 --> 00:00:06,000
+Look at this
+
+6
+00:00:06,280 --> 00:00:07,000
+two-thousand-session
+
+7
+00:00:07,000 --> 00:00:08,860
+checkout A/B test in
+
+8
+00:00:08,860 --> 00:00:10,240
+DuckDB 2.0.
+
+9
+00:00:10,820 --> 00:00:11,380
+Overall,
+
+10
+00:00:11,980 --> 00:00:13,140
+New Checkout looks like
+
+11
+00:00:13,140 --> 00:00:14,100
+a ten-point disaster:
+
+12
+00:00:15,000 --> 00:00:15,960
+twenty-five percent
+
+13
+00:00:15,960 --> 00:00:17,500
+versus thirty-five
+
+14
+00:00:17,500 --> 00:00:17,860
+percent.
+
+15
+00:00:17,860 --> 00:00:19,080
+Now segment by device.
+
+16
+00:00:20,060 --> 00:00:20,280
+On Desktop,
+
+17
+00:00:21,000 --> 00:00:22,260
+New Checkout wins by
+
+18
+00:00:22,260 --> 00:00:22,860
+five points.
+
+19
+00:00:23,540 --> 00:00:23,840
+On Mobile,
+
+20
+00:00:24,680 --> 00:00:25,780
+New Checkout also wins
+
+21
+00:00:25,780 --> 00:00:26,580
+by five points!
+
+22
+00:00:27,360 --> 00:00:28,100
+That is Simpson's
+
+23
+00:00:28,100 --> 00:00:28,300
+Paradox:
+
+24
+00:00:29,260 --> 00:00:30,280
+New Checkout got eighty
+
+25
+00:00:30,280 --> 00:00:31,360
+percent Mobile traffic
+
+26
+00:00:31,940 --> 00:00:33,060
+while Old Checkout got
+
+27
+00:00:33,060 --> 00:00:34,060
+eighty percent Desktop.
+
+28
+00:00:34,940 --> 00:00:35,980
+Always check your median
+
+29
+00:00:35,980 --> 00:00:37,360
+and segment mix before
+
+30
+00:00:37,360 --> 00:00:39,000
+declaring a winner—full
+
+31
+00:00:39,000 --> 00:00:40,560
+lab in Lesson 27 of
+
+32
+00:00:40,560 --> 00:00:42,200
+Data Analysis 2027!

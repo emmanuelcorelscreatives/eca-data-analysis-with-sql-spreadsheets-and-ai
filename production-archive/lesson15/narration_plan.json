@@ -1,0 +1,47 @@
+{
+  "lesson": "Stage 4, Lesson 15",
+  "title": "Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: The 8 AM Division-by-Zero Crash",
+      "text": "Monday morning at eight, your executive margin report runs against HarborMart's orders table, and PostgreSQL nineteen halts with one fatal line: ERROR, division by zero. Why did a query that worked all quarter suddenly blow up? Three zero-dollar warranty replacement orders landed in the table. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage four, Lesson fifteen, you will master three production SQL pillars that keep every dashboard alive: business categories with CASE, safe division with NULLIF and COALESCE, and explicit type casting."
+    },
+    {
+      "id": "s02",
+      "title": "Everyday Mental Model: Sorting Chutes, Safety Valves & Precision Scales",
+      "text": "Before we type a single line of SQL, picture a busy fulfillment warehouse. First, packages slide past labeled sorting chutes in strict top-to-bottom order. That is a searched CASE expression: the first matching WHEN branch wins, and an explicit ELSE catches every remaining box so nothing falls into NULL. Second, a safety bypass valve diverts any zero-dollar warranty box before it jams the margin divider. That is NULLIF turning zero into NULL, followed by COALESCE supplying a clean display fallback. Third, a precision scale preserves decimals instead of chopping fractions off at zero. That is explicit PostgreSQL casting with double-colon NUMERIC or standard CAST."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19 Demo 1: Schema Setup, Division-by-Zero Crash & NULLIF + COALESCE Fix",
+      "text": "Let's open our live PostgreSQL nineteen terminal inside the lesson fifteen folder from the course resources. First we run zero one setup case cast schema dot SQL, loading all two hundred forty nine HarborMart orders: two hundred forty six paid orders plus three zero-dollar warranty replacements, keeping our exact forty five thousand ninety five dollars and twenty four cents control total, with ten NULL regions. Watch what happens when we divide gross margin by net amount directly: PostgreSQL nineteen immediately crashes with ERROR, division by zero. Now watch the fix from zero two case nullif coalesce cast dot SQL: wrapping the denominator in NULLIF net amount comma zero turns those three zeros into NULL so the query never crashes, and wrapping the rounded percentage in COALESCE turns those NULLs into a clean zero point zero zero for executive tables."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19 Demo 2: Business Categories with CASE & COALESCE Regional Rollup",
+      "text": "Next, let's turn raw dollar amounts into executive business tiers using searched CASE. Notice the top-to-bottom order: zero-dollar orders go to Promo or Replacement first, then five hundred dollars or more becomes Enterprise, one hundred fifty dollars or more becomes Mid-Market, and ELSE catches every Standard order. Look at the live output: Mid-Market leads with seventy five orders and sixteen thousand six hundred seventy eight dollars and sixty cents; Standard has one hundred sixty six orders at fourteen thousand nine hundred twenty nine dollars and sixty four cents; and just five Enterprise orders generate thirteen thousand four hundred eighty seven dollars, almost thirty percent of revenue! Below that, COALESCE region comma Unassigned rolls all ten NULL-region orders into one clean Unassigned row worth seven hundred ninety six dollars and seventy three cents, reconciling one hundred percent to forty five thousand ninety five dollars and twenty four cents."
+    },
+    {
+      "id": "s05",
+      "title": "Live PG19 Demo 3: Pause & Predict — Integer Division Trap & Explicit Casting",
+      "text": "Now for a silent bug that fools even experienced analysts. Pause and predict for five seconds: we have five Enterprise orders out of two hundred forty nine total orders. In PostgreSQL nineteen, when we divide that integer count by the integer total without casting, what number comes back? Take your guess. Let's run it live. Zero! PostgreSQL nineteen performs truncating integer division, so five divided by two hundred forty nine is silently chopped down to zero. By casting both counts with double-colon NUMERIC and multiplying by one hundred point zero, we recover the exact two point zero one percent Enterprise share. Right below, CAST effective text as DATE and price text double-colon NUMERIC ten comma two convert raw text staging imports into real dates and currency so we can calculate ten-percent promo prices cleanly."
+    },
+    {
+      "id": "s06",
+      "title": "Live DuckDB 2.0.1 LTS Parity Check & Mini-Challenge Brief",
+      "text": "Before we trust any metric, let's verify portability in DuckDB two point zero point one LTS by running zero three duckdb parity check dot SQL directly on the same HarborMart CSV. Look at the numbers: Mid-Market seventy five orders and sixteen thousand six hundred seventy eight dollars and sixty cents, Standard one hundred sixty six orders, Enterprise five orders, and Promo or Replacement three orders. Zero dollars and zero cents variance across both engines. And inside the challenge folder of lesson fifteen, try the Margin Health Bands mini-challenge: classify all two hundred forty nine orders into High Margin, Healthy, Watch, and No Revenue using CASE, NULLIF, and double-colon NUMERIC, then check your counts against challenge solution dot SQL."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check & Lesson 16 Preview",
+      "text": "Here is your thirty-second production reality check. First, PostgreSQL nineteen truncates integer division to zero while DuckDB returns floating-point decimals, so always cast explicitly with CAST or double-colon NUMERIC for cross-engine parity. Second, never apply COALESCE to zero before taking an AVG, because turning missing rows into zeros drags down your real average; keep NULL during aggregation and apply COALESCE only at the final display layer. Third, always write an explicit ELSE in every CASE expression so unexpected values surface immediately instead of hiding as NULL."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Official Signout",
+      "text": "To recap: you built ordered business tiers with CASE, eliminated division-by-zero crashes with NULLIF and COALESCE, fixed silent integer truncation with explicit casting, and confirmed zero-variance parity in DuckDB. Grab the one-page Lesson fifteen cheat sheet PDF and complete the Margin Health Bands challenge. Up next in Lesson sixteen, we wrap up Stage four with text cleaning, timestamps, and reporting period buckets using DATE TRUNC and EXTRACT. Thanks for watching, and I'll see you in the next lesson."
+    }
+  ]
+}

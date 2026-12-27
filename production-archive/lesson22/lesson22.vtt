@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.300
+GROUP BY is great when you want five category summary rows.
+
+00:00:04.240 --> 00:00:07.400
+But what if you need every single order next to its category total?
+
+00:00:08.340 --> 00:00:11.700
+Its share of revenue and its rank inside that category.
+
+00:00:12.820 --> 00:00:15.300
+Welcome back to Data Analysis 2027.
+
+00:00:16.120 --> 00:00:19.780
+I'm Emmanuel Corels and in stage six, lesson 22,
+
+00:00:20.500 --> 00:00:22.480
+you will master window functions foundations.
+
+00:00:23.520 --> 00:00:28.260
+Over, partitioned by, row number, rank, and dense rank.
+
+00:00:28.900 --> 00:00:34.360
+Keeping HarborMart's 249 orders and $45,095.24,
+
+00:00:34.580 --> 00:00:39.740
+control total, completely intact across PostgreSQL 19 and DuckDB.
+
+00:00:41.000 --> 00:00:43.580
+Picture 249 race runners standing on a track.
+
+00:00:44.400 --> 00:00:47.760
+GROUP BY sends all runners in each team into a single huddle,
+
+00:00:48.440 --> 00:00:49.960
+so you only see five team totals.
+
+00:00:51.080 --> 00:00:54.200
+A window function leaves every runner standing right on the track
+
+00:00:54.200 --> 00:00:57.760
+and hangs a transparent glass scoreboard over each team's lane.
+
+00:00:58.440 --> 00:01:01.680
+Every runner can read their own time, their team's total,
+
+00:01:02.220 --> 00:01:02.760
+and their rank.
+
+00:01:03.520 --> 00:01:05.360
+And when two runners tie for fourth place,
+
+00:01:06.000 --> 00:01:09.460
+row number breaks the tie arbitrarily into four, five, six.
+
+00:01:10.080 --> 00:01:13.320
+Rank awards Olympic medals four, four, and skips to six.
+
+00:01:14.060 --> 00:01:16.600
+And dense rank gives four, four, five with no gaps.
+
+00:01:17.360 --> 00:01:21.580
+Let's open our live Postgres 19 terminal in the lesson 22 folder
+
+00:01:21.580 --> 00:01:24.800
+and run 01_setup_window_schema.sql.
+
+00:01:25.520 --> 00:01:33.760
+We have 249 orders, totaling $45,095 and 24 cents across categories and 16 products.
+
+00:01:34.800 --> 00:01:35.680
+Now watch query one.
+
+00:01:36.140 --> 00:01:41.020
+We compute category rev using sum of net amount over partitioned by category.
+
+00:01:41.640 --> 00:01:47.460
+Company rev using sum over empty parentheses and PCT of total for every single order.
+
+00:01:48.260 --> 00:01:49.260
+Look at the summary check.
+
+00:01:49.820 --> 00:01:51.460
+rows_preserved is still 249.
+
+00:01:52.700 --> 00:01:56.840
+Control total rev is $45,095 and 24 cents.
+
+00:01:57.300 --> 00:02:01.400
+Window company rev is $45,095 and 24 cents.
+
+00:02:01.940 --> 00:02:04.220
+And PCT share sum is exactly 100%.
+
+00:02:04.880 --> 00:02:07.480
+Zero rows collapsed and zero dollars lost.
+
+00:02:08.140 --> 00:02:12.620
+Now let's watch how row number rank and dense rank behave on real
+
+00:02:12.620 --> 00:02:15.020
+HarborMart ties in home goods store orders.
+
+00:02:16.000 --> 00:02:17.260
+Look at the top six orders.
+
+00:02:18.080 --> 00:02:30.760
+HM 7043 at $267, HM 7186 at $265 and HM 7107 at $240,
+
+00:02:30.760 --> 00:02:34.900
+Ranks 1, 2 and 3 across all three functions.
+
+00:02:35.700 --> 00:02:43.300
+Then HM 7010 and HM 7175 tie at exactly $221.40.
+
+00:02:43.960 --> 00:02:50.320
+Row number forces them into 4 and 5 while both rank and dense rank award them 4 and 4.
+
+00:02:50.860 --> 00:02:52.280
+Look at the very next order.
+
+00:02:52.900 --> 00:02:56.140
+HM 7210 at $199.
+
+00:02:57.020 --> 00:03:03.120
+Rank jumps to 6, leaving a gap at 5 while dense rank assigns 5 with no gap at all.
+
+00:03:03.560 --> 00:03:08.160
+Pause and predict before we build a top two SKUs per category leaderboard.
+
+00:03:08.980 --> 00:03:16.320
+If you write where row number substance, order by SKU row of less than 2 directly inside the
+
+00:03:16.320 --> 00:03:21.300
+same select query will PostgreSQL return 10 rows or throw an error.
+
+00:03:22.020 --> 00:03:27.220
+It throws an error because SQL evaluates where before window functions even exist.
+
+00:03:28.180 --> 00:03:30.680
+The clean fix is our stage 6 CTE pattern.
+
+00:03:31.420 --> 00:03:38.160
+Aggregate SKU revenue in sku_cat, compute row number with a deterministic SKU ID tell.
+
+00:03:38.460 --> 00:03:42.300
+Let's verify parity in DuckDB 2.0.1 LTS.
+
+00:03:43.200 --> 00:03:49.140
+Running 03_duckdb_parity_check.sql confirms 249 preserved rows.
+
+00:03:49.780 --> 00:04:00.840
+45,095.24 HM 7210 at rank 6 and dense rank 5.10 top 2 rows and $0 variance.
+
+00:04:01.760 --> 00:04:03.720
+Now here is your lesson 22 mini challenge.
+
+00:04:04.420 --> 00:04:07.260
+Rank HarborMart 16 SKUs within each category.
+
+00:04:07.960 --> 00:04:15.480
+Attach cat_rev and pct_of_cat with over partition by category and filter where Rn equals 1
+
+00:04:15.480 --> 00:04:17.640
+to return the 5 category leaders.
+
+00:04:18.320 --> 00:04:26.860
+Running solution/challenge_solution.sql shows electronics led by SKU 127 at 66.61%
+
+00:04:26.860 --> 00:04:36.440
+down to smart home led by SKU 501 at 36.69% and their cat_rev values sum to 45,095.24.
+
+00:04:37.240 --> 00:04:41.340
+verify_lesson22.py confirms every check passes.
+
+00:04:42.140 --> 00:04:46.060
+Here is your 30-second production reality check for SQL window functions.
+
+00:04:47.060 --> 00:04:53.500
+First, use OVER() and OVER(PARTITION BY ...) whenever you want row level detail
+
+00:04:53.500 --> 00:04:56.460
+alongside group totals without collapsing grain.
+
+00:04:57.360 --> 00:05:03.560
+Second, always include a unique tie-breaker column like order_id or sku_id
+
+00:05:03.560 --> 00:05:10.120
+ID inside row underscore number order by so your top end results are 100% deterministic.
+
+00:05:11.080 --> 00:05:16.840
+Third, pick rank for olympic style competition positions and dense rank for contiguous tiers
+
+00:05:16.840 --> 00:05:21.540
+with no gaps. Fourth, never filter a window function inside way.
+
+00:05:22.200 --> 00:05:25.880
+Wrap it in a named CTE and filter cleanly in the outer query.
+
+00:05:26.680 --> 00:05:35.140
+To recap stage 6 lesson 22, you preserved all 249 HarborMart orders and $45,095.24
+
+00:05:35.940 --> 00:05:42.540
+using over by compared row number rank and dense rank on real $221.40
+
+00:05:42.540 --> 00:05:51.000
+and built deterministic top end pack category leaderboards across post graysq 19 and DuckDB 2.0 LTS.
+
+00:05:51.740 --> 00:05:55.500
+Download the one page lesson 22 cheat sheet from the course resources,
+
+00:05:56.060 --> 00:06:00.780
+run the category leader mini challenge and I will see you in lesson 23 for running totals,
+
+00:06:00.780 --> 00:06:05.540
+explicit window frames, lag, lead and period over period growth.

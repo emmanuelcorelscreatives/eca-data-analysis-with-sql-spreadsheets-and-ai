@@ -1,0 +1,19 @@
+{
+  "title": "$23,935 Vanished From This Spreadsheet (Zero Errors) #dataanalysis #spreadsheets #duckdb",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n$23,935.00 vanished from a HarborMart retail spreadsheet and SUM showed zero errors because 64 amounts were stored as text strings. Emmanuel Corels profiles with COUNTA vs COUNT, strips non-breaking spaces, standardizes categories with a lookup map, normalizes mixed dates to ISO, and reconciles every penny in DuckDB.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "data cleaning",
+    "spreadsheets",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_9x16.jpg",
+  "video": "lesson06_short.mp4",
+  "related_video": "Data Analysis 2027 — Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Dates & Numbers)"
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Data Analysis 2027 — Lesson 4: Data Privacy, Raw-vs-Working Folders & End-to-End Check",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 4, the Stage 1 Finale of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels shows how one pasted customer export and one in-place edit of a raw CSV can leak personal data and break the audit trail. Then he locks raw/ read-only with SHA-256 checksums, masks customer PII into a safe working copy, and runs the first end-to-end check across PostgreSQL 19, DuckDB 2.0.1 LTS, and LibreOffice Calc.\n\nYou will learn:\n- Why raw customer exports with emails, phone numbers, street addresses, and payment tokens must never be pasted into a public AI chat\n- The hospital lab rule: sealed raw/ archive, de-identified working/ aliquots, repeatable sql/ protocol, and signed-off outputs/\n- Official privacy references: the NIST Privacy Framework and GDPR Article 5 data minimization\n- Broken-state walkthrough: unredacted customers_raw.csv and a SHA-256 FAILED result after a raw-file edit\n- Pause and Predict before the PII scan\n- PostgreSQL 19 masked view l04_customers_safe with a 16-character SHA-256 customer_token\n- DuckDB 2.0.1 LTS exports working/customers_safe.csv and working/orders_enriched.parquet\n- verify_stage1_e2e.sh: raw checksum OK, zero PII patterns, and 1,000 orders / $212,471.00 across all three tools\n- Stage 1 Finale mini-challenge and the 1-page Lesson 4 cheat sheet\n- 30-second Production Reality Check: role-based access, masked staging views, DLP rules, and immutable raw data lakes\n\n0:00 Two silent disasters in sixty seconds\n0:54 The hospital lab and evidence room rule\n1:47 NIST Privacy Framework, GDPR Article 5, and course resources\n2:38 Failure-first PII leak, checksum test, and Pause and Predict\n4:18 PostgreSQL 19 masked customer view\n5:45 DuckDB 2.0.1 LTS safe working exports\n7:25 End-to-end check and LibreOffice Calc reconciliation\n9:01 Stage 1 mini-challenge and production reality check\n10:24 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "Data Privacy",
+    "PII masking",
+    "SHA-256",
+    "PostgreSQL 19",
+    "DuckDB",
+    "LibreOffice Calc",
+    "raw vs working",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson04.srt",
+  "short_title": "Stop Leaking Customer PII: Lock Raw and Mask Working #sql #dataprivacy #dataanalysis",
+  "short_visibility": "Public",
+  "short_thumbnail": "thumb_9x16.jpg",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, SQL scripts, workbooks, Stage 1 mini-challenge, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHave you ever caught a raw customer file being edited in place, or seen personal data pasted into an AI chat?"
+}

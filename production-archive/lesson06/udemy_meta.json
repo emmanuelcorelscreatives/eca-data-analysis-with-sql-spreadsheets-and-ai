@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Categories, Dates & Numeric Strings)",
+  "section": "Stage 2: Spreadsheet Foundations & Clean Data Models",
+  "free_preview": false,
+  "lecture": 6,
+  "downloadable_resources": [
+    "Lesson_06_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson06.vtt",
+  "description": "Stage 2, Lesson 6. Emmanuel Corels profiles a messy HarborMart retail export where 64 text-formatted amounts caused naive SUM to silently drop $23,935.00 with zero warnings, then cleans text (including UNICHAR(160) non-breaking spaces), 20 category variants via Category_Map, 3 mixed date formats to ISO YYYY-MM-DD, and currency/trailing-minus numeric strings. verify_lesson06.py reconciles LibreOffice Calc 26.8.3.1 against DuckDB 2.0.1 LTS: 250 rows preserved and $103,943.50 net. Includes Lesson_06_Cheat_Sheet.pdf."
+}

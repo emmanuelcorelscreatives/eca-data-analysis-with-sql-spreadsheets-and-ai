@@ -1,0 +1,71 @@
+1
+00:00:00,000 --> 00:00:01,640
+Why export messy CSV
+
+2
+00:00:01,640 --> 00:00:03,770
+files out of PostgreSQL
+
+3
+00:00:03,770 --> 00:00:05,740
+19 when DuckDB can
+
+4
+00:00:05,740 --> 00:00:06,500
+attach to your database
+
+5
+00:00:06,500 --> 00:00:07,080
+directly?
+
+6
+00:00:08,100 --> 00:00:09,320
+With one ATTACH command,
+
+7
+00:00:09,960 --> 00:00:11,260
+DuckDB streams live
+
+8
+00:00:11,260 --> 00:00:13,100
+PostgreSQL tables with
+
+9
+00:00:13,100 --> 00:00:15,060
+exact DECIMAL types and
+
+10
+00:00:15,060 --> 00:00:16,540
+true SQL NULLs intact!
+
+11
+00:00:17,720 --> 00:00:18,800
+Here is the rule from
+
+12
+00:00:18,800 --> 00:00:19,860
+Emmanuel Corels:
+
+13
+00:00:20,540 --> 00:00:21,720
+explore with READ_ONLY,
+
+14
+00:00:22,560 --> 00:00:23,840
+snapshot to ZSTD
+
+15
+00:00:23,840 --> 00:00:25,300
+Parquet, and reconcile
+
+16
+00:00:25,300 --> 00:00:26,936
+both engines to $0.00
+
+17
+00:00:26,936 --> 00:00:29,600
+variance, watch Lesson
+
+18
+00:00:29,600 --> 00:00:30,080
+26.

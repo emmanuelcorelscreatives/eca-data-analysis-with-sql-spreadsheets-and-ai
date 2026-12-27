@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson25",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Why DuckDB 2.0 Queries Files In Place With Zero ETL",
+      "text": "Welcome to Stage 7 of Data Analysis 2027: Fast Local Analytics with DuckDB 2.0 and Exploratory Judgment. In Stages 4 through 6, every PostgreSQL 19 lab started the same way: create a table, define every column type, and run COPY to ingest raw files into a database server before running a single query. That works great for shared transactional systems, but when an analyst receives a gigabyte CSV, a nested JSON export, or a folder of Parquet files on their laptop, loading a server first slows exploration to a crawl. I'm Emmanuel Corels, and in Lesson 25 you will learn how and why DuckDB 2.0.1 LTS queries CSV, JSON, and Parquet files directly in place, how its schema sniffer infers types, why columnar Parquet is dramatically smaller and faster, and how to validate every file against PostgreSQL 19 with $0.00 variance."
+    },
+    {
+      "id": "s02",
+      "title": "The Library Index vs Reading Every Page Analogy",
+      "text": "To understand why Parquet beats CSV so dramatically, picture two ways to store a 50,000-row sales ledger. A CSV file is like a printed book where every line contains every single detail — date, category, customer notes, and price — all glued together in plain text. If you only want to sum the price column, you still have to read every single character of every single line from cover to cover! A Parquet file is like a set of separate filing drawers — one drawer strictly for dates, one strictly for categories, and one strictly for prices — each tightly compressed with ZSTD and labeled on the outside with its exact data type and min-max range. When you run a query asking only for category and net_amount, DuckDB opens just those two drawers and never even touches the rest of the file."
+    },
+    {
+      "id": "s03",
+      "title": "Live DuckDB: Type Inference Trap (CSV DOUBLE vs Parquet DECIMAL)",
+      "text": "Let's open our live terminal and inspect all three HarborMart formats side by side — remember, every copy-pasteable command lives in your Lesson 25 cheat sheet, the course repo, and the Commands and Explanations Guide so you can focus completely on how and why each function behaves. First, notice the file sizes for the exact same 249 HarborMart orders: the JSON file is 87 kilobytes, the CSV is 26 kilobytes, and the ZSTD Parquet file is just 6.7 kilobytes! Now run DESCRIBE on read_csv('raw/harbormart_orders_l25.csv'). Because CSV stores no schema metadata, DuckDB samples the file and guesses DOUBLE — binary floating point — for net_amount and gross_margin! On financial ledgers, binary floating point can introduce tiny rounding drift. Compare that with DESCRIBE on read_parquet: Parquet embeds the exact schema inside its binary footer, so DuckDB immediately reads net_amount and gross_margin as exact DECIMAL(10,2) with zero guessing."
+    },
+    {
+      "id": "s04",
+      "title": "Live DuckDB: 3-Format Control-Total Parity & Nested JSON Structs",
+      "text": "Now let's walk line by line through how we fix CSV type inference and prove all three file formats agree down to the penny. Inside read_csv, we pass types={'net_amount': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'} to override the sniffer's DOUBLE guess with exact fixed-point decimals. Then we UNION ALL three SELECT statements — one reading CSV, one reading NDJSON via read_json with explicit DECIMAL casts, and one reading Parquet via read_parquet — and subtract HarborMart's control totals ($45,095.24 revenue and $25,136.24 gross margin). Every single format prints 249 orders, $45,095.24 revenue, $25,136.24 gross margin, and $0.00 variance! Right below that, look at how effortlessly read_json handles nested objects: our JSON file includes a nested shipping_meta object containing carrier and expedited. DuckDB infers shipping_meta as a native STRUCT, so you access nested fields cleanly with dot notation — shipping_meta.carrier and shipping_meta.expedited — without writing a single line of Python."
+    },
+    {
+      "id": "s05",
+      "title": "Live DuckDB: 50,000-Row CSV (4.8 MB) vs ZSTD Parquet (92 KB)",
+      "text": "Let's test columnar storage on a larger local file so you can see the real-world difference on disk. Our benchmark script uses DuckDB's range(50000) generator to build 50,000 synthetic HarborMart event rows with a wide text column called extra_payload, then exports the exact same table with COPY to both CSV and ZSTD-compressed Parquet. Look at the file sizes: harbormart_events_50k.csv takes 4.8 megabytes on disk, while harbormart_events_50k.parquet takes just 92 kilobytes — over 52 times smaller! Why? Because repeating values inside each column — like the five category names and padded strings — compress almost to zero when stored contiguously by column. Even better, when our aggregation query selects only category and SUM(net_amount), DuckDB's columnar projection pushdown skips the wide extra_payload column entirely, reading only the bytes it actually needs."
+    },
+    {
+      "id": "s06",
+      "title": "Mini-Challenge Solution & PostgreSQL 19 Validation",
+      "text": "Now let's validate everything against our PostgreSQL 19 ledger and walk through the Lesson 25 mini-challenge. First, we load the exact same CSV into lesson25.orders in PostgreSQL 19: 249 orders, $45,095.24 revenue, and $25,136.24 gross margin — matching all three DuckDB file formats with $0.00 variance. Next, look at our mini-challenge solution on the nested JSON file: inside the exp_by_carrier CTE, we filter WHERE shipping_meta.expedited = true, group by shipping_meta.carrier, and cast net_amount and gross_margin to DECIMAL(10,2). In the outer SELECT, we add window totals SUM(exp_orders) OVER () and SUM(exp_rev) OVER (), showing all three carriers — HarborExpress at $3,294.71, SwiftPort at $2,894.10, and NorthStar Freight at $2,825.01 — summing cleanly to 63 expedited orders and $9,013.82. Finally, python3 verify_lesson25.py confirms every PostgreSQL, DuckDB, JSON, and 52x Parquet compression check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Local File Analytics Rules",
+      "text": "Here are four production rules for fast local file analytics with DuckDB 2.0 LTS. First, always run DESCRIBE on any new CSV or JSON file before trusting its inferred schema — especially money columns, ZIP codes, and IDs with leading zeros. Second, explicitly override financial columns to DECIMAL(10,2) in read_csv or convert raw exports to ZSTD Parquet once so every downstream query inherits exact types. Third, use DuckDB's native dot notation to explore nested JSON structs directly instead of building brittle parsing scripts. Fourth, always reconcile row counts and revenue control totals against your system-of-record database like PostgreSQL 19 before sharing numbers."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Up: Lesson 26 Bridging DuckDB & PostgreSQL 19",
+      "text": "To recap Stage 7 Lesson 25, you queried real CSV, nested JSON, and ZSTD Parquet files directly in place with DuckDB 2.0.1 LTS, caught CSV's DOUBLE inference trap with DESCRIBE and DECIMAL overrides, saw columnar Parquet shrink 50,000 rows by over 52 times, and validated $0.00 variance across all three formats plus PostgreSQL 19. Grab the Lesson 25 cheat sheet and run verify_lesson25.py from the course repo, and I will see you in Lesson 26, where we bridge DuckDB and PostgreSQL 19 directly with zero-ETL pipelines and COPY workflows."
+    }
+  ]
+}

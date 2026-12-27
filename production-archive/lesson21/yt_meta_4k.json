@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 21: SQL CTEs, EXISTS, UNION ALL & Views",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWelcome to Stage 6 (Readable SQL — CTEs, Window Functions & Project 2), Lesson 21 of Data Analysis 2027: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views.\n\nContinuing our HarborMart dataset (249 orders, $45,095.24 control total), you will turn deeply nested subqueries into clean linear CTE pipelines, dodge the silent NOT IN NULL trap with EXISTS and NOT EXISTS, see how UNION silently drops 27 orders ($3,147.95) compared to UNION ALL, and package your reconciled 4-table logic into a reusable SQL View (v_orders_reconciled) verified across PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nWhat you will build:\n- Multi-step readable CTE pipeline (ship_per_order, promo_per_sku, enriched_orders)\n- Failure-first NOT IN NULL trap (0 rows) fixed with NULL-safe EXISTS (24 multi-parcel orders) and NOT EXISTS (10 unmatched orders)\n- Failure-first UNION silent deduplication (222 rows / $41,947.29) fixed with UNION ALL (249 rows / $45,095.24)\n- Reusable SQL View lesson21.v_orders_reconciled with $0.00 variance in PostgreSQL 19 and DuckDB 2.0.1 LTS\n- Two-row Multi-Parcel vs Single-Parcel executive scorecard mini-challenge\n\nChapters:\n00:00 Stage 6 Kickoff: From Tangled SQL to Reusable Building Blocks\n00:42 The Recipe Prep-Station Analogy\n01:24 Live PG19: Multi-Step CTEs & The NOT IN NULL Trap vs EXISTS\n02:25 Live PG19: UNION Silently Drops $3,147 vs UNION ALL\n03:16 Pause & Predict: Packaging Logic into a Reusable SQL View\n04:08 DuckDB 2.0.1 LTS Parity & Parcel Scorecard Mini-Challenge\n05:08 Production Reality Check: 4 Rules for Readable SQL\n05:56 Recap & Next Up: Lesson 22 Window Functions\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Ready to write clean, maintainable SQL that teammates can audit in seconds? Enroll in the full Data Analysis 2027 course for all PostgreSQL 19 and DuckDB 2.0.1 LTS labs, datasets, cheat sheets, and executive projects: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Data Analysis 2027",
+    "SQL CTE",
+    "SQL EXISTS",
+    "UNION ALL",
+    "SQL Views",
+    "Readable SQL",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

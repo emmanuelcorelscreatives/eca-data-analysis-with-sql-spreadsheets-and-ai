@@ -1,0 +1,18 @@
+{
+  "title": "Stop SQL Division-by-Zero Crashes & Integer Truncation! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 15: SQL CASE, Safe Division (NULLIF/COALESCE) & Casting (PG19)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nThree $0.00 warranty replacement orders crash raw SQL division with ERROR: division by zero in PostgreSQL 19! Fix it cleanly with NULLIF(net_amount, 0) + COALESCE(..., 0.00), and cast integer ratios with ::NUMERIC so 5 / 249 returns 2.01% instead of 0. Full Stage 4, Lesson 15 breakdown in Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #NULLIF #COALESCE #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL NULLIF",
+    "SQL COALESCE",
+    "SQL Casting",
+    "Shorts"
+  ]
+}

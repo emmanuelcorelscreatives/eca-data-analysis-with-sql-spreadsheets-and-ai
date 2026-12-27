@@ -1,0 +1,47 @@
+{
+  "lesson": 19,
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: One SQL Join Invented $32,146 of Phantom Revenue",
+      "text": "HarborMart's control total is two hundred forty nine orders and forty five thousand ninety five dollars and twenty four cents. Join that table to regions with an INNER JOIN and seven hundred ninety six dollars silently vanish. Join it to shipments and revenue explodes to seventy seven thousand two hundred forty one dollars and seventy nine cents, inventing over thirty two thousand dollars of phantom sales without a single error message. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage five, Lesson nineteen, you will master INNER JOIN and LEFT JOIN and catch one to many and many to many fan out traps before they corrupt a report."
+    },
+    {
+      "id": "s02",
+      "title": "Analogy: Guest List, Shipping Labels & Overlapping Coupons",
+      "text": "Picture an event check in desk holding two hundred forty nine order tickets. An INNER JOIN is a strict bouncer who only lets in tickets whose region is on the five row manager sheet, turning ten blank region tickets away at the door. A LEFT JOIN keeps every single order ticket on the sheet and simply writes Unassigned beside the ten blanks. Now picture shipping labels. If one big order ships in three boxes, stapling the order total onto every box label makes that order count three times. That is a one to many fan out. And if two promotional flyers apply to the same product, stapling both flyers onto every order of that product is a many to many fan out."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: INNER JOIN Drops 10 Orders, LEFT JOIN & Anti-Join Fix It",
+      "text": "Let's open our live PostgreSQL nineteen terminal in the Lesson nineteen folder. First we run zero one setup joins schema dot sql. It loads two hundred forty nine orders totaling forty five thousand ninety five dollars and twenty four cents, five region managers, two hundred seventy seven shipment parcels, and six SKU promotions. Now watch failure first one. INNER JOIN orders to regions returns only two hundred thirty nine rows and forty four thousand two hundred ninety eight dollars and fifty one cents. Seven hundred ninety six dollars and seventy three cents disappeared because NULL never equals any region name. Switch to LEFT JOIN and all two hundred forty nine orders return, reconciling back to forty five thousand ninety five dollars and twenty four cents with Unassigned visible. And when you want to inspect only the missing keys, add WHERE r dot region IS NULL. That anti join pinpoints the exact ten unmatched orders."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Catching the One-to-Many Shipment Fan-Out",
+      "text": "Next, failure first two: the one to many fan out trap. Every HarborMart order has at least one shipment parcel, so a LEFT JOIN to shipments feels harmless. Watch what happens when we run COUNT star beside COUNT DISTINCT order ID and SUM of net amount. Joined rows jump from two hundred forty nine to two hundred seventy seven, twenty eight extra rows. And SUM of net amount leaps from forty five thousand ninety five dollars and twenty four cents to seventy seven thousand two hundred forty one dollars and seventy nine cents, thirty two thousand one hundred forty six dollars and fifty five cents of pure phantom inflation! Running a quick parcel count diagnostic shows why: two hundred twenty five orders have one parcel, twenty orders have two parcels, and four large B2B orders have three parcels, tripling their revenue."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: The Many-to-Many Promotion Fan-Out",
+      "text": "Pause and predict before we run failure first three. Our SKU promotions table has six rows across four popular products, and two of those products carry two overlapping promotions each. Ninety four HarborMart orders bought those four products, totaling sixteen thousand eight hundred fifty four dollars and one cent. When we INNER JOIN orders to SKU promotions on SKU ID, will the row count stay at ninety four or jump higher? Let's run it. Row count jumps from ninety four to one hundred forty three, and summed revenue inflates from sixteen thousand eight hundred fifty four dollars and one cent to twenty nine thousand two hundred fifty nine dollars and twenty nine cents. Whenever neither side of a join key is unique, you trigger a many to many fan out."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Channel Fan-Out Mini-Challenge",
+      "text": "Before trusting any audit, we check parity in DuckDB two point zero point one L T S. Running zero three duckdb parity check dot sql reproduces two hundred thirty nine INNER JOIN rows, two hundred forty nine LEFT JOIN rows at forty five thousand ninety five dollars and twenty four cents, two hundred seventy seven shipment rows at seventy seven thousand two hundred forty one dollars and seventy nine cents, and one hundred forty three promo rows with zero dollar variance. Now here is your Lesson nineteen mini challenge. Left join orders to shipments and audit the fan out by channel, returning joined rows, distinct orders, extra fan out rows, and inflated revenue. Here is the solution. Online has twelve extra rows, B2B Direct has nine extra rows that more than double its revenue to forty two thousand six hundred fifty five dollars, Store has seven extra rows, and Direct has zero. Verify lesson nineteen dot py confirms every check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: The Four-Step Join Audit",
+      "text": "Here is your thirty second production reality check for SQL joins. First, know the grain of both tables before you type ON; check whether the join key is unique on the right side. Second, use LEFT JOIN from your primary fact table when you must preserve every order, and run an IS NULL anti join to inspect unmatched keys. Third, after every join, compare COUNT star against COUNT DISTINCT primary key and compare SUM of revenue against your control total. Fourth, if COUNT star exceeds COUNT DISTINCT key, stop immediately and never sum fact amounts directly on the fanned out table. In Lesson twenty, you will fix these fan outs cleanly by pre aggregating child tables before joining and reconciling every control total back to forty five thousand ninety five dollars and twenty four cents."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Lesson",
+      "text": "To recap, you saw INNER JOIN silently drop ten NULL region orders worth seven hundred ninety six dollars, used LEFT JOIN and an IS NULL anti join to preserve and inspect them, and caught both a one to many shipment fan out and a many to many promotion fan out using COUNT DISTINCT and control totals in PostgreSQL nineteen and DuckDB two point zero point one L T S. Grab the one page Lesson nineteen cheat sheet from the course resources, run the channel fan out mini challenge, and I will see you in Lesson twenty to fix fan outs by pre aggregating before joining."
+    }
+  ]
+}

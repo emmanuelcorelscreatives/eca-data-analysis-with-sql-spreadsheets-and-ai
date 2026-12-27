@@ -1,0 +1,115 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s01_badged.mp4",
+      "start": 0.0,
+      "end": 58.993,
+      "transition": "smoothleft",
+      "cue_phrase": "a brand new",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s02_badged.mp4",
+      "start": 58.993,
+      "end": 127.912,
+      "transition": "wipeleft",
+      "cue_phrase": "think about a",
+      "cue_time": 58.993
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s03_badged.mp4",
+      "start": 127.912,
+      "end": 186.905,
+      "transition": "slideleft",
+      "cue_phrase": "before we install",
+      "cue_time": 127.912
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s04_badged.mp4",
+      "start": 186.905,
+      "end": 277.657,
+      "transition": "smoothright",
+      "cue_phrase": "let's start with",
+      "cue_time": 186.905
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s05_badged.mp4",
+      "start": 277.657,
+      "end": 369.277,
+      "transition": "wiperight",
+      "cue_phrase": "now let's verify",
+      "cue_time": 277.657
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s06_badged.mp4",
+      "start": 369.277,
+      "end": 471.476,
+      "transition": "circleopen",
+      "cue_phrase": "now the high",
+      "cue_time": 369.277
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s07_badged.mp4",
+      "start": 471.476,
+      "end": 557.349,
+      "transition": "slideup",
+      "cue_phrase": "now the plating",
+      "cue_time": 471.476
+    },
+    {
+      "id": "s08",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/s08_badged.mp4",
+      "start": 557.349,
+      "end": 598.421,
+      "transition": "wipetl",
+      "cue_phrase": "here is your",
+      "cue_time": 557.349
+    },
+    {
+      "id": "recap_1",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/recap_1.mp4",
+      "start": 598.421,
+      "end": 612.641,
+      "transition": "radial",
+      "cue_phrase": "let's recap what",
+      "cue_time": 598.421
+    },
+    {
+      "id": "recap_2",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/recap_2.mp4",
+      "start": 612.641,
+      "end": 626.861,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "recap_3",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/recap_3.mp4",
+      "start": 626.861,
+      "end": 641.081,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "recap_4",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/recap_4.mp4",
+      "start": 641.081,
+      "end": 655.301,
+      "transition": "slideleft"
+    },
+    {
+      "id": "outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson03/scenes/outro_clip.mp4",
+      "start": 655.301,
+      "end": 659.66,
+      "transition": "fadeblack",
+      "cue_phrase": "i'm immanuel",
+      "cue_time": 655.301
+    }
+  ]
+}

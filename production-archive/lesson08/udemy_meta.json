@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 8: Essential Formulas, Lookups & Dynamic Arrays for Analysis",
+  "section": "Stage 2: Spreadsheet Foundations & Clean Data Models",
+  "free_preview": false,
+  "lecture": 8,
+  "downloadable_resources": [
+    "Lesson_08_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson08.vtt",
+  "description": "Stage 2 Finale (Lesson 8). Emmanuel Corels retires fragile VLOOKUP on HarborMart's 234 clean Q4 orders ($40,495.24) by building a 6-tab LibreOffice Calc 26.8.3.1 analytical workbook with exact-match XLOOKUP + explicit fallbacks, multi-criteria SUMIFS/COUNTIFS/AVERAGEIFS KPI matrices, and live UNIQUE, SORT, and FILTER dynamic arrays — verified to $0.00 variance against DuckDB 2.0.1 LTS ($17,869.00 COGS, $22,626.24 Gross Margin, 3 unmapped SKU exceptions). Includes Q1 Flash Sale mini-challenge and Lesson_08_Cheat_Sheet.pdf."
+}

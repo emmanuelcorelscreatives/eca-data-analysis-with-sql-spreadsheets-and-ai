@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson23/audio/lesson23_master.wav",
+  "audio_dur": 423.9348,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson23/lesson23_4k.mp4",
+  "master": null,
+  "total_frames": 12718,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 423.9333,
+      "frames": 12718
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 45.04,
+      "frame_start": 0,
+      "frame_end": 1351,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "every finance team"
+    },
+    {
+      "idx": 1,
+      "start": 45.04,
+      "end": 82.02,
+      "frame_start": 1351,
+      "frame_end": 2461,
+      "placed_start": 45.0333,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "picture a paper"
+    },
+    {
+      "idx": 2,
+      "start": 82.02,
+      "end": 147.0,
+      "frame_start": 2461,
+      "frame_end": 4410,
+      "placed_start": 82.0333,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's walk through"
+    },
+    {
+      "idx": 3,
+      "start": 147.0,
+      "end": 236.34,
+      "frame_start": 4410,
+      "frame_end": 7090,
+      "placed_start": 147.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let's examine"
+    },
+    {
+      "idx": 4,
+      "start": 236.34,
+      "end": 282.22,
+      "frame_start": 7090,
+      "frame_end": 8467,
+      "placed_start": 236.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 282.22,
+      "end": 348.78,
+      "frame_start": 8467,
+      "frame_end": 10463,
+      "placed_start": 282.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "let's verify that"
+    },
+    {
+      "idx": 6,
+      "start": 348.78,
+      "end": 388.66,
+      "frame_start": 10463,
+      "frame_end": 11660,
+      "placed_start": 348.7667,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here is your"
+    },
+    {
+      "idx": 7,
+      "start": 388.66,
+      "end": 423.935,
+      "frame_start": 11660,
+      "frame_end": 12718,
+      "placed_start": 388.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson23/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap stage"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 11911,
+    "copied_frames": 807
+  }
+}

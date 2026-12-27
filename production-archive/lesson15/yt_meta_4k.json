@@ -1,0 +1,22 @@
+{
+  "title": "Data Analysis 2027 — Lesson 15: SQL CASE, Safe Division (NULLIF/COALESCE) & Casting (PG19)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 4, Lesson 15 of Data Analysis 2027: SQL, Spreadsheets & AI — Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting in PostgreSQL 19.\n\nAudit HarborMart's 249 verified orders (246 paid orders + 3 $0.00 warranty replacements = $45,095.24 control total, with 10 NULL regions) live in PostgreSQL 19, eliminate division-by-zero crashes and silent integer truncation, and verify $0.00 parity in DuckDB 2.0.1 LTS.\n\nWhat you build and audit in Lesson 15:\n- Failure-First #1: why raw gross_margin / net_amount crashes PostgreSQL 19 with ERROR: division by zero on the 3 $0.00 warranty replacement orders\n- Safe Division Pattern: NULLIF(net_amount, 0) + COALESCE(..., 0.00) for clean executive tables without biasing AVG()\n- Business Categories with Searched CASE: ordered high-to-low branches with explicit ELSE (Mid-Market 75 / $16,678.60, Standard 166 / $14,929.64, Enterprise 5 / $13,487.00, Promo / Replacement 3 / $0.00)\n- Clean Regional Rollup with COALESCE(region, 'Unassigned') reconciling 100% to $45,095.24\n- Failure-First #2 (Pause & Predict): PostgreSQL 19 integer division trap (5 / 249 = 0) fixed with explicit ::NUMERIC casting → 2.01% Enterprise share\n- Explicit Text Casting: CAST(effective_text AS DATE) and price_text::NUMERIC(10,2)\n- Live DuckDB 2.0.1 LTS Parity Check ($0.00 variance) + Margin Health Bands Mini-Challenge + 1-page Lesson 15 Cheat Sheet PDF\n\nEnroll in the full structured course with downloadable SQL scripts, datasets, and certificates:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #SQLCase #NULLIF #COALESCE #SQLCasting #DuckDB #DataAnalytics #EmmanuelCorelsAcademy",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL CASE WHEN",
+    "SQL NULLIF",
+    "SQL COALESCE",
+    "SQL Safe Division",
+    "PostgreSQL Casting",
+    "DuckDB",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "Stop SQL division-by-zero crashes and silent integer truncation for good! Grab the PostgreSQL 19 CASE/NULLIF/COALESCE/CAST scripts, DuckDB parity check, Margin Health Bands mini-challenge, and 1-page Lesson 15 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 27: Distributions, Mean vs Median & Simpson's Paradox (2027)",
+  "udemy_section_title": "Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment",
+  "description": "Master exploratory judgment in DuckDB 2.0 LTS: compare AVG vs MEDIAN, compute quartiles and Tukey IQR outlier fences, separate right-skewed B2B whales from everyday retail orders, catch Simpson's Paradox in a 2,000-session checkout A/B test, and compute mix-adjusted conversion rates in SQL."
+}

@@ -1,0 +1,327 @@
+1
+00:00:00,000 --> 00:00:07,040
+Welcome back to Data Analysis 2027. I am Emmanuel Corels and this is Stage 7, Lesson 27,
+
+2
+00:00:08,040 --> 00:00:15,420
+Distributions, Mean versus Median, Segmentation and Simpson's Paradox. In Lesson 26, we proved
+
+3
+00:00:15,420 --> 00:00:23,400
+that DuckDB 2.0 and PostgreSQL 19 agreed to the penny. Today, we tackle a much subtler problem.
+
+4
+00:00:23,400 --> 00:00:29,880
+A query whose math is 100% bog free, yet whose headline average still leads leadership to the
+
+5
+00:00:29,880 --> 00:00:36,360
+wrong decision. Every command, SQL script, and line-by-line note for this lab is ready to copy from
+
+6
+00:00:36,360 --> 00:00:42,680
+the course repository, the commands and explanations guide, and Lesson 27 cheat sheet PDF, so you never
+
+7
+00:00:42,680 --> 00:00:47,720
+have to pause and transcribe syntax. Let us focus completely on how and why these statistical
+
+8
+00:00:47,720 --> 00:00:53,820
+traps happen and how to defeat them inside DuckDB 2.0. Think about what the arithmetic mean
+
+9
+00:00:53,820 --> 00:01:01,360
+actually calculates. When SQL runs AVG on a column, it sums every value and divides by the row count.
+
+10
+00:01:02,180 --> 00:01:07,820
+That makes the mean a physical balance point. If your numbers are roughly symmetric, the mean sits
+
+11
+00:01:07,820 --> 00:01:13,820
+right in the middle of the crowd. But real retail revenue is almost never symmetric. Most shoppers
+
+12
+00:01:13,820 --> 00:01:21,040
+spend $50 to $100 while a tiny handful of wholesale or enterprise buyers place orders worth several
+
+13
+00:01:21,040 --> 00:01:26,660
+thousand dollars. Those right tail wheels drag the balance point far above what a typical customer
+
+14
+00:01:26,660 --> 00:01:33,600
+spends. The median, by contrast, sorts every order from smallest to largest and picks the exact middle
+
+15
+00:01:33,600 --> 00:01:39,480
+value, so extreme outliers barely move it. Pairing the median with the 25th percentile,
+
+16
+00:01:39,480 --> 00:01:45,360
+the 75th percentile, and the interquartile range between them reveals where the real middle half
+
+17
+00:01:45,360 --> 00:01:52,140
+of your business actually leaves. Let us open our Habomat lab in DuckDB 2.0 and run script 1,
+
+18
+00:01:52,560 --> 00:01:58,580
+0,1 distributions mean vs median.SQL against 300 November orders.
+
+19
+00:01:59,620 --> 00:02:04,800
+Look line by line at the first select statement. We compute count staff or volume,
+
+20
+00:02:05,440 --> 00:02:10,740
+AVG of order value for the headline mean, and median of order value right beside it.
+
+21
+00:02:11,380 --> 00:02:17,700
+Then we divide AVG by median to produce a diagnostic ratio. Whenever that ratio climbs well above
+
+22
+00:02:17,700 --> 00:02:27,140
+1.5, Rice Q is distorting your average. Next, quantile Cas0.25 and 0.75 gives us the first and
+
+23
+00:02:27,140 --> 00:02:33,740
+third quartiles, and subtracting them produces the interquartile range, followed by P90, P95,
+
+24
+00:02:34,460 --> 00:02:41,160
+and the maximum order. Now look at the live output. Across all 300 orders, the headline mean is
+
+25
+00:02:41,160 --> 00:02:51,240
+$253.74, while the true median is only $70.50. That is a 3.60 times distortion. Half of all
+
+26
+00:02:51,240 --> 00:03:00,580
+orders sit tightly inside the $27.93 interquartile range between $57.79 and $85.72.
+
+27
+00:03:01,500 --> 00:03:07,120
+The second query uses a case expression and two window functions, some of count over empty
+
+28
+00:03:07,120 --> 00:03:12,880
+parentheses and some of some over empty parentheses to compare order share against revenue share.
+
+29
+00:03:13,360 --> 00:03:20,100
+Look at the bottom row. Just 15 well orders above $1,000 represent only 5% of order count,
+
+30
+00:03:20,100 --> 00:03:29,720
+yet they generate $56,293.50, nearly 74% of total revenue. Never solve a skewed distribution by
+
+31
+00:03:29,720 --> 00:03:35,580
+blindly deleting extreme rows. Those 15 enterprise orders are real revenue that finance must keep.
+
+32
+00:03:36,840 --> 00:03:43,380
+Instead, we segment first. Let us run script 2, 0, 2 segmentation and outliers.sql.
+
+33
+00:03:44,340 --> 00:03:50,220
+The first query simply adds group by customer segment. Watch what happens to our mean to median
+
+34
+00:03:50,220 --> 00:03:57,680
+ratio the moment we separate retail from wholesale. In the consumer segment, 285 orders have a mean
+
+35
+00:03:57,680 --> 00:04:07,440
+of $69.58 and a median of $69.40, a ratio of exactly 1.00. The distribution is completely clean
+
+36
+00:04:07,440 --> 00:04:15,400
+and trustworthy. Meanwhile, the 15 enterprise orders sit in their own world with a mean of $3,752.90
+
+37
+00:04:15,400 --> 00:04:24,240
+and a median of $3,480.50, a ratio of 1.08. In the second query, we build an automated
+
+38
+00:04:24,240 --> 00:04:32,180
+outlier detector using two keys interquartile range rule. The start CTE computes Q1, Q3 and IQR1s.
+
+39
+00:04:32,180 --> 00:04:37,580
+Then we cross join that single summary row back to every order and test whether order value
+
+40
+00:04:37,580 --> 00:04:47,680
+exceeds Q3 plus 1.5 times IQR, which equals $127.62. DocDB immediately flags 16 statistical outliers,
+
+41
+00:04:48,120 --> 00:04:54,580
+all 15 enterprise wheels plus one unusually large retail basket, leaving 284 core orders with a
+
+42
+00:04:54,820 --> 00:05:02,040
+$69.37. Now for the most famous trap in exploratory analysis. Simpson's Paradox,
+
+43
+00:05:02,960 --> 00:05:08,640
+where aggregating across segments does not merely blur a metric, it completely reverses the direction
+
+44
+00:05:08,640 --> 00:05:16,200
+of the truth. Haberma tested a redesigned checkout page across 2,000 sessions, 1,000 on all checkout
+
+45
+00:05:16,740 --> 00:05:24,520
+and 1,000 on new checkout. Let us run script 3, Simpson's Paradox Checkout.sql. Look at query
+
+46
+00:05:24,520 --> 00:05:32,760
+1, the naive, unsegmented aggregate. All checkout converts 350 of 1,000 sessions or 35.0%.
+
+47
+00:05:33,440 --> 00:05:42,100
+New checkout converts 250 of 1,000 or 25.0%. Any analyst who stops here tells the product team
+
+48
+00:05:42,100 --> 00:05:48,000
+that new checkout lost by 10 percentage points and kills the launch. Now look at query 2,
+
+49
+00:05:48,380 --> 00:05:53,940
+where we group by device segment and variant and add a window function. Some of sessions over
+
+50
+00:05:53,940 --> 00:06:00,320
+partitioned by variant to inspect each variant's traffic mix. Look at desktop. All checkout converts
+
+51
+00:06:00,320 --> 00:06:09,420
+40.0% while new checkout converts 45.0%, a plus 5 percentage point win. Look at mobile. All checkout
+
+52
+00:06:09,420 --> 00:06:17,200
+converts 15.0% while new checkout converts 20.0%. Again, a plus 5 percentage point win.
+
+53
+00:06:17,900 --> 00:06:23,040
+How can new checkout beat old checkout by 5 full points on every single device and still lose
+
+54
+00:06:23,040 --> 00:06:29,420
+by 10 points overall. Look at the variant mix column. All checkout received 80% desktop traffic
+
+55
+00:06:29,420 --> 00:06:36,340
+and only 20% mobile. New checkout received the exact opposite. 80% harder to convert mobile traffic
+
+56
+00:06:36,340 --> 00:06:43,360
+and only 20% desktop. Device mix is a confounding variable. Query 3 fixes this cleanly with a
+
+57
+00:06:43,360 --> 00:06:49,840
+mix adjusted or stratified conversion rate. The device weights CTE computes the combined 50-50
+
+58
+00:06:49,840 --> 00:06:55,560
+desktop and mobile share across the whole experiment. The SEG-rate CTE computes each
+
+59
+00:06:55,560 --> 00:07:00,400
+variant's conversion rate inside each device. Joining them and summing rate times combined
+
+60
+00:07:00,400 --> 00:07:06,420
+weight puts both variants on the exact same traffic mix. All checkout lands at 27.5%
+
+61
+00:07:06,420 --> 00:07:12,180
+and new checkout lands at 32.5%, recovering the true plus 5 percentage point lift.
+
+62
+00:07:12,800 --> 00:07:16,220
+Before moving on, try the mini challenge in the challenge folder.
+
+63
+00:07:17,020 --> 00:07:22,560
+Pad A asks you to audit HarborMart's orders by sales channel, web, store and mobile
+
+64
+00:07:23,180 --> 00:07:30,560
+and flag every channel whose mean to median ratio exceeds 1.5 as well skewed. Pad B asks you to
+
+65
+00:07:30,560 --> 00:07:36,360
+quantify the exact desktop and mobile session split for both checkout variants. Let us run
+
+66
+00:07:36,360 --> 00:07:43,920
+solution slash challenge solution .sql to see the reference output. Web shows a 5.75 times ratio
+
+67
+00:07:44,480 --> 00:07:52,240
+and store shows 3.47 times. So both trigger well skewed while mobile sits cleanly at 1.00 times
+
+68
+00:07:52,240 --> 00:07:58,980
+and triggers balanced and pad B confirms the 20% versus 80% mobile traffic imbalance behind the
+
+69
+00:07:58,980 --> 00:08:06,640
+paradox. Finally, running python 3 verified lesson 27.py checks every single control figure in
+
+70
+00:08:06,720 --> 00:08:15,400
+DocDB 300 orders 3.60 skew ratio 1.00 consumer symmetry and the exact plus 5 percentage point
+
+71
+00:08:15,400 --> 00:08:21,780
+mix adjusted lift and reports all checks passed. Here is your 5 point exploratory judgment checklist
+
+72
+00:08:21,780 --> 00:08:36,700
+to carry into every real project. First, never report an arithmetic mean alone. Always pair
+
+73
+00:08:36,700 --> 00:08:43,260
+to median ratio to sport right tail distortion in one glance. Third, segment by customer tier,
+
+74
+00:08:43,660 --> 00:08:49,900
+channel or device before judging performance and use to kiss IQR fans to isolate outliers
+
+75
+00:08:49,900 --> 00:08:56,380
+without erasing valid revenue. Fourth, whenever you compare two groups or AB variants, inspect
+
+76
+00:08:56,380 --> 00:09:01,700
+the segment traffic mix with partitioned by to guard against Simpson's paradox. And fifth,
+
+77
+00:09:01,700 --> 00:09:07,100
+when segment mixes differ, standardize both groups to a common weight before declaring a winner.
+
+78
+00:09:08,060 --> 00:09:13,560
+In lesson 28, we will build on this foundation with fair period comparisons, correlation versus
+
+79
+00:09:13,560 --> 00:09:19,040
+causation and communicating on setting T clearly to stakeholders. Thank you for watching this
+
+80
+00:09:19,040 --> 00:09:24,720
+lesson from the academy. If this walkthrough sharpened your analytical judgment, like the video,
+
+81
+00:09:25,120 --> 00:09:30,440
+subscribe to the channel and open the companion cheat sheet and lab repository to run the queries
+
+82
+00:09:30,440 --> 00:09:33,340
+yourself. I will see you in lesson 28.

@@ -1,0 +1,493 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.760
+An analyst at HarborMart Retail joined two clean tables and reported $599,000
+
+00:00:05.760 --> 00:00:07.120
+in December revenue.
+
+00:00:07.960 --> 00:00:10.220
+The real number was $212,000.
+
+00:00:10.960 --> 00:00:12.080
+There was no syntax error.
+
+00:00:12.800 --> 00:00:13.320
+There was no crash.
+
+00:00:14.380 --> 00:00:18.620
+Just a silent join fan-out that nearly tripled revenue and more than doubled shipping fees.
+
+00:00:19.440 --> 00:00:22.480
+Welcome to Lesson 2 of Data Analysis 2027:
+
+00:00:23.320 --> 00:00:25.440
+SQL, Spreadsheets and AI.
+
+00:00:26.380 --> 00:00:27.460
+I'm Emmanuel Corels.
+
+00:00:28.000 --> 00:00:31.840
+Today we master the four structural foundations that keep every report honest:
+
+00:00:32.540 --> 00:00:35.820
+tables, keys, grain, and data types.
+
+00:00:36.660 --> 00:00:39.240
+We will break a real HarborMart Retail join on purpose,
+
+00:00:39.960 --> 00:00:42.120
+watch the numbers inflate right in front of us,
+
+00:00:42.120 --> 00:00:47.300
+and fix it cleanly in PostgreSQL 19 and DuckDB 2.0.1.
+
+00:00:47.800 --> 00:00:51.380
+Then we will expose silent spreadsheet data-type traps in LibreOffice Calc,
+
+00:00:51.380 --> 00:00:56.320
+and finish with a three-line production check you can run before every join or import.
+
+00:00:57.060 --> 00:00:58.900
+Before we touch a single line of SQL,
+
+00:00:59.760 --> 00:01:01.720
+think about a normal supermarket receipt.
+
+00:01:02.720 --> 00:01:06.500
+At the top is one receipt with one receipt number and one grand total:
+
+00:01:07.160 --> 00:01:07.740
+$48.
+
+00:01:08.640 --> 00:01:11.100
+Printed down the middle are four line items:
+
+00:01:11.940 --> 00:01:13.980
+milk, bread, coffee, and apples.
+
+00:01:14.960 --> 00:01:20.100
+Now ask yourself what happens if someone copies that $48 receipt total next to
+
+00:01:20.100 --> 00:01:22.420
+all four items, and then sums the column.
+
+00:01:23.260 --> 00:01:28.520
+Suddenly the spreadsheet says one shopper spent $192 on a
+
+00:01:28.520 --> 00:01:29.080
+$48 basket.
+
+00:01:29.840 --> 00:01:30.460
+Nothing crashed.
+
+00:01:31.240 --> 00:01:33.700
+The math in the SUM formula worked exactly as asked.
+
+00:01:34.360 --> 00:01:37.920
+The mistake was mixing two different grains: one row per receipt,
+
+00:01:37.920 --> 00:01:40.020
+and one row per item on that receipt.
+
+00:01:40.740 --> 00:01:44.620
+In data analysis, grain simply means what one single row represents.
+
+00:01:45.400 --> 00:01:48.300
+When you join a receipt-level table to an item-level table,
+
+00:01:48.300 --> 00:01:51.700
+every receipt row repeats once for every item in the basket.
+
+00:01:52.580 --> 00:01:54.720
+If you sum a receipt-level number after that join,
+
+00:01:55.200 --> 00:01:57.260
+you multiply reality by the basket size.
+
+00:01:57.959 --> 00:02:00.939
+Every reliable database table starts with two promises:
+
+00:02:01.799 --> 00:02:04.339
+a clear grain, and a key that enforces it.
+
+00:02:05.259 --> 00:02:07.739
+In our HarborMart Retail lab for Lesson 2,
+
+00:02:08.219 --> 00:02:09.039
+we have three tables.
+
+00:02:10.279 --> 00:02:15.539
+First, l02_customers: one row per customer, identified by the primary
+
+00:02:15.539 --> 00:02:17.239
+key customer_id.
+
+00:02:17.859 --> 00:02:23.299
+Second, l02_orders: one row per order receipt, identified by
+
+00:02:23.299 --> 00:02:28.619
+the primary key order_id, with customer_id as a foreign key pointing
+
+00:02:28.619 --> 00:02:29.359
+back to customers.
+
+00:02:30.139 --> 00:02:35.219
+Third, l02_order_items: one row per line item inside an order.
+
+00:02:35.879 --> 00:02:41.219
+It carries a surrogate primary key, order_item_id, plus a natural composite key on
+
+00:02:41.219 --> 00:02:45.679
+order_id and line_number together, so line two of the same order can never be
+
+00:02:45.679 --> 00:02:46.319
+inserted twice.
+
+00:02:47.099 --> 00:02:51.459
+Right beside keys sit data types, and three type mistakes break reports silently.
+
+00:02:52.199 --> 00:02:57.839
+First, storing codes like ZIP codes or SKU numbers as integers strips leading zeros:
+
+00:02:58.539 --> 00:03:01.179
+04102 becomes 4102.
+
+00:03:02.179 --> 00:03:07.399
+Second, storing money as binary floating point introduces tiny rounding errors instead
+
+00:03:07.399 --> 00:03:09.519
+of exact decimals like NUMERIC(12,2).
+
+00:03:10.439 --> 00:03:15.839
+Third, storing dates as ambiguous text like 03/04/2026 leaves
+
+00:03:15.839 --> 00:03:19.139
+people guessing whether that means March 4 or April 3,
+
+00:03:19.879 --> 00:03:22.059
+instead of unambiguous ISO year-month-day.
+
+00:03:22.552 --> 00:03:28.132
+Let's jump into our live PostgreSQL 19 terminal inside the harbormart-lab folder from
+
+00:03:28.132 --> 00:03:29.012
+the course repository.
+
+00:03:29.992 --> 00:03:34.072
+All Lesson 2 SQL scripts live in harbormart-lab/sql,
+
+00:03:34.552 --> 00:03:39.952
+starting with lesson02_setup.sql, which already loaded our three
+
+00:03:39.952 --> 00:03:41.392
+tables into the harbormart database.
+
+00:03:42.632 --> 00:03:48.892
+First, let's inspect the exact row counts and schema of l02_orders and l02_order_items.
+
+00:03:48.892 --> 00:03:53.572
+Notice that l02_orders has 1,000 rows, one per order,
+
+00:03:54.232 --> 00:03:59.572
+and l02_order_items has 2,400 rows, an average of 2.4 items
+
+00:03:59.572 --> 00:04:00.092
+per order.
+
+00:04:00.812 --> 00:04:04.752
+Now let's open lesson02_fanout_bug.sql.
+
+00:04:05.672 --> 00:04:09.492
+The first query reads directly from l02_orders at true order grain.
+
+00:04:10.232 --> 00:04:15.192
+The second query joins l02_orders directly to l02_order_items on order_id,
+
+00:04:15.192 --> 00:04:18.292
+and then sums order_shipping_fee and order_total.
+
+00:04:19.052 --> 00:04:21.812
+Pause and predict for 5 seconds before I run this query.
+
+00:04:22.652 --> 00:04:26.012
+When we join 1,000 orders to 2,400 order items,
+
+00:04:26.672 --> 00:04:30.292
+what will COUNT(*) return, and what will happen to SUM of order_total?
+
+00:04:31.072 --> 00:04:32.652
+Let's run it now with psql.
+
+00:04:33.352 --> 00:04:35.132
+Look at those two rows side by side.
+
+00:04:35.772 --> 00:04:39.272
+True order grain has 1,000 rows, 1,000 distinct orders,
+
+00:04:39.272 --> 00:04:45.072
+$12,006 in shipping, and $212,471 in revenue.
+
+00:04:46.052 --> 00:04:51.132
+The broken fan-out join returns 2,400 rows for the exact same 1,000 distinct orders.
+
+00:04:51.852 --> 00:04:55.532
+Shipping jumped to $28,710, more than double.
+
+00:04:56.152 --> 00:05:02.592
+And revenue exploded to $599,139, adding over $386,000
+
+00:05:02.592 --> 00:05:04.832
+of phantom sales with zero error message.
+
+00:05:05.691 --> 00:05:09.431
+So how do we fix a one-to-many join so it can never inflate an
+
+00:05:09.431 --> 00:05:10.311
+order-level metric?
+
+00:05:11.311 --> 00:05:14.451
+The rule is simple: match the grain before you join.
+
+00:05:15.411 --> 00:05:20.791
+Let's display lesson02_fanout_fix.sql from
+
+00:05:20.791 --> 00:05:22.591
+the harbormart-lab/sql folder.
+
+00:05:23.751 --> 00:05:26.491
+Instead of joining raw order items directly to orders,
+
+00:05:27.091 --> 00:05:31.931
+we wrap l02_order_items inside a Common Table Expression called order_lines_agg.
+
+00:05:32.571 --> 00:05:37.331
+Inside that CTE, we group by order_id, counting item lines,
+
+00:05:37.851 --> 00:05:41.551
+summing units sold, and summing line_total into merchandise_total.
+
+00:05:42.451 --> 00:05:46.931
+That reduces 2,400 item rows down to exactly 1,000 rows:
+
+00:05:47.511 --> 00:05:48.391
+one row per order.
+
+00:05:48.931 --> 00:05:51.871
+Now both sides of the join share the exact same grain,
+
+00:05:52.411 --> 00:05:55.571
+one row per order, so the join is strictly one-to-one.
+
+00:05:56.131 --> 00:06:02.331
+Let's run lesson02_fanout_fix.sql in PostgreSQL 19.
+
+00:06:03.271 --> 00:06:06.651
+Look at the verification columns: row count is 1,000,
+
+00:06:07.431 --> 00:06:10.971
+distinct orders is 1,000, total lines is still 2,400,
+
+00:06:11.991 --> 00:06:17.031
+shipping total is $12,006, merchandise total is $200,465,
+
+00:06:18.191 --> 00:06:21.191
+and revenue total is $212,471.
+
+00:06:22.411 --> 00:06:24.931
+Every single cent ties back to our control total.
+
+00:06:25.791 --> 00:06:29.411
+Silent data-type traps are just as dangerous inside spreadsheets.
+
+00:06:30.171 --> 00:06:36.871
+Here is the Lesson 2 workbook, harbormart_l02_types_trap.xlsx,
+
+00:06:36.871 --> 00:06:42.471
+located in harbormart-lab/workbooks, open in LibreOffice Calc.
+
+00:06:42.931 --> 00:06:44.591
+Start on the Broken Import tab.
+
+00:06:45.251 --> 00:06:50.491
+Look at columns B and C: our New England ZIP codes like 02138
+
+00:06:50.491 --> 00:06:55.811
+and 04102, and our SKU codes like 00819,
+
+00:06:55.811 --> 00:07:00.911
+were imported as plain numbers, so the spreadsheet quietly chopped off every leading zero.
+
+00:07:01.391 --> 00:07:07.211
+Look at column D: ambiguous slash dates like 03/04/2026
+
+00:07:07.211 --> 00:07:09.311
+sit right next to ISO dates.
+
+00:07:09.991 --> 00:07:14.431
+And now look at column E, Amount, and the SUM formula in cell E11.
+
+00:07:15.071 --> 00:07:20.771
+There are six orders totaling $4,250, yet SUM of E4 through E9
+
+00:07:20.771 --> 00:07:22.571
+reports only $1,850.
+
+00:07:23.471 --> 00:07:23.871
+Why?
+
+00:07:24.311 --> 00:07:27.091
+Because three of those amounts were imported as text strings,
+
+00:07:27.091 --> 00:07:31.531
+and spreadsheet SUM formulas silently skip text cells without throwing an error.
+
+00:07:32.231 --> 00:07:35.051
+That is $2,400 missing in plain sight.
+
+00:07:35.891 --> 00:07:37.631
+Now switch to the Clean Typed Sheet tab.
+
+00:07:38.211 --> 00:07:43.191
+ZIP and SKU columns are formatted explicitly as text so every leading zero survives.
+
+00:07:44.171 --> 00:07:46.751
+Dates use unambiguous ISO year-month-day format.
+
+00:07:46.751 --> 00:07:49.691
+All six amounts are true numeric currency values,
+
+00:07:50.391 --> 00:07:53.331
+so SUM of E4 through E9 matches $4,250,
+
+00:07:54.511 --> 00:07:57.831
+and COUNT equals 6, confirming zero hidden text cells.
+
+00:07:58.691 --> 00:08:03.971
+Now let's test those exact same data-type traps in DuckDB 2.0.1 using
+
+00:08:03.971 --> 00:08:09.131
+lesson02_types_duckdb.sql from the harbormart-lab/sql folder.
+
+00:08:10.191 --> 00:08:13.011
+First let's inspect the three short checks inside that file.
+
+00:08:13.831 --> 00:08:18.831
+Check one compares storing sku_code as an integer against preserving it as VARCHAR text.
+
+00:08:19.471 --> 00:08:24.851
+Check two tests binary floating point math, 0.1 plus 0.2 as DOUBLE,
+
+00:08:24.851 --> 00:08:27.531
+against exact DECIMAL(12,2).
+
+00:08:28.091 --> 00:08:33.511
+Check three runs our three-line grain and control-total audit directly over the orders CSV file.
+
+00:08:34.151 --> 00:08:37.261
+Let's execute the file in DuckDB 2.0.1.
+
+00:08:37.271 --> 00:08:43.571
+In the first result table, storing SKU codes as INTEGER turns 00450 into
+
+00:08:43.571 --> 00:08:49.591
+450 and 07712 into 7712, breaking
+
+00:08:49.591 --> 00:08:51.851
+joins against text product catalogs.
+
+00:08:51.851 --> 00:08:54.451
+Keeping them as VARCHAR preserves every leading zero.
+
+00:08:55.111 --> 00:09:03.651
+In the second result table, binary DOUBLE says 0.1 plus 0.2 equals 0.30000000000000004,
+
+00:09:04.051 --> 00:09:06.851
+so the equality check against 0.3 returns false.
+
+00:09:06.851 --> 00:09:11.171
+DECIMAL(12,2) returns exact 0.30 and true.
+
+00:09:11.751 --> 00:09:15.571
+And in the third table, our three-line audit confirms 1,000 rows,
+
+00:09:16.091 --> 00:09:21.311
+1,000 distinct orders, and $212,471 in exact
+
+00:09:21.311 --> 00:09:22.311
+control revenue.
+
+00:09:22.970 --> 00:09:25.490
+Here is your 30-second production reality check.
+
+00:09:26.370 --> 00:09:31.810
+In real company warehouses, broken joins and bad data types almost never throw an error.
+
+00:09:32.770 --> 00:09:37.270
+Your SQL query runs in 200 milliseconds, your dashboard turns green,
+
+00:09:38.010 --> 00:09:41.130
+and an executive makes a budget decision on inflated numbers.
+
+00:09:42.150 --> 00:09:46.290
+Build one unbreakable habit: before and after every join or file import,
+
+00:09:46.830 --> 00:09:51.110
+run the three-line audit — row count, distinct primary-key count,
+
+00:09:51.670 --> 00:09:53.030
+and one metric control total.
+
+00:09:53.870 --> 00:09:57.290
+If row count jumps above distinct keys, you have a fan-out.
+
+00:09:57.990 --> 00:10:00.290
+If the control total shifts by even one cent,
+
+00:10:00.870 --> 00:10:04.470
+stop and inspect the grain and data types before anyone sees the chart.
+
+00:10:05.009 --> 00:10:07.369
+Let's recap what you mastered in Lesson 2.
+
+00:10:08.529 --> 00:10:11.429
+First, grain defines what one single row represents,
+
+00:10:12.289 --> 00:10:15.909
+just like a supermarket receipt versus the line items printed on it.
+
+00:10:17.149 --> 00:10:22.629
+Second, primary keys, foreign keys, and composite keys enforce that grain across tables.
+
+00:10:23.829 --> 00:10:29.249
+Third, never sum parent-table metrics after a one-to-many join — aggregate the child
+
+00:10:29.249 --> 00:10:31.789
+table to the parent grain in a CTE first.
+
+00:10:31.789 --> 00:10:36.769
+Fourth, protect your data types: store IDs and codes as text,
+
+00:10:37.349 --> 00:10:42.269
+currency as exact NUMERIC or DECIMAL, and dates in ISO year-month-day format,
+
+00:10:43.069 --> 00:10:44.929
+and verify spreadsheet sums with COUNT.
+
+00:10:46.009 --> 00:10:50.669
+Grab the one-page Lesson 2 Cheat Sheet PDF and try the channel-grain mini-challenge in
+
+00:10:50.669 --> 00:10:51.369
+your course resources.
+
+00:10:52.309 --> 00:10:57.189
+In Lesson 3, we build your complete modern analyst workspace so every tool works
+
+00:10:57.189 --> 00:10:57.889
+together smoothly.
+
+00:10:58.729 --> 00:10:59.829
+I'm Emmanuel Corels.
+
+00:11:00.249 --> 00:11:02.629
+Thank you for watching, and I'll see you in the next lesson.

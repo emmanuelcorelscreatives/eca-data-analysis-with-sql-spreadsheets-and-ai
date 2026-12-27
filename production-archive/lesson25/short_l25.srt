@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:01,340
+Why wait to load huge
+
+2
+00:00:01,340 --> 00:00:02,620
+CSV files into a
+
+3
+00:00:02,620 --> 00:00:04,280
+database when DuckDB
+
+4
+00:00:04,280 --> 00:00:05,400
+queries them in place?
+
+5
+00:00:06,300 --> 00:00:06,820
+Even better,
+
+6
+00:00:07,540 --> 00:00:08,347
+converting 50,000
+
+7
+00:00:08,347 --> 00:00:10,333
+HarborMart rows to ZSTD
+
+8
+00:00:10,333 --> 00:00:12,820
+Parquet shrinks 4.8
+
+9
+00:00:12,820 --> 00:00:14,440
+megabytes down to 92
+
+10
+00:00:14,440 --> 00:00:15,040
+kilobytes!
+
+11
+00:00:15,960 --> 00:00:16,760
+Here is the rule from
+
+12
+00:00:16,760 --> 00:00:17,820
+Emmanuel Corels:
+
+13
+00:00:18,500 --> 00:00:19,400
+always run DESCRIBE,
+
+14
+00:00:20,400 --> 00:00:21,340
+override CSV money
+
+15
+00:00:21,340 --> 00:00:23,600
+columns to DECIMAL and
+
+16
+00:00:23,600 --> 00:00:24,700
+reconcile your Parquet
+
+17
+00:00:24,700 --> 00:00:25,560
+totals against
+
+18
+00:00:25,560 --> 00:00:27,460
+PostgreSQL 19 with zero
+
+19
+00:00:27,460 --> 00:00:29,200
+variance, watch Lesson
+
+20
+00:00:29,200 --> 00:00:29,660
+25.

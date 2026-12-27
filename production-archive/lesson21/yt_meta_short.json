@@ -1,0 +1,15 @@
+{
+  "title": "SQL UNION Silently Dropped $3,147! Use UNION ALL & EXISTS (2027) #sql",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nSQL UNION silently dropped 27 orders and $3,147.95 of revenue! Use UNION ALL to preserve every row, EXISTS instead of NOT IN to dodge NULL traps, and SQL Views to share clean logic.\n\nFrom Stage 6, Lesson 21 of Data Analysis 2027 (PostgreSQL 19 & DuckDB 2.0.1 LTS).\n\n#sql #postgresql #duckdb #dataanalytics #dataanalysis2027\n",
+  "tags": [
+    "SQL",
+    "PostgreSQL",
+    "DuckDB",
+    "SQL CTE",
+    "UNION ALL",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

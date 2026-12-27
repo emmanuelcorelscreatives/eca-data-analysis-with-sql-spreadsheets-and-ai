@@ -1,0 +1,26 @@
+{
+  "title": "Data Analysis 2027 — Lesson 8: Essential Formulas, Lookups & Dynamic Arrays for Analysis",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 8 closes Stage 2, Spreadsheet Foundations & Clean Data Models, of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels opens a real-world HarborMart Q4 multi-table workbook (234 reconciled clean orders worth $40,495.24 from Lesson 7, paired with an unsorted 12-SKU catalog and regional targets) where classic VLOOKUP fails three ways at once: inserting supplier_code shifts hardcoded column 3, approximate match (TRUE) silently returns wrong unit costs on unsorted SKUs, and 3 retired promo orders (SKU-LEGACY-99) poison Total COGS and Total Gross Margin into #N/A.\n\nYou will learn:\n- Why classic VLOOKUP silently corrupts financial models (column drift, unsorted approximate match, #N/A SUM poisoning)\n- Building bulletproof XLOOKUP enrichment with direct return ranges, exact match (0), and explicit UNMAPPED_SKU / 0 fallbacks\n- Multi-criteria SUMIFS, COUNTIFS, and AVERAGEIFS KPI matrices across Region and Category by Channel with $0.00 variance controls\n- Live Dynamic Arrays in LibreOffice Calc 26.8.3.1: SORT(UNIQUE(...)), FILTER exception queues (3 rows), and SORT(FILTER(...)) high-value leaderboards (11 rows)\n- Penny-exact SQL parity in DuckDB 2.0.1 LTS (LEFT JOIN + COALESCE, GROUP BY, SUM FILTER WHERE, ORDER BY) verified by verify_lesson08.py\n- A 30-second Production Reality Check on zero-fallback margin traps, full-column SUMIFS scaling, and #SPILL! protection\n\nCourse resources for this lesson are in stages/stage-02/lesson-08/.\n\n0:00 3 unmapped SKUs crashed Q4 Gross Margin to #N/A\n0:54 Barcode scanner desk vs. counting shelves\n1:43 Course resources & multi-table HarborMart inspection\n2:58 Failure-first: 3 ways VLOOKUP breaks in Calc\n4:05 Clean 6-tab workbook: XLOOKUP, KPI Matrix & Dynamic Arrays\n6:26 DuckDB 2.0.1 LTS SQL parity & automated cross-check\n8:00 30-second Production Reality Check\n8:53 Stage 2 finale recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "XLOOKUP",
+    "VLOOKUP",
+    "Dynamic Arrays",
+    "SUMIFS",
+    "UNIQUE SORT FILTER",
+    "LibreOffice Calc",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson08.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhich VLOOKUP bug has bitten you in real work — shifted column index, unsorted approximate match, or #N/A poisoning a total?",
+  "video": "lesson08_4k.mp4",
+  "tags_chars": 118
+}

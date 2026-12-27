@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 25: Querying CSV, JSON & Parquet Directly with DuckDB 2.0 (2027)",
+  "udemy_section_title": "Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment",
+  "description": "Kick off Stage 7 by querying real HarborMart CSV, nested NDJSON, and ZSTD Parquet files directly in place with DuckDB 2.0.1 LTS. Learn line by line how read_csv, read_json, and read_parquet infer types, how to override CSV DOUBLE with exact DECIMAL(10,2), why columnar Parquet is 52x smaller and skips unused columns, and how to validate $0.00 variance against PostgreSQL 19.",
+  "resources": [
+    "Lesson_25_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson25.vtt"
+  ]
+}

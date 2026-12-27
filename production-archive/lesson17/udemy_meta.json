@@ -1,0 +1,12 @@
+{
+  "title": "Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & FILTER (2027)",
+  "section": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "udemy_section_title": "Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation",
+  "free_preview": false,
+  "lecture": 17,
+  "downloadable_resources": [
+    "Lesson_17_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson17.vtt",
+  "description": "Stage 5, Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & Conditional Aggregation (FILTER) in PostgreSQL 19. Group HarborMart orders (249 orders, $45,095.24) into 6 region rows, see the GROUP BY error when a selected column is not grouped, compare region grain with region-and-channel grain (19 rows), separate WHERE row filters from HAVING group filters, and use FILTER to count paid and zero-dollar orders without dropping a region. Verify $0.00 parity in DuckDB 2.0.1 LTS. Includes the channel HAVING and FILTER mini-challenge and 1-page Lesson 17 Cheat Sheet PDF."
+}

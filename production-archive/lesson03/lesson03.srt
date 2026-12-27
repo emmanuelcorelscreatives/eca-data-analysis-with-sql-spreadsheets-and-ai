@@ -1,0 +1,707 @@
+1
+00:00:00,000 --> 00:00:04,660
+A brand-new analyst opens a terminal and runs the first HarborMart query of the
+
+2
+00:00:04,660 --> 00:00:05,060
+day.
+
+3
+00:00:05,640 --> 00:00:06,420
+Connection refused.
+
+4
+00:00:07,380 --> 00:00:12,060
+They try again, and PostgreSQL answers that the database does not exist.
+
+5
+00:00:13,200 --> 00:00:15,960
+Then DuckDB says no files found that match raw/orders.csv,
+
+6
+00:00:17,460 --> 00:00:20,500
+because the terminal was sitting in the wrong folder.
+
+7
+00:00:21,360 --> 00:00:23,920
+Three errors, and not one of them is about SQL.
+
+8
+00:00:24,920 --> 00:00:25,740
+The data was fine.
+
+9
+00:00:26,150 --> 00:00:27,900
+The workspace was never set up.
+
+10
+00:00:28,620 --> 00:00:31,760
+Welcome to Lesson 3 of Data Analysis 2027:
+
+11
+00:00:32,420 --> 00:00:34,460
+SQL, Spreadsheets and AI.
+
+12
+00:00:35,240 --> 00:00:36,460
+I'm Emmanuel Corels.
+
+13
+00:00:37,000 --> 00:00:39,540
+Today we build one clean 2027 analysis workspace:
+
+14
+00:00:40,280 --> 00:00:45,880
+PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice
+
+15
+00:00:45,880 --> 00:00:49,140
+Calc or Google Sheets, wired to one folder layout:
+
+16
+00:00:49,740 --> 00:00:52,380
+raw, working, sql, and outputs.
+
+17
+00:00:53,420 --> 00:00:57,240
+By the end, all three tools will agree on the same HarborMart control total,
+
+18
+00:00:57,240 --> 00:00:58,200
+to the cent.
+
+19
+00:00:58,993 --> 00:01:02,133
+Think about a professional chef's kitchen before the dinner rush.
+
+20
+00:01:02,973 --> 00:01:04,513
+Everything already has its place.
+
+21
+00:01:05,213 --> 00:01:06,993
+Chefs call that mise en place.
+
+22
+00:01:07,873 --> 00:01:11,333
+In cold storage, the delivered ingredients stay sealed and untouched.
+
+23
+00:01:12,253 --> 00:01:15,653
+That is our raw folder: the original HarborMart files,
+
+24
+00:01:16,173 --> 00:01:18,033
+kept read-only, never edited.
+
+25
+00:01:19,033 --> 00:01:22,173
+On the prep counter, the chef chops copies of those ingredients.
+
+26
+00:01:23,113 --> 00:01:26,513
+That is our working folder, where every change happens on a copy.
+
+27
+00:01:27,203 --> 00:01:31,273
+The heavy commercial stove is PostgreSQL 19: powerful,
+
+28
+00:01:31,853 --> 00:01:35,853
+shared by the whole kitchen team, and the right place for relational tables that
+
+29
+00:01:35,853 --> 00:01:37,113
+many people query together.
+
+30
+00:01:37,953 --> 00:01:41,513
+The high-speed countertop blender is DuckDB 2.0 LTS:
+
+31
+00:01:42,193 --> 00:01:46,213
+it sits right on your own counter and blends a raw CSV or Parquet
+
+32
+00:01:46,213 --> 00:01:48,813
+file instantly, with zero loading step.
+
+33
+00:01:49,233 --> 00:01:52,593
+And the plating pass is LibreOffice Calc or Google Sheets,
+
+34
+00:01:52,953 --> 00:01:55,373
+where finished numbers are arranged for stakeholder review.
+
+35
+00:01:55,373 --> 00:02:00,033
+The recipes, written down and repeatable, live in the sql folder,
+
+36
+00:02:00,633 --> 00:02:02,433
+and the finished plates leave through outputs.
+
+37
+00:02:03,233 --> 00:02:06,993
+When every station has one job, nobody grabs the wrong pan mid-service.
+
+38
+00:02:07,912 --> 00:02:12,672
+Before we install or open anything, let's see exactly where each tool comes from.
+
+39
+00:02:13,532 --> 00:02:19,272
+Here is the official PostgreSQL download page, at postgresql.org/download.
+
+40
+00:02:19,972 --> 00:02:23,912
+Pick your operating system to see the PostgreSQL 19 installers.
+
+41
+00:02:24,412 --> 00:02:31,012
+Next, the official DuckDB installation page, at duckdb.org/docs/installation.
+
+42
+00:02:31,012 --> 00:02:34,712
+And here is the official LibreOffice download page,
+
+43
+00:02:34,712 --> 00:02:39,612
+at libreoffice.org/download, for the spreadsheet side of the workspace.
+
+44
+00:02:40,632 --> 00:02:44,652
+If your team uses Google Sheets instead, the same workbook discipline applies.
+
+45
+00:02:45,352 --> 00:02:47,332
+On this lab machine they are already installed,
+
+46
+00:02:47,332 --> 00:02:49,152
+and we will verify them live.
+
+47
+00:02:50,012 --> 00:02:54,292
+All of the HarborMart Retail starter scripts and datasets for this lesson live in
+
+48
+00:02:54,292 --> 00:02:58,472
+your course's downloadable resources, inside stages, stage 01,
+
+49
+00:02:58,892 --> 00:02:59,632
+lesson 03.
+
+50
+00:02:59,632 --> 00:03:04,372
+That folder already contains raw, working, sql, and outputs,
+
+51
+00:03:04,372 --> 00:03:06,252
+plus the workspace workbook.
+
+52
+00:03:06,905 --> 00:03:09,485
+Let's start with the broken workspace, on purpose.
+
+53
+00:03:10,405 --> 00:03:12,905
+Right now the prompt is sitting in the tmp folder,
+
+54
+00:03:13,425 --> 00:03:14,865
+not inside our lesson workspace.
+
+55
+00:03:15,785 --> 00:03:18,085
+First, a connection aimed at the wrong port:
+
+56
+00:03:18,645 --> 00:03:24,405
+psql, host 127.0.0.1, port 5433,
+
+57
+00:03:25,205 --> 00:03:26,385
+database harbormart.
+
+58
+00:03:26,745 --> 00:03:27,685
+Connection refused.
+
+59
+00:03:28,685 --> 00:03:30,665
+Nothing is listening on port 5433.
+
+60
+00:03:31,365 --> 00:03:34,185
+Next, the right server but the wrong database name:
+
+61
+00:03:35,045 --> 00:03:38,285
+psql, database harbormart_retail.
+
+62
+00:03:38,905 --> 00:03:42,145
+FATAL: database harbormart retail does not exist.
+
+63
+00:03:42,945 --> 00:03:47,145
+Now DuckDB, still from the tmp folder: select count star,
+
+64
+00:03:47,685 --> 00:03:53,185
+and the rounded sum of order total, from read csv auto of raw/orders.csv.
+
+65
+00:03:53,945 --> 00:03:58,385
+IO Error: no files found that match the pattern raw/orders.csv.
+
+66
+00:03:59,145 --> 00:04:02,685
+The relative path is correct, but only from inside the lesson folder.
+
+67
+00:04:02,685 --> 00:04:05,645
+So let's move into the lesson workspace with cd,
+
+68
+00:04:06,225 --> 00:04:07,125
+and list what is inside.
+
+69
+00:04:07,945 --> 00:04:12,285
+There they are: raw, working, sql, outputs, and workbooks.
+
+70
+00:04:12,925 --> 00:04:14,485
+Pause and predict for five seconds.
+
+71
+00:04:15,185 --> 00:04:17,585
+If I run that exact same DuckDB query again,
+
+72
+00:04:18,045 --> 00:04:20,805
+now from inside the lesson folder, what will it return?
+
+73
+00:04:25,085 --> 00:04:25,765
+Let's run it.
+
+74
+00:04:26,305 --> 00:04:30,074
+One thousand order rows, and a control total of two hundred twelve thousand four
+
+75
+00:04:30,074 --> 00:04:31,025
+hundred seventy-one dollars.
+
+76
+00:04:32,145 --> 00:04:33,965
+Same query, same file name.
+
+77
+00:04:33,965 --> 00:04:37,005
+The only thing that changed was the folder we ran it from.
+
+78
+00:04:37,657 --> 00:04:42,697
+Now let's verify PostgreSQL 19 properly, from inside the lesson workspace.
+
+79
+00:04:43,817 --> 00:04:46,757
+First, psql --version.
+
+80
+00:04:47,537 --> 00:04:51,417
+It reports psql, PostgreSQL 19.0.
+
+81
+00:04:51,937 --> 00:04:55,317
+Next, the setup script from your downloadable resources,
+
+82
+00:04:55,857 --> 00:04:56,417
+sql/lesson03_setup.sql.
+
+83
+00:05:01,277 --> 00:05:04,977
+It builds a clean lesson03 schema inside harbormart,
+
+84
+00:05:04,977 --> 00:05:09,137
+defines customers, orders, and order items with keys,
+
+85
+00:05:09,137 --> 00:05:12,917
+and loads the three raw CSV files as UTF-8.
+
+86
+00:05:13,557 --> 00:05:14,997
+Let's run it with psql.
+
+87
+00:05:15,717 --> 00:05:18,277
+It reports copy two fifty, copy one thousand,
+
+88
+00:05:19,137 --> 00:05:20,577
+and copy two thousand four hundred.
+
+89
+00:05:21,137 --> 00:05:24,057
+The row counts confirm it: customers, two hundred fifty.
+
+90
+00:05:25,197 --> 00:05:27,337
+Order items, two thousand four hundred.
+
+91
+00:05:28,277 --> 00:05:28,757
+Orders, one thousand.
+
+92
+00:05:29,697 --> 00:05:32,117
+Now let's check our clean psql settings file,
+
+93
+00:05:32,117 --> 00:05:32,977
+sql/psqlrc.
+
+94
+00:05:35,397 --> 00:05:38,657
+It displays nulls clearly, keeps the row-count footer on,
+
+95
+00:05:39,037 --> 00:05:40,857
+and sets search path to lesson03.
+
+96
+00:05:41,557 --> 00:05:46,357
+Connecting with that settings file and running \dt lists exactly three tables:
+
+97
+00:05:46,897 --> 00:05:49,117
+customers, order items, and orders.
+
+98
+00:05:49,897 --> 00:05:52,137
+Finally, the smoke test, sql/lesson03_smoke_test.sql.
+
+99
+00:05:52,137 --> 00:05:57,437
+One thousand order
+
+100
+00:05:57,437 --> 00:06:04,517
+rows, one thousand distinct orders, and a control total of 212,471.00.
+
+101
+00:06:05,117 --> 00:06:08,497
+PostgreSQL 19 is connected, loaded, and verified.
+
+102
+00:06:09,277 --> 00:06:15,417
+Now the high-speed blender: DuckDB 2.0.1 LTS, running
+
+103
+00:06:15,417 --> 00:06:17,137
+locally with no server at all.
+
+104
+00:06:18,477 --> 00:06:20,997
+First, duckdb --version.
+
+105
+00:06:21,697 --> 00:06:27,257
+It reports v2.0.1, Cyanoptera, our 2.0 LTS release.
+
+106
+00:06:28,157 --> 00:06:29,317
+Let's open sql/lesson03_duckdb_check.sql.
+
+107
+00:06:33,737 --> 00:06:39,277
+The first query reads raw/orders.csv directly with
+
+108
+00:06:39,277 --> 00:06:40,417
+read csv auto.
+
+109
+00:06:41,417 --> 00:06:43,577
+There is no import step and no ETL:
+
+110
+00:06:44,097 --> 00:06:46,697
+DuckDB queries the CSV file in place.
+
+111
+00:06:47,577 --> 00:06:52,997
+The next two statements export a channel summary CSV and a control-total Parquet file
+
+112
+00:06:52,997 --> 00:06:53,617
+into outputs.
+
+113
+00:06:54,377 --> 00:06:55,377
+Let's run the file.
+
+114
+00:06:56,157 --> 00:06:58,497
+The first result shows one thousand order rows,
+
+115
+00:06:59,217 --> 00:07:05,417
+one thousand distinct orders, and control total 212,471.00,
+
+116
+00:07:05,417 --> 00:07:08,277
+exactly the same as PostgreSQL 19.
+
+117
+00:07:09,017 --> 00:07:10,477
+Now let's list outputs.
+
+118
+00:07:11,297 --> 00:07:18,497
+There is lesson03_channel_check.csv, and lesson03_control_total.parquet.
+
+119
+00:07:19,037 --> 00:07:20,617
+Let's display the channel check.
+
+120
+00:07:21,157 --> 00:07:22,177
+It lists three sales channels.
+
+121
+00:07:22,837 --> 00:07:28,237
+The App channel has 333 orders, totaling 72,529
+
+122
+00:07:28,237 --> 00:07:28,637
+dollars.
+
+123
+00:07:28,637 --> 00:07:34,657
+The Store channel has 333 orders, totaling 65,934
+
+124
+00:07:34,657 --> 00:07:35,277
+dollars.
+
+125
+00:07:35,897 --> 00:07:40,957
+The Web channel has 334 orders, totaling 74,008 dollars.
+
+126
+00:07:41,377 --> 00:07:44,257
+And let's read the Parquet file back: 1000 rows,
+
+127
+00:07:44,257 --> 00:07:47,977
+212,471.00.
+
+128
+00:07:47,977 --> 00:07:50,897
+Our raw files were only read, never changed.
+
+129
+00:07:51,476 --> 00:07:56,796
+Now the plating pass: the spreadsheet workspace, open in LibreOffice Calc.
+
+130
+00:07:57,376 --> 00:08:02,956
+This is harbormart_l03_workspace.xlsx, from the workbooks
+
+131
+00:08:02,956 --> 00:08:04,396
+folder in your lesson resources.
+
+132
+00:08:05,496 --> 00:08:07,016
+Start on the Start Here tab.
+
+133
+00:08:07,796 --> 00:08:11,916
+It lays out the four folders: raw is read-only and never edited,
+
+134
+00:08:12,716 --> 00:08:14,876
+working holds the copies you are allowed to change,
+
+135
+00:08:15,996 --> 00:08:20,096
+sql holds the versioned scripts, and outputs holds results you can regenerate.
+
+136
+00:08:20,096 --> 00:08:25,676
+It also records the import rule: character set Unicode UTF-8,
+
+137
+00:08:25,676 --> 00:08:27,156
+separated by comma.
+
+138
+00:08:28,036 --> 00:08:29,436
+Next, the raw orders tab.
+
+139
+00:08:29,996 --> 00:08:33,316
+This sheet is protected, so Calc treats it as read-only.
+
+140
+00:08:33,896 --> 00:08:35,816
+Try to type here, and it refuses.
+
+141
+00:08:36,676 --> 00:08:39,556
+That is the discipline: never overwrite the raw data.
+
+142
+00:08:40,396 --> 00:08:43,316
+The working orders tab is the copy where analysis happens.
+
+143
+00:08:44,016 --> 00:08:45,916
+Finally, the Control Check tab.
+
+144
+00:08:45,916 --> 00:08:52,622
+PostgreSQL 19 reports 1,000 orders and 212,471.00.
+
+145
+00:08:52,622 --> 00:08:59,656
+DuckDB 2.0.1 reports one thousand orders, and 212,471.00.
+
+146
+00:09:00,716 --> 00:09:04,256
+And the Calc formulas, COUNT A and SUM over working orders,
+
+147
+00:09:04,716 --> 00:09:10,016
+return one thousand orders, and 212,471.00, with YES,
+
+148
+00:09:10,616 --> 00:09:11,176
+ties to the cent.
+
+149
+00:09:12,036 --> 00:09:14,516
+The read-only raw orders sheet ties to the same total.
+
+150
+00:09:14,516 --> 00:09:16,656
+Three tools, one number.
+
+151
+00:09:17,349 --> 00:09:19,849
+Here is your thirty-second production reality check.
+
+152
+00:09:20,849 --> 00:09:25,409
+On a real analytics team, workspace hygiene keeps everyone's numbers comparable.
+
+153
+00:09:26,409 --> 00:09:30,609
+Pin your tool versions, so a surprise upgrade does not change a result overnight.
+
+154
+00:09:31,769 --> 00:09:36,649
+Keep secrets like database passwords in a .env file that is never committed to
+
+155
+00:09:36,649 --> 00:09:37,269
+version control.
+
+156
+00:09:38,689 --> 00:09:42,249
+Query a read-only replica or a shared warehouse for production data,
+
+157
+00:09:42,249 --> 00:09:46,529
+and use a local DuckDB sandbox for fast experiments on files.
+
+158
+00:09:47,449 --> 00:09:52,129
+And keep one reproducible verification script, like verify_workspace.sh,
+
+159
+00:09:52,129 --> 00:09:57,369
+that checks the folders, the versions, and the control total before anyone trusts the
+
+160
+00:09:57,369 --> 00:09:57,769
+report.
+
+161
+00:09:58,421 --> 00:10:00,521
+Let's recap what you built in Lesson 3.
+
+162
+00:10:01,021 --> 00:10:04,821
+First, most first-day errors come from an unconfigured workspace:
+
+163
+00:10:05,541 --> 00:10:08,601
+the wrong port, the wrong database, or the wrong folder.
+
+164
+00:10:09,501 --> 00:10:13,161
+Second, keep one predictable layout: raw stays untouched,
+
+165
+00:10:14,161 --> 00:10:17,481
+working holds your copies, sql holds repeatable scripts,
+
+166
+00:10:17,481 --> 00:10:19,361
+and outputs holds results.
+
+167
+00:10:20,421 --> 00:10:25,881
+Third, verify PostgreSQL 19 with its version, the clean lesson03 schema,
+
+168
+00:10:27,021 --> 00:10:28,681
+\dt, and the smoke test.
+
+169
+00:10:29,261 --> 00:10:34,781
+Fourth, let DuckDB 2.0.1 query raw CSV files directly and
+
+170
+00:10:34,781 --> 00:10:36,401
+export clean checks into outputs.
+
+171
+00:10:37,341 --> 00:10:40,461
+Fifth, keep raw sheets read-only in LibreOffice Calc,
+
+172
+00:10:40,461 --> 00:10:45,161
+and confirm every tool agrees on 212,471.00 to the cent.
+
+173
+00:10:46,201 --> 00:10:48,801
+Grab the one-page Lesson 3 Cheat Sheet from your course resources.
+
+174
+00:10:49,641 --> 00:10:52,941
+In Lesson 4, we start querying this workspace with SELECT,
+
+175
+00:10:53,541 --> 00:10:54,441
+filters, and sorting.
+
+176
+00:10:55,301 --> 00:10:56,341
+I'm Emmanuel Corels.
+
+177
+00:10:56,741 --> 00:10:59,101
+Thank you for watching, and I'll see you in the next lesson.

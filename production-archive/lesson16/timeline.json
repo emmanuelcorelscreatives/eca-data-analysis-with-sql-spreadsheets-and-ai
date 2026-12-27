@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson16/audio/lesson16_master.wav",
+  "audio_dur": 460.7413,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson16/lesson16_4k.mp4",
+  "master": null,
+  "total_frames": 13822,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 460.7333,
+      "frames": 13822
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 35.78,
+      "frame_start": 0,
+      "frame_end": 1073,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "your regional revenue"
+    },
+    {
+      "idx": 1,
+      "start": 35.78,
+      "end": 88.0,
+      "frame_start": 1073,
+      "frame_end": 2640,
+      "placed_start": 35.7667,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "before we type"
+    },
+    {
+      "idx": 2,
+      "start": 88.0,
+      "end": 166.7,
+      "frame_start": 2640,
+      "frame_end": 5001,
+      "placed_start": 88.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 166.7,
+      "end": 245.52,
+      "frame_start": 5001,
+      "frame_end": 7366,
+      "placed_start": 166.7,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next the dates"
+    },
+    {
+      "idx": 4,
+      "start": 245.52,
+      "end": 301.62,
+      "frame_start": 7366,
+      "frame_end": 9049,
+      "placed_start": 245.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 301.62,
+      "end": 366.58,
+      "frame_start": 9049,
+      "frame_end": 10997,
+      "placed_start": 301.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "before we trust"
+    },
+    {
+      "idx": 6,
+      "start": 366.58,
+      "end": 421.36,
+      "frame_start": 10997,
+      "frame_end": 12641,
+      "placed_start": 366.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "is your 30"
+    },
+    {
+      "idx": 7,
+      "start": 421.36,
+      "end": 460.741,
+      "frame_start": 12641,
+      "frame_end": 13822,
+      "placed_start": 421.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson16/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap you"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 2,
+    "normalized_beats": 5,
+    "encoded_frames": 8608,
+    "copied_frames": 5214
+  }
+}

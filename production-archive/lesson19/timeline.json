@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson19/audio/lesson19_master.wav",
+  "audio_dur": 399.9543,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson19/lesson19_4k.mp4",
+  "master": null,
+  "total_frames": 11999,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 399.9667,
+      "frames": 11999
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 43.1,
+      "frame_start": 0,
+      "frame_end": 1293,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "habo marts control"
+    },
+    {
+      "idx": 1,
+      "start": 43.1,
+      "end": 83.78,
+      "frame_start": 1293,
+      "frame_end": 2513,
+      "placed_start": 43.1,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "picture an event"
+    },
+    {
+      "idx": 2,
+      "start": 83.78,
+      "end": 146.24,
+      "frame_start": 2513,
+      "frame_end": 4387,
+      "placed_start": 83.7667,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 146.24,
+      "end": 200.82,
+      "frame_start": 4387,
+      "frame_end": 6025,
+      "placed_start": 146.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next failure first"
+    },
+    {
+      "idx": 4,
+      "start": 200.82,
+      "end": 247.68,
+      "frame_start": 6025,
+      "frame_end": 7430,
+      "placed_start": 200.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 247.68,
+      "end": 310.06,
+      "frame_start": 7430,
+      "frame_end": 9302,
+      "placed_start": 247.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "before trusting any"
+    },
+    {
+      "idx": 6,
+      "start": 310.06,
+      "end": 362.98,
+      "frame_start": 9302,
+      "frame_end": 10889,
+      "placed_start": 310.0667,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here is your"
+    },
+    {
+      "idx": 7,
+      "start": 362.98,
+      "end": 399.954,
+      "frame_start": 10889,
+      "frame_end": 11999,
+      "placed_start": 362.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson19/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "recap you saw"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 1,
+    "normalized_beats": 6,
+    "encoded_frames": 7046,
+    "copied_frames": 4953
+  }
+}

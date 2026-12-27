@@ -1,0 +1,47 @@
+{
+  "lesson": 16,
+  "title": "Text Cleaning, Timestamps & Reporting Period Buckets (DATE_TRUNC, EXTRACT)",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: Nineteen Region Labels From Six Regions",
+      "text": "Your regional revenue report should show six HarborMart regions. Instead, PostgreSQL nineteen prints nineteen separate region labels, and West alone appears as West, west with spaces, and WEST. The dollars are all still there, but the labels are dirty, so every group is split. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage four, Lesson sixteen, the Stage four finale, you will clean text, parse timestamps, and build reporting period buckets with DATE TRUNC and EXTRACT."
+    },
+    {
+      "id": "s02",
+      "title": "Laundry Labels, Calendar Stamps & Filing Drawers",
+      "text": "Before we type SQL, picture a mailroom. First, incoming envelopes arrive with smudged, padded, and differently capitalized labels. A clerk trims the edges and writes each label in one consistent style before sorting. That is TRIM removing stray spaces, and INITCAP or a LOWER comparison giving every region one spelling. Second, dates arrive written three ways: year-month-day, month slash day slash year, and day dash month name dash year. A date stamp converts each format into one real calendar date. Third, filing drawers hold one month or one quarter each. DATE TRUNC drops every order onto the first day of its month or quarter, and EXTRACT pulls out the year, quarter, hour, or weekday number you need for the report."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Dirty Labels, TRIM, INITCAP & Channel Aliases",
+      "text": "Let's open our live PostgreSQL nineteen terminal inside the lesson sixteen folder from the course resources. First we run zero one setup text time schema dot SQL. It loads the clean HarborMart orders, two hundred forty nine rows and the exact forty five thousand ninety five dollars and twenty four cents control total, plus the messy raw order feed with the same two hundred forty nine rows. Now the failure first. Grouping the raw region text produces nineteen labels. West is split across West, padded west, and WEST, and the ten blank regions sit apart. Watch the fix: TRIM strips the spaces, INITCAP writes one capital style, and NULLIF plus COALESCE labels the blanks Unassigned. The cleaned rollup matches the known regions: West sixty seven orders and fourteen thousand one hundred seventy seven dollars and forty cents, North fifty two orders, South fifty nine, East fifty three, Southwest eight, and Unassigned ten orders and seven hundred ninety six dollars and seventy three cents. Channel aliases clean the same way. LOWER of TRIM maps online, store, b2b direct, and the short alias direct onto three channels: Online one hundred thirty two, Store eighty nine, and B2B Direct twenty eight."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Mixed Date Text, Timestamps & DATE_TRUNC Months",
+      "text": "Next, the dates. The raw feed stores the same calendar day in three text formats. If you sort that text alphabetically, day-month-name values such as zero one dash Nov dash twenty twenty six rise to the top, so the order is spelling, not time. We parse each pattern. ISO text casts straight to DATE. Slash dates use TO DATE with month slash day slash year. Day-month-name dates use TO DATE with day dash Mon dash year. All two hundred forty nine rows become real dates, and the timestamp text casts to a timestamp with its hour. Then DATE TRUNC of month snaps each date to the first day of its month. October twenty twenty six has eighty three orders and fifteen thousand six hundred twenty six dollars and ninety seven cents. November has eighty one orders and nine thousand four hundred eighty eight dollars and sixty two cents. December has seventy orders and fifteen thousand three hundred seventy nine dollars and sixty five cents. January twenty twenty seven has thirteen orders and four thousand six hundred dollars. February and March each have one zero-dollar replacement order. The six month buckets still add back to forty five thousand ninety five dollars and twenty four cents."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: EXTRACT Quarter and Weekday",
+      "text": "Pause and predict for five seconds. If we EXTRACT the quarter from these parsed dates, how many reporting quarters appear, and does October through December stay in twenty twenty six quarter four? Take your guess. Let's run it. Two quarters. Twenty twenty six quarter four holds two hundred thirty four orders and forty thousand four hundred ninety five dollars and twenty four cents. Twenty twenty seven quarter one holds fifteen orders and four thousand six hundred dollars. EXTRACT also reads the timestamp. ISO day of week treats Monday as one and Sunday as seven, so Saturday and Sunday become Weekend. Weekday orders are one hundred seventy one and twenty eight thousand eight hundred ninety three dollars and eighty four cents. Weekend orders are seventy eight and sixteen thousand two hundred one dollars and forty cents. The recorded hours run from eight in the morning through seventeen hundred."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB Parity & Quarterly Mini-Challenge",
+      "text": "Before we trust the cleaned periods, let's check DuckDB two point zero point one LTS by running zero three duckdb parity check dot SQL on the same raw feed from the lesson sixteen folder. DuckDB does not have INITCAP, so the parity script builds title case with UPPER, LEFT, and LOWER instead. The cleaned regions match PostgreSQL nineteen exactly: West sixty seven, North fifty two, South fifty nine, East fifty three, Southwest eight, and Unassigned ten. The month buckets match too, with zero dollars and zero cents variance. Inside the challenge folder, your Stage four mini-challenge asks you to build quarterly reporting buckets with DATE TRUNC of quarter, labeled by EXTRACT year and EXTRACT quarter. The solution returns twenty twenty six quarter four at two hundred thirty four orders and forty thousand four hundred ninety five dollars and twenty four cents, and twenty twenty seven quarter one at fifteen orders and four thousand six hundred dollars."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check & Lesson 17 Preview",
+      "text": "Here is your thirty-second production reality check. First, clean text in a staging step and keep the raw column, so you can audit what changed. Second, never group a report on untrimmed text, because spaces and capital letters silently split one business category into several rows. Third, never sort or compare dates while they are still text in mixed formats; parse them to DATE or TIMESTAMP first. Fourth, DATE TRUNC changes the grain of a timestamp to the start of a period, while EXTRACT returns a number such as a quarter or an hour. Fifth, function names differ across engines, as INITCAP shows, so confirm parity before you publish a metric. Up next, Stage five begins with Lesson seventeen: GROUP BY, output grain, WHERE versus HAVING, and conditional aggregation with FILTER."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Official Signout",
+      "text": "To recap, you collapsed nineteen dirty region labels into six clean regions with TRIM and INITCAP, standardized channel aliases, parsed three date formats into real dates, and built month, quarter, and weekday buckets with DATE TRUNC and EXTRACT. DuckDB matched with zero variance. Grab the one-page Lesson sixteen cheat sheet PDF and complete the quarterly reporting buckets challenge. That wraps Stage four. Up next in Lesson seventeen, we start Stage five with GROUP BY, output grain, WHERE versus HAVING, and conditional aggregation with FILTER. Thanks for watching, and I'll see you in the next lesson."
+    }
+  ]
+}

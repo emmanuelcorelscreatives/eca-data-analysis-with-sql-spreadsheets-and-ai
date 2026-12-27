@@ -1,0 +1,607 @@
+1
+00:00:00,000 --> 00:00:04,140
+A HarborMart analyst wants the biggest December orders at the top of the Q4
+
+2
+00:00:04,140 --> 00:00:04,880
+revenue report.
+
+3
+00:00:05,780 --> 00:00:09,080
+They click inside the order total column, press sort descending,
+
+4
+00:00:10,060 --> 00:00:11,480
+and the sheet looks perfectly ordered.
+
+5
+00:00:12,320 --> 00:00:13,860
+But only that one column moved.
+
+6
+00:00:14,640 --> 00:00:18,360
+Every customer token and every order ID stayed exactly where it was.
+
+7
+00:00:19,100 --> 00:00:21,780
+Now customer tokens sit next to the wrong order totals,
+
+8
+00:00:22,600 --> 00:00:24,840
+and the Q4 revenue report is silently corrupted.
+
+9
+00:00:25,860 --> 00:00:26,520
+No error message.
+
+10
+00:00:27,320 --> 00:00:27,720
+No warning.
+
+11
+00:00:27,720 --> 00:00:31,380
+The finance team reads the report, trusts the top rows,
+
+12
+00:00:31,960 --> 00:00:35,420
+and makes Q4 decisions on numbers that no longer belong to those customers.
+
+13
+00:00:36,660 --> 00:00:40,320
+Welcome to Stage 2, Lesson 5 of Data Analysis 2027:
+
+14
+00:00:41,060 --> 00:00:43,020
+SQL, Spreadsheets and AI.
+
+15
+00:00:43,800 --> 00:00:44,880
+I'm Emmanuel Corels.
+
+16
+00:00:45,320 --> 00:00:49,060
+Today we build structured tables, sort and filter without breaking records,
+
+17
+00:00:49,600 --> 00:00:51,980
+and lock formulas with bulletproof dollar-sign references.
+
+18
+00:00:52,506 --> 00:00:53,846
+Think of a hotel front desk.
+
+19
+00:00:54,726 --> 00:00:57,166
+The bound guest ledger keeps each guest's name,
+
+20
+00:00:57,686 --> 00:01:00,426
+room number, and bill on one line, tied together.
+
+21
+00:01:01,366 --> 00:01:04,146
+Now swap that ledger for a pile of loose index cards,
+
+22
+00:01:04,706 --> 00:01:05,726
+one card per detail.
+
+23
+00:01:06,666 --> 00:01:10,486
+If a clerk sorts only the room-number cards and leaves the name cards and
+
+24
+00:01:10,486 --> 00:01:14,966
+bill cards where they were, Guest A gets billed for Guest B's penthouse suite.
+
+25
+00:01:15,806 --> 00:01:19,986
+A structured table is that bound ledger: every row is one complete record,
+
+26
+00:01:19,986 --> 00:01:22,886
+and sorting or filtering moves the whole row together.
+
+27
+00:01:23,646 --> 00:01:25,326
+Cell references work like a receipt.
+
+28
+00:01:26,186 --> 00:01:30,626
+A relative reference, like C2, moves down the receipt line by line as you
+
+29
+00:01:30,626 --> 00:01:31,306
+copy a formula.
+
+30
+00:01:32,186 --> 00:01:34,746
+An absolute reference, like dollar B dollar 2,
+
+31
+00:01:34,746 --> 00:01:36,746
+is the tax rate pinned to the wall:
+
+32
+00:01:37,266 --> 00:01:39,766
+it never moves, no matter where you copy the formula.
+
+33
+00:01:40,626 --> 00:01:43,906
+A mixed reference, like dollar A 2 or A dollar 2,
+
+34
+00:01:43,906 --> 00:01:46,826
+pins just one side, the column or the row,
+
+35
+00:01:47,216 --> 00:01:49,566
+which is exactly what a pricing matrix needs.
+
+36
+00:01:50,266 --> 00:01:54,966
+Once you see references this way, dollar signs stop feeling like punctuation and start
+
+37
+00:01:54,966 --> 00:01:55,746
+feeling like locks.
+
+38
+00:01:56,219 --> 00:01:57,999
+Here is where today's files come from.
+
+39
+00:01:59,059 --> 00:02:04,459
+In Stage 1, Lesson 4, we exported the privacy-safe HarborMart working file,
+
+40
+00:02:04,939 --> 00:02:10,819
+working/orders_enriched.parquet: one thousand December 2026
+
+41
+00:02:10,819 --> 00:02:14,699
+orders with hashed customer tokens and zero personal data.
+
+42
+00:02:15,439 --> 00:02:19,779
+For Stage 2, we carry that exact export into LibreOffice Calc.
+
+43
+00:02:20,619 --> 00:02:25,479
+All of today's workbooks and the verification script live in your course's downloadable resources,
+
+44
+00:02:26,159 --> 00:02:34,313
+inside stages, stage 02, lesson 05: harbormart_orders_broken.xlsx,
+
+45
+00:02:34,313 --> 00:02:41,599
+harbormart_orders_l05.xlsx, and verify_lesson05.py.
+
+46
+00:02:42,319 --> 00:02:43,999
+Nothing appears out of thin air.
+
+47
+00:02:44,459 --> 00:02:49,679
+We open every file live, and we cross-check every spreadsheet total against DuckDB
+
+48
+00:02:49,679 --> 00:02:50,659
+2.0.1 LTS.
+
+49
+00:02:51,329 --> 00:02:53,839
+Here in the terminal, I list the lesson folder,
+
+50
+00:02:53,839 --> 00:02:58,679
+and then I ask DuckDB to read the Stage 1 working export directly and
+
+51
+00:02:58,679 --> 00:03:04,339
+count it: one thousand orders, and 212,471 dollars in
+
+52
+00:03:04,339 --> 00:03:05,099
+net order totals.
+
+53
+00:03:05,919 --> 00:03:08,669
+That is our control total for everything we do in Calc today.
+
+54
+00:03:09,205 --> 00:03:15,625
+Let's start with the broken workbook, harbormart_orders_broken.xlsx,
+
+55
+00:03:16,125 --> 00:03:18,425
+so you can see both failures with your own eyes.
+
+56
+00:03:19,425 --> 00:03:23,725
+Right away, the hygiene problems: a merged title across row 1,
+
+57
+00:03:24,185 --> 00:03:28,105
+a blank separator row 2, and the headers pushed down to row 3.
+
+58
+00:03:29,025 --> 00:03:30,985
+Now look at column F, order total.
+
+59
+00:03:31,905 --> 00:03:34,865
+Someone sorted only that column, largest to smallest.
+
+60
+00:03:35,605 --> 00:03:40,845
+The totals now run 615, 612, 607, but the order
+
+61
+00:03:40,845 --> 00:03:43,705
+IDs and customer tokens beside them did not move,
+
+62
+00:03:44,245 --> 00:03:49,965
+so ORD-2026-0001, which was really 419
+
+63
+00:03:49,965 --> 00:03:53,045
+dollars, is now paired with 615 dollars.
+
+64
+00:03:53,705 --> 00:03:55,085
+Next, the formula trap.
+
+65
+00:03:55,645 --> 00:03:59,765
+In G4, the tax formula is equals F4 times J4,
+
+66
+00:03:59,765 --> 00:04:01,065
+with no dollar signs.
+
+67
+00:04:01,625 --> 00:04:02,885
+It works on the first row.
+
+68
+00:04:03,385 --> 00:04:06,085
+But drag it down, and the reference slides down too:
+
+69
+00:04:06,645 --> 00:04:10,265
+row 5 multiplies by the empty cell J5 and shows zero,
+
+70
+00:04:10,845 --> 00:04:14,825
+and row 6 multiplies by the text note check rate and returns hash VALUE.
+
+71
+00:04:15,385 --> 00:04:18,905
+Scroll down and you will even find a blank separator row hiding in the
+
+72
+00:04:18,905 --> 00:04:19,665
+middle of the data.
+
+73
+00:04:20,345 --> 00:04:24,925
+And on the Pricing Matrix Broken sheet, a relative formula dragged across and down
+
+74
+00:04:24,925 --> 00:04:28,005
+drifts away from the price column and the discount row,
+
+75
+00:04:28,005 --> 00:04:29,565
+producing nonsense prices.
+
+76
+00:04:30,385 --> 00:04:34,765
+Two habits caused all of this: treating columns as separate lists instead of one
+
+77
+00:04:34,765 --> 00:04:38,945
+bound table, and copying formulas without locking the cells that must stay fixed.
+
+78
+00:04:39,484 --> 00:04:41,324
+Now let's fix it in the clean workbook,
+
+79
+00:04:41,964 --> 00:04:47,284
+harbormart_orders_l05.xlsx.
+
+80
+00:04:48,164 --> 00:04:52,424
+Structured table hygiene first: exactly one header row at the top,
+
+81
+00:04:53,184 --> 00:04:57,804
+no merged cells, no blank separator rows, and consistent data types,
+
+82
+00:04:57,804 --> 00:05:01,764
+with real dates in order date and real numbers in order total.
+
+83
+00:05:02,724 --> 00:05:07,964
+In G2, the tax formula is equals F2 times dollar J dollar
+
+84
+00:05:07,964 --> 00:05:08,364
+2.
+
+85
+00:05:08,864 --> 00:05:11,504
+Those dollar signs pin the tax rate in J2,
+
+86
+00:05:11,824 --> 00:05:15,144
+so every row multiplies by the same 8.25 percent.
+
+87
+00:05:15,884 --> 00:05:20,784
+H2 adds them up with equals F2 plus G2 for the gross total.
+
+88
+00:05:21,544 --> 00:05:26,784
+Now, pause for five seconds and predict: before I drag the mixed-reference formula across
+
+89
+00:05:26,784 --> 00:05:30,144
+the pricing matrix, which part of dollar A 4 times,
+
+90
+00:05:30,644 --> 00:05:35,504
+open parenthesis, 1 minus B dollar 3, stays locked when we copy to the
+
+91
+00:05:35,504 --> 00:05:38,204
+right, and which part stays locked when we copy down?
+
+92
+00:05:39,084 --> 00:05:39,824
+Let's drag it.
+
+93
+00:05:40,344 --> 00:05:43,384
+Across each row, dollar A keeps the list price locked.
+
+94
+00:05:43,944 --> 00:05:47,124
+Down each column, dollar 3 keeps the discount rate locked.
+
+95
+00:05:47,744 --> 00:05:51,954
+Every price is correct, from 25 dollars down to 160 dollars.
+
+96
+00:05:51,964 --> 00:05:54,784
+And when we sort, we select the whole table,
+
+97
+00:05:54,784 --> 00:05:57,684
+or click inside it, and sort by order total,
+
+98
+00:05:58,484 --> 00:05:59,084
+largest to smallest.
+
+99
+00:05:59,744 --> 00:06:04,524
+Every row moves together, so each order ID keeps its own customer token and
+
+100
+00:06:04,524 --> 00:06:05,404
+its own order total.
+
+101
+00:06:06,104 --> 00:06:09,464
+Now compare the top of the sorted clean table with the broken workbook.
+
+102
+00:06:10,004 --> 00:06:14,044
+In the clean table, the biggest order still sits beside the customer who actually
+
+103
+00:06:14,044 --> 00:06:14,684
+placed it.
+
+104
+00:06:15,164 --> 00:06:18,404
+In the broken one, the biggest totals were pasted onto strangers.
+
+105
+00:06:19,037 --> 00:06:19,737
+Now filtering.
+
+106
+00:06:20,837 --> 00:06:25,717
+With AutoFilter on the HarborMart orders table, let's filter the channel column to Web
+
+107
+00:06:25,717 --> 00:06:26,117
+only.
+
+108
+00:06:26,917 --> 00:06:28,077
+Look at the Summary sheet.
+
+109
+00:06:29,217 --> 00:06:33,037
+SUBTOTAL 9 on order total returns 74,008 dollars,
+
+110
+00:06:33,717 --> 00:06:34,717
+the Web orders only.
+
+111
+00:06:35,737 --> 00:06:41,077
+But plain SUM still returns 212,471 dollars, because SUM
+
+112
+00:06:41,077 --> 00:06:42,397
+counts the hidden rows too.
+
+113
+00:06:43,357 --> 00:06:46,917
+SUBTOTAL 3 counts 334 visible Web orders.
+
+114
+00:06:47,637 --> 00:06:52,983
+Clear the filter, and SUBTOTAL returns to all 1,000 orders and 212,471
+
+115
+00:06:52,983 --> 00:06:54,157
+dollars.
+
+116
+00:06:55,297 --> 00:06:56,857
+Finally, the cross-check.
+
+117
+00:06:57,557 --> 00:07:02,717
+Back in the terminal, let's run python3 verify_lesson05.py,
+
+118
+00:07:02,717 --> 00:07:05,257
+from stages, stage 02, lesson 05.
+
+119
+00:07:06,077 --> 00:07:10,717
+It reads the Stage 1 working export with DuckDB 2.0.1 LTS,
+
+120
+00:07:11,537 --> 00:07:15,297
+recalculates the tax and gross totals, and compares them with the spreadsheet.
+
+121
+00:07:16,197 --> 00:07:21,977
+LESSON 5 CHECK PASSED: 1000 orders, net 212471.00,
+
+122
+00:07:23,237 --> 00:07:27,917
+tax 17528.86, gross 229999.86, and the broken workbook is correctly flagged.
+
+123
+00:07:28,737 --> 00:07:30,177
+That cross-check is your safety net.
+
+124
+00:07:30,837 --> 00:07:34,057
+If a single-column sort or a sliding reference ever slips through,
+
+125
+00:07:34,637 --> 00:07:39,097
+DuckDB disagrees with the spreadsheet immediately, and you catch it before the report leaves
+
+126
+00:07:39,097 --> 00:07:39,537
+your desk.
+
+127
+00:07:40,016 --> 00:07:42,676
+Now for a quick 30-second Production Reality Check.
+
+128
+00:07:43,336 --> 00:07:48,316
+Spreadsheets stay fast and audit-safe for roughly 50,000 to 100,000 rows,
+
+129
+00:07:48,316 --> 00:07:52,936
+as long as the data is one clean structured table with locked references.
+
+130
+00:07:53,956 --> 00:07:56,996
+Beyond that, or when many people edit the same file,
+
+131
+00:07:57,556 --> 00:08:01,876
+hand the heavy lifting to SQL, DuckDB, or PostgreSQL,
+
+132
+00:08:01,876 --> 00:08:04,536
+and keep the spreadsheet as the checked report.
+
+133
+00:08:04,536 --> 00:08:06,376
+And watch filtered rows.
+
+134
+00:08:06,376 --> 00:08:09,736
+If an executive report uses SUM on a filtered sheet,
+
+135
+00:08:10,356 --> 00:08:14,636
+hidden rows still count, and the number can quietly disagree with what everyone sees
+
+136
+00:08:14,636 --> 00:08:15,136
+on screen.
+
+137
+00:08:15,916 --> 00:08:21,556
+Use SUBTOTAL, or better, verify against a SQL control total before anything reaches
+
+138
+00:08:21,556 --> 00:08:21,956
+leadership.
+
+139
+00:08:22,736 --> 00:08:25,956
+A two-minute reconciliation beats a week of explaining a wrong number.
+
+140
+00:08:26,436 --> 00:08:28,616
+Let's recap Stage 2, Lesson 5.
+
+141
+00:08:29,736 --> 00:08:33,636
+First, keep one clean structured table: one header row,
+
+142
+00:08:34,256 --> 00:08:38,236
+no merged cells, no blank rows, and consistent data types.
+
+143
+00:08:39,336 --> 00:08:43,536
+Second, sort and filter the whole table, so every record stays bound together.
+
+144
+00:08:44,716 --> 00:08:49,816
+Third, pin shared values with dollar signs: dollar J dollar 2 for the tax
+
+145
+00:08:49,816 --> 00:08:55,016
+rate, and mixed references like dollar A 4 and B dollar 3 for a
+
+146
+00:08:55,016 --> 00:08:55,696
+pricing matrix.
+
+147
+00:08:56,496 --> 00:09:01,936
+Fourth, use SUBTOTAL on filtered data, and cross-check your spreadsheet against DuckDB.
+
+148
+00:09:02,736 --> 00:09:05,656
+Grab the one-page Lesson 5 PDF cheat sheet in stages,
+
+149
+00:09:06,336 --> 00:09:08,456
+stage 02, lesson 05.
+
+150
+00:09:09,216 --> 00:09:12,356
+I'm Emmanuel Corels, and Next time, in Lesson 6,
+
+151
+00:09:12,356 --> 00:09:15,836
+we build on these clean tables with essential summary formulas.
+
+152
+00:09:16,556 --> 00:09:17,576
+I'll see you in Lesson 6.

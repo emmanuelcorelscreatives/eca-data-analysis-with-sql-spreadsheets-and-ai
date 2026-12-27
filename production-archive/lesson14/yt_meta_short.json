@@ -1,0 +1,18 @@
+{
+  "title": "Why WHERE region != 'West' Silently Drops Rows in SQL! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 14: SQL NULL & Three-Valued Logic (PostgreSQL 19 Missing Rows Fix)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nIn PostgreSQL 19, NULL not equal to 'West' evaluates to UNKNOWN, not TRUE! Watch how WHERE region != 'West' silently drops 9 NULL-region orders ($796.73) on HarborMart (171 rows / $30,121.11 vs. 180 rows / $30,917.84 with IS DISTINCT FROM 'West'), verified with $0.00 variance in DuckDB 2.0.1 LTS. Full Stage 4, Lesson 14 breakdown in Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #SQLNull #DuckDB #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL NULL",
+    "IS DISTINCT FROM",
+    "DuckDB",
+    "Shorts"
+  ]
+}

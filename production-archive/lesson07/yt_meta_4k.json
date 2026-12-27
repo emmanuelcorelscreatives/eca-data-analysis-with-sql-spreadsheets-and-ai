@@ -1,0 +1,26 @@
+{
+  "title": "Data Analysis 2027 — Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 7 continues Stage 2, Spreadsheet Foundations & Clean Data Models, of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels opens a real-world HarborMart Q4 retail order export where $25,966.48 of phantom revenue silently inflated the raw total ($66,461.72 across 260 rows) with zero formula errors. Instead of clicking blind Remove Duplicates or deleting every high-value order, he builds four audit-proof controls in LibreOffice Calc 26.8.3.1 and DuckDB 2.0.1 LTS: flagging 10 exact webhook-retry duplicates and 8 stale near-duplicates, triaging missing values by type (0% for blank discounts, Unknown for missing dimensions, Quarantine for 6 blank net amounts), verifying IQR outliers ($309.08 upper fence) against unit math to quarantine 2 decimal-shift typos (-$23,500.00) while preserving 2 legitimate B2B wholesale orders ($11,800.00), and closing with a zero-variance Row & Dollar Reconciliation Bridge (234 clean rows, $40,495.24).\n\nYou will learn:\n- Why blind Remove Duplicates keeps stale pending rows and destroys your audit trail\n- Flagging exact duplicates (COUNTIFS) and stale near-duplicates (SUMPRODUCT / SQL MAX window)\n- Triaging missing values by type: true zero vs Unknown vs Quarantine_Exceptions\n- Pairing IQR outlier fences (Q1=$77.75, Q3=$170.28, Fence=$309.08) with unit-math verification\n- Building a Row & Dollar Reconciliation Control Bridge proving $0.00 variance across Calc and DuckDB 2.0.1 LTS\n- A 30-second Production Reality Check on event-time dedup, COALESCE(0) KPI traps, and CI/dbt reconciliation alerts\n\nCourse resources for this lesson are in stages/stage-02/lesson-07/.\n\n0:00 $25,966.48 phantom revenue with zero formula errors\n0:54 The bank vault cash-count model\n1:54 Course resources and raw CSV duplicate inspection\n3:16 Why naive SUM and blind fixes backfire in Calc\n4:24 Reconciled 5-tab workbook, outlier triage & Pause & Predict\n6:26 Live DuckDB 2.0.1 LTS audit and Python cross-check\n8:19 30-second Production Reality Check\n9:02 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "duplicates",
+    "missing values",
+    "outliers",
+    "reconciliation controls",
+    "LibreOffice Calc",
+    "DuckDB",
+    "IQR",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson07.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHave you ever seen a blind Remove Duplicates or naive outlier filter wipe out real revenue?",
+  "video": "lesson07_4k.mp4",
+  "tags_chars": 132
+}

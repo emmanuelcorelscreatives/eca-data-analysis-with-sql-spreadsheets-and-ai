@@ -1,0 +1,1 @@
+Your SQL UNION query just silently deleted 27 orders and $3,147 of revenue! Why? Because plain UNION deduplicates matching rows across stacks. Here is the Stage 6 rule from Emmanuel Corels: default to UNION ALL to keep all 249 orders and $45,095.24 with $0 variance, use EXISTS to dodge NULL traps, and save your clean CTEs as a reusable SQL View. Watch Lesson 21.

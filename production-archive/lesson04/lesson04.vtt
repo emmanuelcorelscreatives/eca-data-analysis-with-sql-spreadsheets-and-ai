@@ -1,0 +1,469 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.020
+An analyst exports a fresh customer CSV, pastes the first fifty rows straight into
+
+00:00:05.020 --> 00:00:07.080
+a public AI chat to debug a join,
+
+00:00:07.880 --> 00:00:10.280
+and then edits the raw file in place to fix a typo.
+
+00:00:11.340 --> 00:00:13.220
+Two silent disasters in sixty seconds.
+
+00:00:14.460 --> 00:00:19.800
+Customer names, emails, phone numbers, street addresses, and live payment tokens just
+
+00:00:19.800 --> 00:00:23.440
+left the building, and the original source file can no longer be audited.
+
+00:00:24.040 --> 00:00:28.660
+Welcome to Lesson 4 — the Stage 1 Finale of Data Analysis 2027:
+
+00:00:29.380 --> 00:00:31.600
+SQL, Spreadsheets and AI.
+
+00:00:32.480 --> 00:00:33.500
+I'm Emmanuel Corels.
+
+00:00:34.040 --> 00:00:36.520
+Today we put privacy and reproducibility on rails:
+
+00:00:37.200 --> 00:00:42.420
+locking raw files read-only with SHA-256 checksums, masking personal data
+
+00:00:42.420 --> 00:00:45.640
+before it ever touches a working folder or an AI prompt,
+
+00:00:46.140 --> 00:00:49.520
+and running our first end-to-end check across PostgreSQL 19,
+
+00:00:50.420 --> 00:00:53.540
+DuckDB 2.0 LTS, and LibreOffice Calc.
+
+00:00:54.100 --> 00:00:57.620
+Think about how a hospital laboratory or evidence room handles samples.
+
+00:00:58.700 --> 00:01:02.480
+When a sample jar arrives, nobody opens the master jar on the main bench.
+
+00:01:03.040 --> 00:01:06.140
+It gets sealed, logged with a tamper-evident fingerprint,
+
+00:01:06.700 --> 00:01:07.440
+and locked in the archive.
+
+00:01:08.340 --> 00:01:12.420
+That is our raw folder: read-only, checked with SHA-256,
+
+00:01:13.600 --> 00:01:14.260
+never overwritten.
+
+00:01:14.900 --> 00:01:20.040
+On the bench, technicians work only with de-identified aliquots labeled by a barcode token —
+
+00:01:20.660 --> 00:01:23.880
+never the patient's full name, phone number, or home address.
+
+00:01:24.680 --> 00:01:29.460
+That is our working folder: masked CSV and Parquet files safe for analysis and
+
+00:01:29.460 --> 00:01:30.460
+AI-assisted queries.
+
+00:01:31.440 --> 00:01:35.320
+The written lab protocol that anyone can rerun tomorrow lives in the sql folder.
+
+00:01:36.200 --> 00:01:39.020
+And the signed-off summary report that leaves the room lives in outputs.
+
+00:01:39.860 --> 00:01:43.580
+When raw, working, sql, and outputs stay strictly separated,
+
+00:01:44.100 --> 00:01:46.740
+you protect both customer privacy and your own numbers.
+
+00:01:47.259 --> 00:01:51.639
+Before we touch a single file, let's ground our privacy checklist in two official
+
+00:01:51.639 --> 00:01:52.039
+references.
+
+00:01:53.339 --> 00:01:59.059
+Here is the official NIST Privacy Framework at nist.gov/privacy-framework,
+
+00:01:59.719 --> 00:02:04.299
+which lays out how teams identify, govern, and protect personal data.
+
+00:02:05.359 --> 00:02:12.499
+And here is GDPR Article 5 at gdpr-info.eu/art-5-gdpr,
+
+00:02:12.879 --> 00:02:18.539
+which defines data minimization: collect and expose only the fields your analysis actually
+
+00:02:18.539 --> 00:02:18.939
+needs.
+
+00:02:19.579 --> 00:02:24.819
+Every script, raw HarborMart dataset, and the Stage 1 Finale mini-challenge for
+
+00:02:24.819 --> 00:02:27.599
+this lesson live in your course's downloadable resources,
+
+00:02:28.279 --> 00:02:31.579
+inside stages, stage 01, lesson 04.
+
+00:02:32.339 --> 00:02:36.849
+Nothing appears out of thin air — we will inspect every file and run every
+
+00:02:36.849 --> 00:02:37.489
+command live.
+
+00:02:37.858 --> 00:02:41.938
+Let's start with the failure first, so you can see exactly what leaks when
+
+00:02:41.938 --> 00:02:43.178
+you skip privacy checks.
+
+00:02:43.938 --> 00:02:48.818
+Inside our lesson 04 folder, let's inspect the first four lines of raw/customers_raw.csv.
+
+00:02:52.378 --> 00:02:54.810
+Look at what is sitting in plain text:
+
+00:02:54.810 --> 00:02:58.878
+Ada Eze, ada dot eze at harbormail dot example,
+
+00:02:58.878 --> 00:03:04.878
+phone number plus one 555 101 1017,
+
+00:03:04.878 --> 00:03:10.358
+street address 103 Harbor Ave, and a live payment token starting with
+
+00:03:10.358 --> 00:03:11.558
+tok_live.
+
+00:03:12.118 --> 00:03:16.018
+Now watch what happens if someone accidentally edits a raw file in place.
+
+00:03:16.858 --> 00:03:21.098
+I'll copy customers_raw.csv to a temporary test file,
+
+00:03:21.098 --> 00:03:26.018
+append one harmless blank line, and verify its SHA-256 fingerprint.
+
+00:03:26.018 --> 00:03:27.238
+FAILED.
+
+00:03:27.238 --> 00:03:31.778
+Even a single blank line breaks the checksum and proves the raw file was
+
+00:03:31.778 --> 00:03:32.398
+tampered with.
+
+00:03:32.398 --> 00:03:37.598
+That is why we lock raw files read-only with chmod 444 and verify
+
+00:03:37.598 --> 00:03:39.178
+SHA256SUMS.
+
+00:03:39.178 --> 00:03:45.258
+All three files report OK: raw/customers_raw.csv, raw
+
+00:03:45.258 --> 00:03:49.738
+orders.csv, and raw/order_items.csv.
+
+00:03:50.218 --> 00:03:56.598
+Now, pause for five seconds and predict: if we scan raw/customers_raw.csv with
+
+00:03:56.598 --> 00:04:00.258
+grep for at-signs, phone numbers, and tok_live tokens,
+
+00:04:00.258 --> 00:04:04.718
+versus our masked working folder later, what must the working folder return?
+
+00:04:05.538 --> 00:04:09.758
+Let's run that scan on raw/customers_raw.csv right now.
+
+00:04:10.618 --> 00:04:14.958
+Every single row lights up — 250 customer records full of sensitive fields.
+
+00:04:15.638 --> 00:04:17.898
+Our goal is zero hits in working and outputs.
+
+00:04:18.377 --> 00:04:20.657
+Now let's fix that inside PostgreSQL 19.
+
+00:04:21.377 --> 00:04:28.017
+Let's inspect lines 27 to 47 of sql/l04_setup_and_mask.sql
+
+00:04:28.017 --> 00:04:29.377.
+
+00:04:30.217 --> 00:04:36.097
+We load the restricted raw table l04_customers_raw
+
+00:04:36.097 --> 00:04:41.857
+and l04_orders, and immediately create a safe de-identified view
+
+00:04:41.857 --> 00:04:45.617
+called l04_customers_safe.
+
+00:04:46.417 --> 00:04:50.197
+Instead of exposing names, emails, phones, street addresses,
+
+00:04:50.197 --> 00:04:55.477
+or payment tokens, we hash customer_id with a project salt using
+
+00:04:55.477 --> 00:05:01.077
+PostgreSQL's built-in sha256 function, keep the first 16 hex characters
+
+00:05:01.077 --> 00:05:05.717
+as customer_token, keep only the email_domain after the at-sign,
+
+00:05:06.197 --> 00:05:09.757
+trim zip_code to a three-digit zip_prefix plus XX,
+
+00:05:09.757 --> 00:05:11.077
+and keep segment.
+
+00:05:11.077 --> 00:05:16.657
+Let's run sql/l04_setup_and_mask.sql
+
+00:05:16.657 --> 00:05:18.797
+against our harbormart database.
+
+00:05:19.537 --> 00:05:21.957
+COPY 250 customers, COPY 1000 orders, CREATE VIEW.
+
+00:05:22.617 --> 00:05:29.624
+Look at the masked preview: customer_token 00015e858a6f3e88,
+
+00:05:29.624 --> 00:05:35.977
+email_domain metrobox dot example, zip_prefix 018XX,
+
+00:05:35.977 --> 00:05:37.377
+segment Consumer.
+
+00:05:37.377 --> 00:05:39.157
+Zero personal details.
+
+00:05:39.157 --> 00:05:41.777
+And right underneath, our PostgreSQL 19 control total:
+
+00:05:41.777 --> 00:05:44.617
+1000 order rows, 250 unique customers, and 212,471.00 in net revenue.
+
+00:05:45.130 --> 00:05:50.530
+Next, let's build the exact same masked working files directly from raw CSV using
+
+00:05:50.530 --> 00:05:52.950
+DuckDB 2.0.1 LTS.
+
+00:05:53.890 --> 00:06:02.950
+Let's inspect the first 28 lines of sql/l04_duckdb_mask_and_export.sql
+
+00:06:02.950 --> 00:06:04.230.
+
+00:06:04.570 --> 00:06:09.470
+Notice we use the exact same sha256 formula and salt on customer_id,
+
+00:06:09.920 --> 00:06:15.170
+so DuckDB produces the exact same 16-character customer_token as PostgreSQL
+
+00:06:15.170 --> 00:06:15.890
+19.
+
+00:06:16.790 --> 00:06:20.590
+First it exports working/customers_safe.csv.
+
+00:06:21.170 --> 00:06:27.570
+Then it joins raw/orders.csv to raw/customers_raw.csv and
+
+00:06:27.570 --> 00:06:31.830
+writes a clean, privacy-safe working/orders_enriched.parquet.
+
+00:06:32.250 --> 00:06:37.650
+Finally it aggregates channel revenue into outputs/stage1_summary.csv.
+
+00:06:38.390 --> 00:06:46.150
+Let's run duckdb with sql/l04_duckdb_mask_and_export.sql
+
+00:06:46.150 --> 00:06:47.590.
+
+00:06:47.590 --> 00:06:54.390
+1000 order rows, 250 unique customers, and 212,471.00
+
+00:06:54.390 --> 00:06:58.450
+in net revenue — an exact match to PostgreSQL 19.
+
+00:06:59.270 --> 00:07:03.470
+Let's check the first six lines of working/customers_safe.csv:
+
+00:07:04.150 --> 00:07:10.430
+00015e858a6f3e88, metrobox dot example, 018XX,
+
+00:07:10.430 --> 00:07:13.550
+Consumer — identical token, zero PII.
+
+00:07:13.550 --> 00:07:17.390
+And let's check outputs/stage1_summary.csv:
+
+00:07:17.970 --> 00:07:23.322
+Web at 74,008.00, App at 72,529.00, and Store
+
+00:07:23.322 --> 00:07:24.430
+at 65,934.00.
+
+00:07:24.683 --> 00:07:29.663
+Now comes the habit that turns a fragile notebook into a trustworthy analytics workflow:
+
+00:07:30.563 --> 00:07:32.403
+one repeatable end-to-end check.
+
+00:07:33.443 --> 00:07:37.963
+Let's run bash verify_stage1_e2e dot sh live.
+
+00:07:38.943 --> 00:07:44.203
+Step 1 verifies SHA256SUMS: all three raw files report OK.
+
+00:07:44.783 --> 00:07:50.663
+Step 2 runs our regex PII scanner across working/customers_safe.csv
+
+00:07:51.023 --> 00:07:55.903
+and outputs/stage1_summary.csv: zero PII patterns found.
+
+00:07:56.523 --> 00:08:01.503
+Steps 3, 4, and 5 pull the row count and net revenue control total
+
+00:08:01.503 --> 00:08:06.943
+from PostgreSQL 19, DuckDB 2.0.1 LTS
+
+00:08:06.943 --> 00:08:15.303
+Parquet, and our spreadsheet summary CSV: 1000 rows and 212,471.00
+
+00:08:15.303 --> 00:08:16.963
+across all three tools.
+
+00:08:17.743 --> 00:08:22.723
+END-TO-END CHECK PASSED: 0 PII leaks, 3 out of 3 tools agree.
+
+00:08:23.403 --> 00:08:28.743
+Now let's open outputs/stage1_e2e_summary.xlsx right here
+
+00:08:28.743 --> 00:08:32.003
+in LibreOffice Calc so we can inspect the stakeholder view.
+
+00:08:32.663 --> 00:08:35.623
+At the top, our channel breakdown — Web, App,
+
+00:08:35.963 --> 00:08:41.163
+and Store — sums dynamically with a spreadsheet SUM formula to 1,000 orders and
+
+00:08:41.163 --> 00:08:46.623
+212,471 dollars, with 0 PII leaks on every row.
+
+00:08:47.463 --> 00:08:51.643
+Below it, our Tool Reconciliation block compares PostgreSQL 19,
+
+00:08:52.483 --> 00:08:57.003
+DuckDB 2.0.1 LTS, and LibreOffice Calc side by side:
+
+00:08:57.683 --> 00:09:00.403
+zero-dollar delta, PASS across all three rows.
+
+00:09:01.022 --> 00:09:05.922
+Before you jump into Stage 2, test everything you learned in Stage 1 with
+
+00:09:05.922 --> 00:09:10.242
+the Stage 1 Finale mini-challenge inside stages, stage 01,
+
+00:09:10.742 --> 00:09:13.602
+lesson 04, under challenge and solution.
+
+00:09:14.762 --> 00:09:20.082
+HarborMart's support team exported returns_raw.csv with
+
+00:09:20.082 --> 00:09:24.302
+two real-world traps: raw customer emails and phone numbers,
+
+00:09:24.882 --> 00:09:30.082
+plus a duplicate return ID, RET-003, that inflates total
+
+00:09:30.082 --> 00:09:34.642
+refunds from 378 dollars 50 cents to 493 dollars.
+
+00:09:35.342 --> 00:09:39.402
+Lock the raw file, deduplicate the grain, mask the PII,
+
+00:09:39.402 --> 00:09:44.842
+and reconcile the true 378.50 control total — then
+
+00:09:44.842 --> 00:09:49.302
+check your work against the solution folder and grab the one-page Lesson 4 PDF
+
+00:09:49.302 --> 00:09:49.922
+cheat sheet.
+
+00:09:50.482 --> 00:09:53.322
+Now for a quick 30-second Production Reality Check.
+
+00:09:54.082 --> 00:09:56.842
+In a real company, privacy is enforced in layers,
+
+00:09:57.422 --> 00:09:58.122
+not by memory.
+
+00:09:59.002 --> 00:10:03.782
+Analysts get role-based access to masked staging views rather than raw PII tables.
+
+00:10:04.402 --> 00:10:08.482
+Raw data lakes stay immutable with automated checksums and audit logs.
+
+00:10:09.142 --> 00:10:12.802
+Data Loss Prevention rules block exports of emails or payment tokens.
+
+00:10:13.722 --> 00:10:18.502
+And the golden rule for 2027: never paste raw customer PII into a public
+
+00:10:18.502 --> 00:10:23.822
+AI chat — always redact or hash first, or share only schemas and synthetic samples.
+
+00:10:24.248 --> 00:10:26.648
+Let's recap what you locked in to finish Stage 1.
+
+00:10:27.948 --> 00:10:33.188
+First, never edit raw files in place — protect raw with read-only permissions and a
+
+00:10:33.188 --> 00:10:35.288
+SHA256SUMS fingerprint.
+
+00:10:36.228 --> 00:10:41.908
+Second, mask or hash customer PII in PostgreSQL 19 and
+
+00:10:41.908 --> 00:10:47.448
+DuckDB 2.0 LTS before anything enters your working folder or an AI prompt.
+
+00:10:48.448 --> 00:10:53.103
+Third, run one automated end-to-end check so PostgreSQL,
+
+00:10:53.103 --> 00:10:58.448
+DuckDB, and your spreadsheet agree on the exact same control total with zero PII
+
+00:10:58.448 --> 00:10:58.848
+leaks.
+
+00:10:59.728 --> 00:11:02.508
+You have completed Stage 1 of Data Analysis 2027.
+
+00:11:03.288 --> 00:11:06.468
+In Stage 2, we dive deep into SQL querying,
+
+00:11:06.768 --> 00:11:10.568
+filtering, joins, and window functions on clean HarborMart data.
+
+00:11:11.428 --> 00:11:14.228
+I'm Emmanuel Corels, and I'll see you in Stage 2,
+
+00:11:14.628 --> 00:11:15.128
+Lesson 5.

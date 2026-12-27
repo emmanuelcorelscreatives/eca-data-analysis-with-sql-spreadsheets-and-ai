@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 \u2014 Lesson 24: SQL Executive Pack (Project 2)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 6, Lesson 24 (Project 2) of Data Analysis 2027: Deliver a Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin) in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nThis capstone project brings together every Stage 6 skill \u2014 readable CTEs, window functions, explicit grain control, and control-total reconciliation \u2014 on HarborMart's 249 orders, 110 customers, $45,095.24 net revenue, and $25,136.24 gross margin (55.74%). We walk line by line through why naive order-row counts inflate Month-0 cohorts by +50.9% (83 vs 55 in Oct 2026), how to build a deduplicated cohort retention matrix with FIRST_VALUE(), how to reconcile category gross margin against raw control totals, and how to ship an automated validation gate with $0.00 variance across PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nWhat you will build:\n- Cohort grain trap fix: deduplicating to (customer_id, order_month) before counting (55 true Oct customers vs 83 raw rows; 110 total customers)\n- Customer Cohort Retention Matrix using FIRST_VALUE() and NULLIF(): Oct M1 50.91%, M2 36.36%; Nov M1 50.00%\n- Category Gross Margin & Profitability Pack: Home Goods leads at 67.84% margin; Electronics leads dollar margin at $7,293.67\n- Automated Executive Validation Gate proving 249 orders, 110 customers, $45,095.24 revenue, and $25,136.24 gross margin ($0.00 variance)\n- DuckDB 2.0.1 LTS parity ($0.00 variance) and B2B vs Consumer segment profitability solution\n\nChapters:\n00:00 Project 2 Brief: What Makes an Executive SQL Pack Audit-Ready\n00:53 The Apartment Building & Monthly Roster Analogy\n01:35 Live PG19: Fixing the Cohort Grain Trap (83 Order Rows vs 55 Customers)\n02:47 Live PG19: Line-by-Line Cohort Retention Matrix with FIRST_VALUE()\n04:16 Live PG19: Reconciling Category Gross Margin ($25,136.24 / 55.74%)\n05:30 Live PG19: Automated Executive Pack Validation Gate & DuckDB Parity\n06:52 Production Reality Check: Four Rules for Executive SQL Packs\n07:36 Stage 6 Wrap-Up & Next Up: Stage 7 DuckDB 2.0 LTS\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Ready to build audit-ready SQL executive packs with customer cohorts, retention curves, and reconciled gross margin? Enroll in the full Data Analysis 2027 course for all PostgreSQL 19 and DuckDB 2.0.1 LTS projects, datasets, and line-by-line guides: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Data Analysis 2027",
+    "SQL Cohort Analysis",
+    "Customer Retention SQL",
+    "Gross Margin SQL",
+    "SQL Project",
+    "Window Functions",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

@@ -1,0 +1,46 @@
+{
+  "lesson": "Stage 4, Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows)",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "SQL NULL & Three-Valued Logic",
+      "text": "Welcome to Stage 4, Lesson 14 of Data Analysis 2027: SQL NULL and Three-Valued Logic, the number one source of silently missing rows. I am Emmanuel Corels, and today we audit HarborMart's 246 verified orders totaling 45,095 dollars and 24 cents inside PostgreSQL 19. In real production databases, missing attributes are stored as SQL NULL, not placeholder text. If you filter nullable columns with standard equals or not-equals operators, your query will succeed with zero errors while quietly dropping real revenue."
+    },
+    {
+      "id": "s02",
+      "title": "Three-Valued Logic Truth Table",
+      "text": "To stop missing rows permanently, you need to understand SQL's three-valued logic. In everyday programming, comparisons are either TRUE or FALSE. In SQL, NULL means unknown, so any comparison with NULL using equals or not equals returns a third state: UNKNOWN. Here is the catch: a WHERE clause keeps only rows that evaluate to TRUE, and silently discards both FALSE and UNKNOWN. That is why NULL equals NULL returns zero rows, and NULL not equal to West quietly disappears from your non-West report."
+    },
+    {
+      "id": "s03",
+      "title": "Live PostgreSQL 19: NULL Detection & IS NULL",
+      "text": "Let us run this live in PostgreSQL 19 on our HarborMart database. Our setup script loads all 246 orders into lesson14.orders, with the 9 unmapped region rows stored as true SQL NULL. Right away, look at the fastest NULL diagnostic in SQL: COUNT star returns 246, while COUNT of region returns 237—immediately flagging 9 NULL regions because COUNT of a column skips NULLs. Now watch Trap 1: running WHERE region equals NULL returns zero rows. Switching to WHERE region IS NULL recovers all 9 unmapped orders totaling 796 dollars and 73 cents."
+    },
+    {
+      "id": "s04",
+      "title": "Trap 2: != 'West' vs IS DISTINCT FROM 'West'",
+      "text": "Now watch the number one source of missing rows in executive reporting. HarborMart has 66 West orders out of 246 total, which means non-West orders must total 180 rows and 30,917 dollars and 84 cents. Yet when you run WHERE region not equal to West, PostgreSQL 19 returns only 171 rows and 30,121 dollars and 11 cents—silently dropping all 9 NULL-region orders worth 796 dollars and 73 cents! The clean SQL standard fix is WHERE region IS DISTINCT FROM West. Because IS DISTINCT FROM treats NULL as a comparable state, it recovers all 180 non-West orders and 30,917 dollars and 84 cents, closing the reconciliation gap to zero."
+    },
+    {
+      "id": "s05",
+      "title": "Trap 3: NOT IN with NULL vs NOT EXISTS & NULLS LAST",
+      "text": "There is one more NULL trap that catches even senior analysts: NOT IN over a subquery containing a NULL. Our excluded_regions table holds two rows: West and NULL. Watch what happens when we run WHERE region NOT IN SELECT region FROM excluded_regions: PostgreSQL returns zero rows! Because NOT IN expands to region not equal to West AND region not equal to NULL, every single row evaluates to UNKNOWN. Replacing NOT IN with WHERE NOT EXISTS handles NULLs safely and returns all 180 non-West orders. Finally, remember that PostgreSQL sorts NULLs first on DESC sorts by default—always add NULLS LAST when ranking nullable columns."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity Check",
+      "text": "Let us verify that standard NULL-safe SQL behaves identically across engines by running our parity script in DuckDB 2.0.1 LTS directly over the raw HarborMart CSV file. Look at the side-by-side audit: DuckDB confirms 246 total orders, 237 non-NULL regions, 9 NULL regions totaling 796 dollars and 73 cents, 171 rows on naive not-equal West, and 180 rows totaling 30,917 dollars and 84 cents on IS DISTINCT FROM West—a zero-dollar, zero-cent variance against PostgreSQL 19."
+    },
+    {
+      "id": "s07",
+      "title": "Mini-Challenge & Lesson 15 Preview",
+      "text": "Before moving on, complete the Lesson 14 Mini-Challenge in your lab folder. Exclude both West and East regions from lesson14.orders without dropping the 9 NULL-region orders. Compare naive NOT IN West, East—which drops to 119 rows and 22,569 dollars and 85 cents—against IS DISTINCT FROM West AND IS DISTINCT FROM East, which preserves all 128 orders totaling 23,366 dollars and 58 cents. Verify every check with python3 verify_lesson14.py. Next in Lesson 15, we build Business Categories with CASE, Safe Division using NULLIF and COALESCE, and Casting."
+    },
+    {
+      "id": "s08",
+      "title": "Outro",
+      "text": "Download the PostgreSQL 19 SQL scripts, DuckDB parity check, and one-page cheat sheet from your lesson resources, run the verification script locally, and I will see you in Lesson 15."
+    }
+  ]
+}

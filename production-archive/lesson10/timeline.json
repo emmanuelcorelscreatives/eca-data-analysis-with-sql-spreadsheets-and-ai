@@ -1,0 +1,142 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson10/audio/master_narration.wav",
+  "audio_dur": 556.7478,
+  "transition_sfx_count": 8,
+  "output": "/workspace/data-analysis-2027/lesson10/lesson10_4k.mp4",
+  "master": null,
+  "total_frames": 16702,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 11,
+      "start": 0.0,
+      "end": 556.7333,
+      "frames": 16702
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 63.34,
+      "frame_start": 0,
+      "frame_end": 1900,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s01_badged.mp4",
+      "cue_phrase": "here is a"
+    },
+    {
+      "idx": 1,
+      "start": 63.34,
+      "end": 123.82,
+      "frame_start": 1900,
+      "frame_end": 3715,
+      "placed_start": 63.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s02_badged.mp4",
+      "cue_phrase": "before we open"
+    },
+    {
+      "idx": 2,
+      "start": 123.82,
+      "end": 175.48,
+      "frame_start": 3715,
+      "frame_end": 5264,
+      "placed_start": 123.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s03_badged.mp4",
+      "cue_phrase": "us inspect our"
+    },
+    {
+      "idx": 3,
+      "start": 175.48,
+      "end": 263.62,
+      "frame_start": 5264,
+      "frame_end": 7909,
+      "placed_start": 175.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s04_badged.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 4,
+      "start": 263.62,
+      "end": 379.64,
+      "frame_start": 7909,
+      "frame_end": 11389,
+      "placed_start": 263.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s05_badged.mp4",
+      "cue_phrase": "let us fix"
+    },
+    {
+      "idx": 5,
+      "start": 379.64,
+      "end": 454.2,
+      "frame_start": 11389,
+      "frame_end": 13626,
+      "placed_start": 379.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s06_badged.mp4",
+      "cue_phrase": "spreadsheets are great"
+    },
+    {
+      "idx": 6,
+      "start": 454.2,
+      "end": 498.48,
+      "frame_start": 13626,
+      "frame_end": 14954,
+      "placed_start": 454.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/s07_badged.mp4",
+      "cue_phrase": "before we wrap"
+    },
+    {
+      "idx": 7,
+      "start": 498.48,
+      "end": 514.2,
+      "frame_start": 14954,
+      "frame_end": 15426,
+      "placed_start": 498.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/m1.mp4",
+      "cue_phrase": "let us recap"
+    },
+    {
+      "idx": 8,
+      "start": 514.2,
+      "end": 519.58,
+      "frame_start": 15426,
+      "frame_end": 15587,
+      "placed_start": 514.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/m2.mp4"
+    },
+    {
+      "idx": 9,
+      "start": 519.58,
+      "end": 535.34,
+      "frame_start": 15587,
+      "frame_end": 16060,
+      "placed_start": 519.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/m3.mp4"
+    },
+    {
+      "idx": 10,
+      "start": 535.34,
+      "end": 555.12,
+      "frame_start": 16060,
+      "frame_end": 16654,
+      "placed_start": 535.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/m4.mp4"
+    },
+    {
+      "idx": 11,
+      "start": 555.12,
+      "end": 556.748,
+      "frame_start": 16654,
+      "frame_end": 16702,
+      "placed_start": 555.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson10/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "i will see"
+    }
+  ]
+}

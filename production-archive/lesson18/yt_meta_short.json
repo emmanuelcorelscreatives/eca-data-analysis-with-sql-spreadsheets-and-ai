@@ -1,0 +1,13 @@
+{
+  "title": "Never Average Averages in SQL! Fix Bad Denominators (PostgreSQL 19 · 2027) #sql",
+  "description": "Averaging per-order margins in SQL gives 44.38% when HarborMart's true weighted Gross Margin is 55.74% — off by over 11 points! Always divide SUM by NULLIF(SUM, 0), cast with 100.0 * so return rates do not truncate to zero, and pick the right denominator. Stage 5, Lesson 18 of Data Analysis 2027.\n\n#sql #postgresql #dataanalysis #weightedaverage #analytics2027 #shorts",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "Weighted Average",
+    "Business Ratios",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "visibility": "public"
+}

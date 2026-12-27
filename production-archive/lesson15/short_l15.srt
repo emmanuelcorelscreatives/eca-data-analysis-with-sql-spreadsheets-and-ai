@@ -1,0 +1,167 @@
+1
+00:00:00,000 --> 00:00:01,540
+Your SQL margin report
+
+2
+00:00:01,540 --> 00:00:02,460
+worked all quarter,
+
+3
+00:00:03,120 --> 00:00:03,980
+then Monday morning
+
+4
+00:00:03,980 --> 00:00:05,600
+PostgreSQL nineteen
+
+5
+00:00:05,600 --> 00:00:06,660
+crashes with ERROR,
+
+6
+00:00:07,280 --> 00:00:08,180
+division by zero.
+
+7
+00:00:08,960 --> 00:00:09,160
+Why?
+
+8
+00:00:09,720 --> 00:00:10,180
+Three zero-dollar
+
+9
+00:00:10,700 --> 00:00:11,600
+warranty replacements
+
+10
+00:00:11,600 --> 00:00:13,180
+landed in HarborMart's
+
+11
+00:00:13,180 --> 00:00:13,760
+orders table.
+
+12
+00:00:14,760 --> 00:00:15,960
+I'm Emmanuel Corels,
+
+13
+00:00:15,960 --> 00:00:17,340
+and here is the two-step
+
+14
+00:00:17,340 --> 00:00:18,080
+production fix.
+
+15
+00:00:19,280 --> 00:00:20,140
+First, wrap the
+
+16
+00:00:20,140 --> 00:00:21,480
+denominator in NULLIF
+
+17
+00:00:21,480 --> 00:00:23,160
+net amount comma zero
+
+18
+00:00:23,940 --> 00:00:25,020
+so zero becomes NULL
+
+19
+00:00:25,020 --> 00:00:26,180
+instead of crashing your
+
+20
+00:00:26,180 --> 00:00:26,380
+query.
+
+21
+00:00:27,160 --> 00:00:27,540
+Second,
+
+22
+00:00:28,020 --> 00:00:28,680
+wrap the rounded
+
+23
+00:00:28,680 --> 00:00:30,360
+percentage in COALESCE
+
+24
+00:00:30,360 --> 00:00:31,528
+comma zero point zero
+
+25
+00:00:31,528 --> 00:00:33,040
+zero for a clean
+
+26
+00:00:33,040 --> 00:00:33,880
+executive table.
+
+27
+00:00:34,880 --> 00:00:35,740
+Watch out for one more
+
+28
+00:00:35,740 --> 00:00:36,360
+silent trap:
+
+29
+00:00:37,060 --> 00:00:37,620
+five Enterprise orders
+
+30
+00:00:37,620 --> 00:00:39,813
+divided by two hundred
+
+31
+00:00:39,813 --> 00:00:40,380
+forty nine total orders
+
+32
+00:00:40,380 --> 00:00:41,720
+returns zero in
+
+33
+00:00:41,720 --> 00:00:43,000
+PostgreSQL nineteen
+
+34
+00:00:43,000 --> 00:00:44,740
+because integer division
+
+35
+00:00:44,740 --> 00:00:45,400
+truncates.
+
+36
+00:00:45,900 --> 00:00:47,160
+Cast with double-colon
+
+37
+00:00:47,160 --> 00:00:48,900
+NUMERIC to recover the
+
+38
+00:00:48,900 --> 00:00:50,124
+exact two point zero one
+
+39
+00:00:50,124 --> 00:00:50,860
+percent share.
+
+40
+00:00:51,600 --> 00:00:52,260
+Watch the full Lesson
+
+41
+00:00:52,260 --> 00:00:53,260
+fifteen walkthrough
+
+42
+00:00:53,260 --> 00:00:53,540
+below!

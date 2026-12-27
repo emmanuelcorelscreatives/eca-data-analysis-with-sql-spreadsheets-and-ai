@@ -1,0 +1,91 @@
+1
+00:00:00,000 --> 00:00:01,340
+An analyst joined two
+
+2
+00:00:01,340 --> 00:00:02,240
+clean tables and
+
+3
+00:00:02,240 --> 00:00:03,079
+reported five hundred
+
+4
+00:00:03,079 --> 00:00:03,929
+ninety-nine thousand
+
+5
+00:00:03,929 --> 00:00:04,960
+dollars in December
+
+6
+00:00:04,960 --> 00:00:05,660
+revenue.
+
+7
+00:00:06,540 --> 00:00:07,585
+The real number was two
+
+8
+00:00:07,585 --> 00:00:08,740
+hundred twelve thousand.
+
+9
+00:00:09,140 --> 00:00:10,240
+No syntax error.
+
+10
+00:00:10,680 --> 00:00:11,060
+No crash.
+
+11
+00:00:11,640 --> 00:00:12,900
+Joining one thousand
+
+12
+00:00:12,900 --> 00:00:14,147
+orders to two thousand
+
+13
+00:00:14,147 --> 00:00:15,280
+four hundred order items
+
+14
+00:00:15,280 --> 00:00:17,080
+repeated every order
+
+15
+00:00:17,080 --> 00:00:18,240
+total across its basket
+
+16
+00:00:18,240 --> 00:00:18,700
+lines.
+
+17
+00:00:19,700 --> 00:00:20,880
+The fix takes one rule:
+
+18
+00:00:21,460 --> 00:00:22,320
+aggregate the child
+
+19
+00:00:22,320 --> 00:00:24,000
+table to order grain in
+
+20
+00:00:24,000 --> 00:00:25,500
+a CTE before joining,
+
+21
+00:00:25,500 --> 00:00:27,100
+and check row count
+
+22
+00:00:27,100 --> 00:00:28,240
+against distinct keys.
+
+23
+00:00:29,140 --> 00:00:30,320
+I'm Emmanuel Corels.

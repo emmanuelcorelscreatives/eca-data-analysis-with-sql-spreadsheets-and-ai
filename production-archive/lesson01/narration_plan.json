@@ -1,0 +1,56 @@
+{
+  "lesson": 1,
+  "total_duration": 643.188,
+  "scenes": [
+    {
+      "scene": "s01",
+      "duration": 63.399,
+      "text": "December gross sales at Harbor Mart Retail went up two point five percent. And the month still felt weak. If a team trusts only that headline, they can repeat a promotion that quietly lost money. Welcome to Lesson 1 of Data Analysis 2027: SQL, Spreadsheets and AI. I'm Emmanuel Corels. Today we learn what a modern data analyst actually does: turn a vague business worry into a measurable question, check the evidence, and recommend a decision. Our case is Harbor Mart Retail, a fictional store with real analyst problems. November gross sales were four hundred eighty thousand dollars. December gross sales were four hundred ninety-two thousand dollars. That looks healthy. Net revenue tells a different story. November net revenue was four hundred thirty-eight thousand dollars. December net revenue was four hundred five thousand dollars, a decline of seven point five three percent. The job is not to admire the first number. The job is to find out which number should drive the decision."
+    },
+    {
+      "scene": "s02",
+      "duration": 59.22,
+      "text": "Start with a cafe owner who says, sales felt weak this month. That sentence is a worry, not yet a question an analyst can answer. Weak compared with what? Last month, last year, or the owner's hope? Weak for which customers, and in which part of the business? And weak by which measure: cups of coffee sold, money collected, or money kept after refunds and discounts? A good analyst turns that worry into four anchors. First, the population: which sales count. Second, the timeframe: which month, and what we compare it with. Third, the metric definition: gross sales, or net revenue after discounts and returns. Fourth, the decision trigger: what result would make the owner change the menu, the price, or the promotion. Once those four anchors are written down, the cafe owner is no longer asking for a feeling. They are asking for evidence that can support a decision."
+    },
+    {
+      "scene": "s03",
+      "duration": 56.033,
+      "text": "That is the four-step analyst loop we will use throughout this 2027 course. Step one is the business question. What decision is someone about to make? Step two is the data question. Name the grain, meaning what one row represents, and name the metric, meaning exactly how the number is calculated. Step three is checked evidence. Use SQL, use a spreadsheet, and treat an AI answer as a suggestion until a control total agrees. Step four is the actionable decision. Say what the team should do next, and say what would change that recommendation. Skip step two, and two people can both say sales while calculating different things. Skip step three, and a confident chart can still point the team the wrong way. Harbor Mart is about to show that exact trap. Keep the loop in order. Do not open a query just because a tool is available. Write the decision first, then choose the rows and the metric that can change that decision."
+    },
+    {
+      "scene": "s04",
+      "duration": 80.353,
+      "text": "Let's open the lab on corels at ecacademy-lab. The Harbor Mart files for this lesson are in the downloadable course resources, inside the Harbor Mart lab folder. I'll list that folder first, so you can see the scripts, the SQL, the workbook, and the data directories. Inside data, we have clean files, messy exports for later cleaning lessons, and two monthly extracts: month one is November 2026, and month two is December 2026. For today's decision we use the clean tables. the customers CSV is one row per customer. the products CSV is one row per product, and it carries the category. the orders CSV is one row per order. the order items CSV is one row per order line, with quantity, unit price, and discount amount. the returns CSV is one row per returned order line, with the refund amount. That row meaning is the grain. If we forget it, a join can count the same sale twice. I'll show the first lines of orders and order items, then the product categories, so the columns are visible before we calculate anything. We will also open the starter workbook, which already separates the monthly snapshot from the category bridge and the control totals. The point of looking at the files first is simple: know what each table can prove before you ask it a question."
+    },
+    {
+      "scene": "s05",
+      "duration": 71.706,
+      "text": "Now the spreadsheet view, in LibreOffice Calc, using the workbook Harbor Mart L 0 1 snapshot dot xlsx from the same Harbor Mart lab resources. The Read Me sheet states the comparison: November 2026 orders versus December 2026 orders. Returns are attributed to the month of the original order. On Monthly Snapshot, gross sales are four hundred eighty thousand in November and four hundred ninety-two thousand in December. The net revenue formula is gross sales minus discounts minus returns. November net revenue calculates to four hundred thirty-eight thousand. December net revenue calculates to four hundred five thousand. The gross change is plus two point five zero percent. The net change is minus seven point five three percent. Same two months. Opposite directions. A spreadsheet is useful here because the formula makes the definition visible. You can see that net revenue is not the same column as gross sales. The Category Bridge sheet is where the story becomes specific. Apparel net revenue moves from ninety-nine thousand dollars in November to sixty-four thousand dollars in December. We will confirm that bridge in SQL next, so the spreadsheet is not the only witness."
+    },
+    {
+      "scene": "s06",
+      "duration": 80.039,
+      "text": "Let's check the same headline in Duck DB, version 2.0.1, reading the clean CSV files directly. I'll start Duck DB from the Harbor Mart lab folder. The query joins orders to order items to products, and brings in returns by order item. It groups by the order month. Gross sales are the sum of quantity times unit price. Discounts are the sum of discount amount. Returns are the sum of refund amount. Net revenue is gross sales minus discounts minus returns. Here is the result. November: gross sales four hundred eighty thousand, discounts twenty-four thousand, returns eighteen thousand, net revenue four hundred thirty-eight thousand. December: gross sales four hundred ninety-two thousand, discounts forty-one thousand, returns forty-six thousand, net revenue four hundred five thousand. Duck DB agrees with the workbook. Gross sales rose by twelve thousand dollars. Net revenue fell by thirty-three thousand dollars. If the decision is whether December was a good month, the gross headline is the wrong guide. Discounts rose from twenty-four thousand to forty-one thousand dollars. Returns rose from eighteen thousand to forty-six thousand dollars. Those two leaks are why a higher gross sales number can still leave the business with less money kept."
+    },
+    {
+      "scene": "s07",
+      "duration": 74.266,
+      "text": "Before we split this by category, pause for a moment and predict. If gross sales rose, which category do you think pulled net revenue down: Electronics, Home, Grocery, Beauty, or Apparel? Let's run the category bridge in Postgres 19.0. The Harbor Mart tables were loaded into the local harbormart database from the same clean CSV files. This query compares November and December for each category, and sorts by the change in net revenue. Apparel is the outlier. Apparel net revenue fell from ninety-nine thousand dollars to sixty-four thousand dollars, a drop of thirty-five thousand dollars. Apparel returns rose from four thousand to twenty-eight thousand. Apparel discounts rose from seven thousand to twenty thousand. Beauty fell by three thousand. Grocery was flat. Home rose by one thousand. Electronics rose by four thousand. Those other categories together gained two thousand dollars of net revenue. Apparel lost thirty-five thousand. The company net decline is thirty-three thousand. So the decision is not to repeat the December promotion across every category. Review Apparel sizing, product descriptions, and the Apparel promotion, then check net revenue again."
+    },
+    {
+      "scene": "s08",
+      "duration": 77.14,
+      "text": "Now a checked AI example. I asked a vague question, and I only gave the assistant the gross sales headline. Did sales grow in December? Should we repeat the December promotion? The answer said yes, sales grew two point five percent, and then said it had no data on promotions. That answer is not a lie about gross sales. It is the wrong frame for the decision, because it never looks at discounts, returns, or net revenue. Then I asked a schema-aware question. I named the tables, defined net revenue as gross sales minus discounts minus returns, and supplied the checked control totals and the category bridge. That answer said no, December did not perform better, named Apparel, and pointed back to net revenue of four hundred thirty-eight thousand versus four hundred five thousand. The habit is the same with any assistant. Give it the schema and the metric definition, then verify the number against SQL before you recommend an action. I'll rerun the monthly control total in Postgres so the AI answer is checked against the database, not against confidence. If the assistant and the control total disagree, the control total wins, and we rewrite the prompt. That is what checked AI means in this course."
+    },
+    {
+      "scene": "s09",
+      "duration": 26.593,
+      "text": "A thirty-second production reality check. In a real company, the December extract may arrive late, returns may be booked in January, and two dashboards may define sales differently. Write the metric definition down before the meeting. Keep raw files separate from working files. And do not paste customer details into an AI tool just to get a faster answer. A checked total beats a fast total that nobody can reproduce."
+    },
+    {
+      "scene": "s10",
+      "duration": 54.439,
+      "text": "Let's recap Lesson 1. A vague worry, like sales felt weak, becomes useful only after we name the population, the timeframe, the metric, and the decision trigger. The 2027 analyst loop is business question, data question, checked evidence, and actionable decision. At Harbor Mart, December gross sales rose two point five percent, from four hundred eighty thousand to four hundred ninety-two thousand dollars. December net revenue fell seven point five three percent, from four hundred thirty-eight thousand to four hundred five thousand dollars. Apparel net revenue fell by thirty-five thousand dollars, driven by a return spike and heavier promo discounts. The right decision is to investigate Apparel, not to spread the December promotion across every category. I'm Emmanuel Corels. Thank you for learning with me, and I'll see you in Lesson 2."
+    }
+  ]
+}

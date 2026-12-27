@@ -1,0 +1,111 @@
+1
+00:00:00,000 --> 00:00:01,200
+Three retired promo
+
+2
+00:00:01,200 --> 00:00:02,180
+codes just turned
+
+3
+00:00:02,180 --> 00:00:03,860
+HarborMart's entire Q4
+
+4
+00:00:03,860 --> 00:00:05,240
+Gross Margin into pound
+
+5
+00:00:05,240 --> 00:00:05,520
+N A.
+
+6
+00:00:06,620 --> 00:00:08,020
+Classic VLOOKUP breaks
+
+7
+00:00:08,020 --> 00:00:08,700
+three ways:
+
+8
+00:00:09,380 --> 00:00:10,240
+inserting a supplier
+
+9
+00:00:10,240 --> 00:00:11,700
+column shifts hardcoded
+
+10
+00:00:11,700 --> 00:00:12,380
+column three,
+
+11
+00:00:13,360 --> 00:00:13,820
+approximate match
+
+12
+00:00:13,820 --> 00:00:15,000
+silently grabs wrong
+
+13
+00:00:15,000 --> 00:00:16,360
+unit costs on unsorted
+
+14
+00:00:16,360 --> 00:00:16,820
+tables,
+
+15
+00:00:17,620 --> 00:00:19,120
+and three unmapped SKUs
+
+16
+00:00:19,120 --> 00:00:20,640
+poison every SUM formula
+
+17
+00:00:20,640 --> 00:00:21,620
+into pound N A.
+
+18
+00:00:22,780 --> 00:00:23,380
+In Lesson 8,
+
+19
+00:00:24,120 --> 00:00:25,260
+Emmanuel Corels replaces
+
+20
+00:00:25,260 --> 00:00:26,820
+VLOOKUP with exact-match
+
+21
+00:00:26,820 --> 00:00:28,180
+XLOOKUP and explicit
+
+22
+00:00:28,180 --> 00:00:29,740
+fallbacks, builds
+
+23
+00:00:29,740 --> 00:00:31,620
+zero-variance SUMIFS KPI
+
+24
+00:00:31,620 --> 00:00:32,120
+matrices,
+
+25
+00:00:32,660 --> 00:00:33,780
+and adds live UNIQUE,
+
+26
+00:00:34,140 --> 00:00:35,540
+SORT, and FILTER dynamic
+
+27
+00:00:35,540 --> 00:00:36,360
+arrays verified
+
+28
+00:00:36,360 --> 00:00:38,020
+penny-exact in DuckDB.

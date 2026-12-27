@@ -1,0 +1,331 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:02.880
+Here is a question every analyst hits sooner or later.
+
+00:00:03.700 --> 00:00:09.080
+How can a pivot table show zero formula errors, look clean enough for a board slide, and
+
+00:00:09.080 --> 00:00:14.480
+still under report HarborMart revenue by $14,177.40.
+
+00:00:15.140 --> 00:00:21.500
+Welcome to Stage 3, Lesson 10 of Data Analysis 2027, taught by Emmanuel Corels.
+
+00:00:22.340 --> 00:00:31.460
+In Lesson 9, we build dynamic array summaries on our 234 order Q4 baseline of $40,495.24,
+
+00:00:32.420 --> 00:00:39.580
+and we watch 12 January orders bring HarborMart to 246 orders and $45,095.24.
+
+00:00:40.740 --> 00:00:45.800
+Today, we are building real pivot tables in LibreOffice Calc 26.8.3.1,
+
+00:00:45.800 --> 00:00:51.780
+noting where Microsoft Excel 365 behaves differently, exposing the three silent traps
+
+00:00:51.780 --> 00:00:56.740
+that break grand totals without throwing a single error, and locking down a 4-point
+
+00:00:56.740 --> 00:01:02.800
+audit checklist verified to $0.0 and 0 cents variance in DuckDB 2.0.1 LTS.
+
+00:01:03.340 --> 00:01:08.120
+Before we open a single workbook, let us understand why pivot tables fail silently.
+
+00:01:09.240 --> 00:01:11.740
+A pivot table is not a live window into your spreadsheet.
+
+00:01:12.440 --> 00:01:16.600
+Think of it like a printed menu board copied from a kitchen ledger at noon.
+
+00:01:17.560 --> 00:01:22.880
+If 12 new dinner orders arrive at 1 o'clock, that printed board does not update on its own.
+
+00:01:23.560 --> 00:01:27.040
+You have to walk back, widen the copy range, and reprint it.
+
+00:01:27.820 --> 00:01:29.960
+That frozen photocopy is the pivot cache.
+
+00:01:30.840 --> 00:01:34.980
+Now suppose a teammate clips a sticky note over the west column while checking hist
+
+00:01:34.980 --> 00:01:36.980
+sales and forgets to remove it.
+
+00:01:36.980 --> 00:01:41.280
+The board still adds up cleanly, except an entire region has vanished.
+
+00:01:42.080 --> 00:01:47.220
+And if six prices on the ledger were scribbled with dollar signs and words like USD, the
+
+00:01:47.220 --> 00:01:51.560
+board stops adding them as money and either counts the tickets instead of summing them,
+
+00:01:52.100 --> 00:01:53.720
+or silently skips those six orders.
+
+00:01:54.620 --> 00:01:59.600
+Every silent pivot table bug comes down to those three mechanics, a stale cache range,
+
+00:02:00.180 --> 00:02:02.960
+a leftover hidden filter, or text typed numbers.
+
+00:02:02.960 --> 00:02:08.180
+Let us inspect our exact files on disk first so nothing ever appears by magic.
+
+00:02:09.080 --> 00:02:16.220
+All course resources for this lesson live in stages, slash stage 03, slash lesson 10 in
+
+00:02:16.220 --> 00:02:16.800
+the course repository.
+
+00:02:18.020 --> 00:02:22.160
+Here in our terminal we list the row, walk, and SQL folders.
+
+00:02:23.100 --> 00:02:32.940
+Inside raw we have HarborMart Orders Q4L10.csv with 234 Q4 Orders, HarborMart Jan Batch L1,
+
+00:02:32.940 --> 00:02:41.160
+0.csv with 12 new January Orders, and HarborMart Text Typed Trap.csv where six amounts were
+
+00:02:41.160 --> 00:02:42.580
+exported as currency strings.
+
+00:02:43.420 --> 00:02:51.040
+We also have HarborMart pivot traps broken.odes and .xlsx containing three real data pilot and
+
+00:02:51.040 --> 00:02:55.000
+Excel tables that demonstrate each silent trap before we fix them.
+
+00:02:55.480 --> 00:02:57.040
+Now let us open HarborMart.
+
+00:02:57.040 --> 00:03:05.520
+Pivot traps broken.odes right here in LibreOffice Calc 26.8.3.1.
+
+00:03:06.020 --> 00:03:09.160
+Look at our first tab, Trap 1 Stale Range.
+
+00:03:09.940 --> 00:03:17.980
+The source sheet Orders 246 has all 246 orders, totaling $45,095.24.
+
+00:03:18.900 --> 00:03:26.040
+Yet this pivot table source range is still frozen at A1 through M235 Q4 Orders, so its
+
+00:03:26.040 --> 00:03:29.940
+grand total sits at $40,495.24.
+
+00:03:31.160 --> 00:03:37.920
+Our audit cell below catches the gap immediately, minus $4,600 missing with zero formula errors.
+
+00:03:38.640 --> 00:03:40.360
+Now switch to Trap 2 Hidden Filter.
+
+00:03:41.180 --> 00:03:48.380
+This pivot points to all 246 rows, yet its grand total is $30,917.84.
+
+00:03:49.020 --> 00:03:49.420
+Why?
+
+00:03:49.920 --> 00:03:53.560
+Someone unchecked West inside the region filter and saved the file.
+
+00:03:53.560 --> 00:04:00.860
+That single hidden checkbox silently dropped 66 West orders, what $14,177.40.
+
+00:04:01.500 --> 00:04:07.440
+Finally, click Trap 3 Text Count, because 6 rows in orders, dirty text, hold currency
+
+00:04:07.440 --> 00:04:10.700
+text like $1,19.00 USD.
+
+00:04:11.520 --> 00:04:17.680
+The pivot table defaulted net amount to count, reporting 234 instead of $1, and if you force
+
+00:04:17.680 --> 00:04:23.080
+it to sum without cleaning those 6 strings, it silently dropped $764.10.
+
+00:04:23.620 --> 00:04:30.200
+Let us fix every single trap permanently by opening our Audited Workbook, Wargslash HarborMart
+
+00:04:30.200 --> 00:04:33.360
+pivot, Audited L10.ODS.
+
+00:04:33.920 --> 00:04:47.660
+Here on the pivot audit tab, we built a real LibreOffice Carg data pilot, pointing to the
+
+00:04:47.660 --> 00:04:52.120
+region on rows, channel on columns, and sum of net amount in data.
+
+00:04:52.980 --> 00:04:55.020
+Now take 5 seconds to pause and predict.
+
+00:04:55.780 --> 00:05:01.520
+With all 246 clean orders refreshed and every filter open, what will our 4-point audit
+
+00:05:01.520 --> 00:05:04.920
+panel show for variance, visible regions and text cells?
+
+00:05:05.600 --> 00:05:08.340
+Let us inspect the audit panel right below the pivot table.
+
+00:05:09.060 --> 00:05:17.640
+Check 1 computes the independent source control total, using sum of orders.J2:J247, 45,095.0
+
+00:05:17.640 --> 00:05:18.620
+$0.24.
+
+00:05:19.220 --> 00:05:25.600
+Check 2 subtracts that control total from the pivot grand total in cell E12, $0.00
+
+00:05:25.600 --> 00:05:27.040
+cents, status pass.
+
+00:05:27.680 --> 00:05:34.180
+Check 3 confirms the page filter reads all, and all 6 regions, east, north, south, south
+
+00:05:34.180 --> 00:05:36.520
+west, unknown and west are visible.
+
+00:05:37.240 --> 00:05:37.760
+Status pass.
+
+00:05:38.320 --> 00:05:43.480
+Check 4 subtracts count from COUNTA on net_amount to prove 0 text type cells remain,
+
+00:05:43.480 --> 00:05:47.460
+and check 5 confirms 246 numeric rows are loaded.
+
+00:05:48.060 --> 00:05:50.860
+Next, click the Excel 365 note tab.
+
+00:05:51.320 --> 00:05:53.520
+Where do calc and Excel 365 differ?
+
+00:05:54.160 --> 00:05:59.620
+In LibreOffice calc, you expand a range via right click, properties, source and destination,
+
+00:06:00.180 --> 00:06:00.780
+then click refresh.
+
+00:06:01.540 --> 00:06:07.120
+In Microsoft Excel 365, convert your source data into an Excel table with control T first,
+
+00:06:07.560 --> 00:06:12.480
+so the pivot table range auto expands when new rows arrive, then run data refresh all,
+
+00:06:12.480 --> 00:06:17.940
+or turn on refresh data when opening the file, and reconcile using GETPIVOTDATA against
+
+00:06:17.940 --> 00:06:19.180
+the structure table column.
+
+00:06:19.640 --> 00:06:25.160
+Spreadsheets are great for interactive slicing, but serious analysts cross check every executive
+
+00:06:25.160 --> 00:06:26.240
+pivot against SQL.
+
+00:06:27.440 --> 00:06:30.780
+Back in our terminal, let us run our verification script.
+
+00:06:31.460 --> 00:06:42.140
+Python 3 verify lesson10.py, and then run SQL slash L10DuckDB pivot audit.SQL in .db 2.1
+
+00:06:42.140 --> 00:06:42.620
+LTS.
+
+00:06:43.900 --> 00:06:44.880
+Look at the verify output.
+
+00:06:45.700 --> 00:06:51.480
+It confirms native data pilot tables inside our .odes files, and native pivot table XML
+
+00:06:51.480 --> 00:06:53.900
+inside our .xlsx files.
+
+00:06:54.420 --> 00:06:57.480
+Reproduces trap 1 at minus $4,600.
+
+00:06:58.220 --> 00:07:02.300
+Trap 2 at minus $14,177.40.
+
+00:07:03.040 --> 00:07:07.440
+And trap 3 with 6 text typed rows dropping $764.10.
+
+00:07:07.440 --> 00:07:13.880
+And then confirm cell by cell parity across all 6 regions and 3 channels at $0.00.
+
+00:07:14.760 --> 00:07:17.320
+Now look at the .db SQL output.
+
+00:07:18.100 --> 00:07:23.720
+Group by roll-up gives $45,095.24 across 246 orders.
+
+00:07:24.500 --> 00:07:28.440
+And .db's native pivot all orders on channel using round sum net amount.
+
+00:07:29.000 --> 00:07:33.740
+Group by region reproduces every single cell of our calc pivot table to the exact sense.
+
+00:07:34.380 --> 00:07:38.080
+Before we wrap up, here is your 30 second production reality check.
+
+00:07:38.800 --> 00:07:44.420
+First, pivot table caches duplicate your raw data inside the workbook and never refresh
+
+00:07:44.420 --> 00:07:46.200
+automatically when you paste new rows.
+
+00:07:46.960 --> 00:07:51.900
+So any executive deck refreshed by hand is one forgotten click away from still numbers.
+
+00:07:53.000 --> 00:07:58.660
+Second, hidden report filters and slices persist across saves and rarely trigger visual alarms
+
+00:07:58.660 --> 00:08:02.280
+unless you build a reconciliation cell right beside the grand total.
+
+00:08:03.160 --> 00:08:08.740
+Third, once a data set grows past roughly 100,000 rows or whenever multiple teammates
+
+00:08:08.740 --> 00:08:16.060
+slice the same workbook, compute canonical totals in .db or postgres SQL and treat spreadsheets
+
+00:08:16.060 --> 00:08:18.120
+strictly as audited presentation views.
+
+00:08:18.480 --> 00:08:20.380
+Let us recap what you mastered today.
+
+00:08:21.180 --> 00:08:24.500
+You caught all three silent pivot table traps on HarborMart's data.
+
+00:08:24.500 --> 00:08:34.200
+A still Q4 source range missing $4,600, a hidden West region filter dropping $14,177.40
+
+00:08:34.200 --> 00:08:38.760
+and 6 text-typed currency strings forcing counts instead of sum.
+
+00:08:39.580 --> 00:08:46.520
+You built a refreshed 246 order data pilot in LibreOffice calc 26.8.3.1.
+
+00:08:46.960 --> 00:08:51.340
+Backed it with a 4-point audit checklist showing $0.0 sense variance.
+
+00:08:52.060 --> 00:08:59.380
+Mapped the exact Excel 365 workflow and verified every cell against .db 2.0.1 LTS pivot.
+
+00:09:00.200 --> 00:09:05.860
+Now test yourself with the warehouse freight pivot audit mini-challenge in challenge.readme.md
+
+00:09:06.460 --> 00:09:10.980
+where three text-typed freight rows and four January Southwest shipments await your reconciliation
+
+00:09:11.740 --> 00:09:14.420
+and grab your one-page lesson 10 cheat sheet PDF.
+
+00:09:15.120 --> 00:09:16.440
+I will see you in the next lesson.

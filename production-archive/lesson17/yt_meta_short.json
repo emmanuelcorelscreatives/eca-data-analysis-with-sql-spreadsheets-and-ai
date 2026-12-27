@@ -1,0 +1,17 @@
+{
+  "title": "WHERE Removes Rows, HAVING Removes Groups! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & FILTER",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n249 HarborMart orders collapse into 6 region rows. WHERE removes zero-dollar rows before grouping, HAVING keeps only West and North above $10,000, and FILTER counts paid orders without dropping a region. Full Stage 5, Lesson 17 breakdown in Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #GROUPBY #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL GROUP BY",
+    "SQL HAVING",
+    "Shorts"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Fix SQL Join Fan-Outs in 10 Seconds! Pre-Aggregate First (2027) #sql",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nNever join a raw many-row child table directly to your orders table! Collapse child tables to 1 row per join key in a CTE first, then reconcile back to your $45,095.24 control total with $0.00 variance.\n\nFrom Stage 5, Lesson 20 of Data Analysis 2027 (PostgreSQL 19 & DuckDB 2.0.1 LTS).\n\n#sql #postgresql #duckdb #dataanalytics #dataanalysis2027\n",
+  "tags": [
+    "SQL",
+    "PostgreSQL",
+    "DuckDB",
+    "SQL CTE",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

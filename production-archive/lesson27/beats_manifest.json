@@ -1,0 +1,86 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 52.1,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back to",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s02_prep.mp4",
+      "start": 52.1,
+      "end": 107.44,
+      "transition": "wipeleft",
+      "cue_phrase": "think about what",
+      "cue_time": 52.1
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s03_prep.mp4",
+      "start": 107.44,
+      "end": 207.64,
+      "transition": "slideleft",
+      "cue_phrase": "let us open",
+      "cue_time": 107.44
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s04_prep.mp4",
+      "start": 207.64,
+      "end": 297.78,
+      "transition": "smoothright",
+      "cue_phrase": "never solve a",
+      "cue_time": 207.64
+    },
+    {
+      "id": "s05a",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s05a_prep.mp4",
+      "start": 297.78,
+      "end": 377.9,
+      "transition": "wiperight",
+      "cue_phrase": "for the most",
+      "cue_time": 297.78
+    },
+    {
+      "id": "s05b",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s05b_prep.mp4",
+      "start": 377.9,
+      "end": 432.8,
+      "transition": "circleopen",
+      "cue_phrase": "how can new",
+      "cue_time": 377.9
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s06_prep.mp4",
+      "start": 432.8,
+      "end": 499.08,
+      "transition": "slideup",
+      "cue_phrase": "before moving on",
+      "cue_time": 432.8
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/s07_prep.mp4",
+      "start": 499.08,
+      "end": 558.02,
+      "transition": "wipetl",
+      "cue_phrase": "here is your",
+      "cue_time": 499.08
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson27/scenes/prepped/outro_4k.mp4",
+      "start": 558.02,
+      "end": 574.008,
+      "transition": "fadeblack",
+      "cue_phrase": "thank you for",
+      "cue_time": 558.02
+    }
+  ],
+  "audio_duration": 574.008
+}

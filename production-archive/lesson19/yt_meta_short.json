@@ -1,0 +1,17 @@
+{
+  "title": "SQL Join Fan-Out Turned $45K Into $77K! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 19: INNER JOIN, LEFT JOIN & Fan-Out Traps",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHarborMart has 249 orders and $45,095.24 in revenue. INNER JOIN to regions silently drops 10 NULL orders ($796.73), and LEFT JOIN to 277 multi-parcel shipments inflates revenue to $77,241.79 — $32,146.55 of phantom sales! Always compare COUNT(*) against COUNT(DISTINCT order_id) after every join. Stage 5, Lesson 19 of Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #SQLJoins #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL Joins",
+    "Fan-Out",
+    "Shorts"
+  ]
+}

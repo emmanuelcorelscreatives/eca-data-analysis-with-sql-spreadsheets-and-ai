@@ -1,0 +1,115 @@
+1
+00:00:00,000 --> 00:00:00,740
+Twenty-three thousand,
+
+2
+00:00:00,740 --> 00:00:01,275
+nine hundred and
+
+3
+00:00:01,275 --> 00:00:03,060
+thirty-five dollars just
+
+4
+00:00:03,060 --> 00:00:03,900
+vanished from a
+
+5
+00:00:03,900 --> 00:00:04,740
+HarborMart spreadsheet,
+
+6
+00:00:05,680 --> 00:00:06,760
+and SUM showed zero
+
+7
+00:00:06,760 --> 00:00:07,100
+errors.
+
+8
+00:00:07,920 --> 00:00:09,120
+Sixty-four amounts were
+
+9
+00:00:09,120 --> 00:00:10,180
+stored as text strings
+
+10
+00:00:10,180 --> 00:00:11,160
+with dollar signs,
+
+11
+00:00:11,820 --> 00:00:12,300
+padded spaces,
+
+12
+00:00:13,020 --> 00:00:14,080
+or trailing minus signs,
+
+13
+00:00:14,660 --> 00:00:16,080
+so SUM silently skipped
+
+14
+00:00:16,080 --> 00:00:16,320
+them.
+
+15
+00:00:17,220 --> 00:00:18,400
+Profile every export
+
+16
+00:00:18,400 --> 00:00:19,500
+with COUNTA versus
+
+17
+00:00:19,500 --> 00:00:19,900
+COUNT,
+
+18
+00:00:20,860 --> 00:00:21,400
+strip non-breaking
+
+19
+00:00:21,400 --> 00:00:23,080
+spaces with UNICHAR one
+
+20
+00:00:23,080 --> 00:00:24,420
+sixty, standardize
+
+21
+00:00:24,420 --> 00:00:25,580
+categories through a
+
+22
+00:00:25,580 --> 00:00:26,180
+lookup map,
+
+23
+00:00:26,180 --> 00:00:27,580
+and normalize mixed
+
+24
+00:00:27,580 --> 00:00:28,500
+dates to ISO
+
+25
+00:00:28,500 --> 00:00:29,580
+year-month-day.
+
+26
+00:00:30,180 --> 00:00:31,460
+Then verify row counts
+
+27
+00:00:31,460 --> 00:00:32,700
+and dollar totals in
+
+28
+00:00:32,700 --> 00:00:33,140
+DuckDB.
+
+29
+00:00:33,920 --> 00:00:35,140
+I'm Emmanuel Corels.

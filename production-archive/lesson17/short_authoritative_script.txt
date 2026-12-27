@@ -1,0 +1,1 @@
+Two hundred forty nine HarborMart orders collapse into six region rows. That is the output grain of GROUP BY. WHERE removes zero dollar rows before grouping, HAVING keeps only West and North above ten thousand dollars, and FILTER counts paid orders without dropping a region. I'm Emmanuel Corels, and this is Data Analysis 2027, Stage five, Lesson seventeen.

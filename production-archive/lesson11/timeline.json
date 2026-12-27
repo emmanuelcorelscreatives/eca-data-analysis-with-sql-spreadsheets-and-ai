@@ -1,0 +1,142 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson11/audio/master_narration.wav",
+  "audio_dur": 537.156,
+  "transition_sfx_count": 8,
+  "output": "/workspace/data-analysis-2027/lesson11/lesson11_4k.mp4",
+  "master": null,
+  "total_frames": 16115,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 11,
+      "start": 0.0,
+      "end": 537.1667,
+      "frames": 16115
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 40.72,
+      "frame_start": 0,
+      "frame_end": 1222,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s01_badged.mp4",
+      "cue_phrase": "look at two"
+    },
+    {
+      "idx": 1,
+      "start": 40.72,
+      "end": 91.6,
+      "frame_start": 1222,
+      "frame_end": 2748,
+      "placed_start": 40.7333,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s02_badged.mp4",
+      "cue_phrase": "before we open"
+    },
+    {
+      "idx": 2,
+      "start": 91.6,
+      "end": 144.3,
+      "frame_start": 2748,
+      "frame_end": 4329,
+      "placed_start": 91.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s03_badged.mp4",
+      "cue_phrase": "let us inspect"
+    },
+    {
+      "idx": 3,
+      "start": 144.3,
+      "end": 250.66,
+      "frame_start": 4329,
+      "frame_end": 7520,
+      "placed_start": 144.3,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s04_badged.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 4,
+      "start": 250.66,
+      "end": 355.98,
+      "frame_start": 7520,
+      "frame_end": 10679,
+      "placed_start": 250.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s05_badged.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 5,
+      "start": 355.98,
+      "end": 426.68,
+      "frame_start": 10679,
+      "frame_end": 12800,
+      "placed_start": 355.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s06_badged.mp4",
+      "cue_phrase": "an executive chart"
+    },
+    {
+      "idx": 6,
+      "start": 426.68,
+      "end": 475.38,
+      "frame_start": 12800,
+      "frame_end": 14261,
+      "placed_start": 426.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/s07_badged.mp4",
+      "cue_phrase": "before we recap"
+    },
+    {
+      "idx": 7,
+      "start": 475.38,
+      "end": 496.456,
+      "frame_start": 14261,
+      "frame_end": 14894,
+      "placed_start": 475.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m1.mp4",
+      "cue_phrase": "let us recap"
+    },
+    {
+      "idx": 8,
+      "start": 496.456,
+      "end": 508.896,
+      "frame_start": 14894,
+      "frame_end": 15267,
+      "placed_start": 496.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m2.mp4"
+    },
+    {
+      "idx": 9,
+      "start": 508.896,
+      "end": 519.196,
+      "frame_start": 15267,
+      "frame_end": 15576,
+      "placed_start": 508.9,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m3.mp4"
+    },
+    {
+      "idx": 10,
+      "start": 519.196,
+      "end": 535.66,
+      "frame_start": 15576,
+      "frame_end": 16070,
+      "placed_start": 519.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/m4.mp4"
+    },
+    {
+      "idx": 11,
+      "start": 535.66,
+      "end": 537.156,
+      "frame_start": 16070,
+      "frame_end": 16115,
+      "placed_start": 535.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson11/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "i will see"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Data Analysis 2027 — Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 11 of Data Analysis 2027: SQL, Spreadsheets & AI (Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1).\n\nEmmanuel Corels shows how the exact same verified 246-order HarborMart dataset ($45,095.24 net revenue) can produce either a deceptive executive slide deck or a crystal-clear decision visual readable in 3 seconds.\n\nYou will learn:\n- Trap 1: Truncated bar-chart Y-axis ($13,500 floor turning a +1.08% Electronics vs. Office gap into a +65.1% visual bar — Lie Factor = 60.4x)\n- Trap 2: 3D tilted pie chart across 6 regions distorting South ($7,751.54) vs. East ($7,551.26) behind rainbow legend clutter\n- Trap 3: Partial-month January cliff plotting 12 Jan 3–14 orders ($4,600.00) on a solid line after Dec ($15,379.65) to invent a fake -70.1% crash\n- The 5-Layer Executive Visual Hierarchy: Action Title, Scope Subtitle, Pre-Attentive Color Restraint, Direct Data Labels (zero chartjunk), and Audited Source Footer\n- LibreOffice Calc 26.8.3.1 vs. Microsoft Excel 365 zero-baseline & dynamic title workflow\n- DuckDB 2.0.1 LTS SQL parity verification ($0.00 variance via verify_lesson11.py)\n- Production Reality Check: when a non-zero baseline is legitimate on line charts (never bars) and colorblind-safe palettes\n\nCourse resources for this lesson are in stages/stage-03/lesson-11/.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "Honest Charts",
+    "Data Visualization",
+    "Executive Visual Hierarchy",
+    "Lie Factor",
+    "LibreOffice Calc",
+    "Excel 365",
+    "DuckDB",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson11.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, Calc/Excel chart audit workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhich misleading chart trap do you spot most often in executive decks—a truncated Y-axis, a 3D pie chart, or an unflagged partial-month drop?",
+  "video": "lesson11_4k.mp4"
+}

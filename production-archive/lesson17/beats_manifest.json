@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 33.26,
+      "transition": "smoothleft",
+      "cue_phrase": "habomart has 249",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s02_prep.mp4",
+      "start": 33.26,
+      "end": 72.6,
+      "transition": "wipeleft",
+      "cue_phrase": "before we type",
+      "cue_time": 33.26
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s03_prep.mp4",
+      "start": 72.6,
+      "end": 144.28,
+      "transition": "slideleft",
+      "cue_phrase": "let's open our",
+      "cue_time": 72.6
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s04_prep.mp4",
+      "start": 144.28,
+      "end": 203.42,
+      "transition": "smoothright",
+      "cue_phrase": "next where versus",
+      "cue_time": 144.28
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s05_prep.mp4",
+      "start": 203.42,
+      "end": 259.74,
+      "transition": "wiperight",
+      "cue_phrase": "pause and predict",
+      "cue_time": 203.42
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s06_prep.mp4",
+      "start": 259.74,
+      "end": 329.44,
+      "transition": "circleopen",
+      "cue_phrase": "before we trust",
+      "cue_time": 259.74
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/s07_prep.mp4",
+      "start": 329.44,
+      "end": 383.54,
+      "transition": "slideup",
+      "cue_phrase": "is your 32nd",
+      "cue_time": 329.44
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson17/scenes/prepped/outro_4k.mp4",
+      "start": 383.54,
+      "end": 423.909,
+      "transition": "fadeblack",
+      "cue_phrase": "to recap you",
+      "cue_time": 383.54
+    }
+  ],
+  "audio_duration": 423.909
+}

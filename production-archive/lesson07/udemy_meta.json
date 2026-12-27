@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls",
+  "section": "Stage 2: Spreadsheet Foundations & Clean Data Models",
+  "free_preview": false,
+  "lecture": 7,
+  "downloadable_resources": [
+    "Lesson_07_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson07.vtt",
+  "description": "Stage 2, Lesson 7. Emmanuel Corels audits a 260-row HarborMart Q4 retail export ($66,461.72 raw) where 10 exact webhook retries, 8 stale near-duplicates, 6 missing net amounts, and 2 decimal-shift typos inflated revenue by $25,966.48. Build a 5-tab reconciled LibreOffice Calc 26.8.3.1 model and DuckDB 2.0.1 LTS SQL audit that triages missing values by type, protects $11,800.00 of legitimate B2B bulk orders, and reconciles to 234 clean rows and $40,495.24 with $0.00 variance. Includes mini-challenge and Lesson_07_Cheat_Sheet.pdf."
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 21: CTEs, EXISTS, UNION ALL & Reusable SQL Views (2027)",
+  "udemy_section_title": "Stage 6: Readable SQL — CTEs, Window Functions & Project 2",
+  "description": "Kick off Stage 6 by turning nested SQL into readable multi-step CTEs, replacing brittle NOT IN filters with NULL-safe EXISTS and NOT EXISTS, preventing silent row loss with UNION ALL, and encapsulating HarborMart's reconciled $45,095.24 logic in a reusable SQL View across PostgreSQL 19 and DuckDB 2.0.1 LTS.",
+  "resources": [
+    "Lesson_21_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson21.vtt"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Data Analysis 2027 — Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 3 of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels shows why most first-day analytics errors have nothing to do with SQL — and builds one clean, predictable 2027 analysis workspace wiring PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice Calc or Google Sheets to a single folder layout (raw/, working/, sql/, outputs/).\n\nYou will learn:\n- Why connection refused, missing database, and missing CSV path errors are workspace setup problems\n- The chef's mise-en-place workspace layout: read-only raw/, editable working/, repeatable sql/, and regenerable outputs/\n- Official download provenance for PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice Calc\n- Live PostgreSQL 19 setup, clean psqlrc settings, \\dt verification, and smoke-test control total ($212,471.00)\n- Live DuckDB 2.0.1 LTS zero-ETL queries over raw/orders.csv plus CSV and Parquet exports into outputs/\n- Spreadsheet discipline in LibreOffice Calc: UTF-8 CSV import, protected read-only raw_orders tab, and cross-tool control-total check\n- 30-second Production Reality Check: pinned tool versions, .env secrets hygiene, read-only replicas, and verify_workspace.sh\n\n0:00 Three errors, none of them about SQL\n0:59 A chef's mise-en-place kitchen (raw, working, sql, outputs)\n2:08 Official download pages and course resources\n3:07 Broken workspace failure-first demo + Pause & Predict\n4:38 PostgreSQL 19 setup, psqlrc, \\dt and smoke test\n6:09 DuckDB 2.0.1 LTS direct CSV query and Parquet export\n7:51 LibreOffice Calc read-only raw tab and 3-tool control total\n9:17 30-second production reality check\n9:58 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "DuckDB",
+    "DuckDB 2.0 LTS",
+    "LibreOffice Calc",
+    "Google Sheets",
+    "SQL Workspace",
+    "Data Analytics Setup",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson03.srt",
+  "short_title": "3 Errors, Zero SQL Bugs: Fix Your 2027 Data Workspace #sql #duckdb #dataanalysis",
+  "short_visibility": "Public",
+  "short_thumbnail": "thumb_9x16.jpg",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, SQL scripts, workbooks, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhich error tripped you up the first time you opened a SQL terminal — wrong port, wrong database name, or wrong working directory?"
+}

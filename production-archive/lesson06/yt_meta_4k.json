@@ -1,0 +1,25 @@
+{
+  "title": "Data Analysis 2027 — Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Dates & Numbers)",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 6 continues Stage 2, Spreadsheet Foundations & Clean Data Models, of Data Analysis 2027: SQL, Spreadsheets & AI.\n\nEmmanuel Corels opens a real-world HarborMart messy retail export where $23,935.00 silently vanished from a plain SUM formula with zero error messages. Sixty-four amounts were stored as text strings with currency symbols, commas, padded spaces, or accounting trailing-minus refunds. Then he profiles the raw export, keeps Raw_Export untouched, cleans text, categories, mixed dates, and numeric strings into a separate Clean_Export layer, and proves with both LibreOffice Calc 26.8.3.1 and DuckDB 2.0.1 LTS that all 250 rows and $103,943.50 reconcile down to the exact cent.\n\nYou will learn:\n- Why COUNTA vs COUNT catches silent SUM failures before bad totals reach leadership\n- Stripping Unicode non-breaking spaces (UNICHAR(160)) before CLEAN and TRIM\n- Standardizing 20 raw category variants into 4 canonical categories via a lookup map (INDEX/MATCH)\n- Normalizing 3 mixed date formats (YYYY-MM-DD, MM/DD/YYYY, DD-Mon-YYYY) to ISO dates\n- Repairing currency, comma, padded, and trailing-minus numeric strings without losing a single row\n- Cross-checking LibreOffice Calc against DuckDB 2.0.1 LTS (250 rows, $103,943.50 net, $23,935.00 recovered)\n- A 30-second Production Reality Check on locale date ambiguity, category drift, and SQL pipeline scale\n\nCourse resources for this lesson are in stages/stage-02/lesson-06/.\n\n0:00 $23,935 vanished with zero error messages\n0:56 The warehouse receiving dock and four defect classes\n1:59 Course resources and raw CSV inspection\n3:15 Silent SUM drop and text date error\n4:23 Clean_Export formulas, Category_Map, and Pause & Predict\n6:16 Live DuckDB 2.0.1 LTS audit and Python reconciliation\n7:59 30-second Production Reality Check\n8:47 Recap\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "data cleaning",
+    "LibreOffice Calc",
+    "DuckDB",
+    "spreadsheets",
+    "TRIM CLEAN SUBSTITUTE",
+    "ISO dates",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson06.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhat is the sneakiest dirty-data bug you have ever caught in a spreadsheet export?",
+  "video": "lesson06_4k.mp4",
+  "tags_chars": 118
+}

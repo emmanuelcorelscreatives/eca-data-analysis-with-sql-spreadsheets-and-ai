@@ -1,0 +1,166 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.940
+Monday morning at 8, your executive margin report runs against HarborMart's orders table
+
+00:00:05.600 --> 00:00:08.980
+and PostgreSQL 19 halts with one fatal line.
+
+00:00:09.640 --> 00:00:15.480
+Error, division by zero. Why did a query that worked all quarter suddenly blow up?
+
+00:00:16.300 --> 00:00:23.000
+Three $0.00 warranty replacement orders landed in the table. Welcome back to Data Analysis 2027.
+
+00:00:23.640 --> 00:00:30.160
+I'm Emmanuel Corels and in stage 4, lesson 15, you will master three production SQL pillars
+
+00:00:30.680 --> 00:00:34.500
+that keep every dashboard alive. Business categories with CASE,
+
+00:00:35.260 --> 00:00:41.920
+safe division with NULLIF and COALESCE and explicit type casting. Before we type a single line of SQL,
+
+00:00:42.660 --> 00:00:48.820
+picture a busy fulfillment warehouse. First, packages slide past labeled sorting chutes,
+
+00:00:48.820 --> 00:00:53.080
+in strict top to bottom order. That is a searched CASE expression.
+
+00:00:54.080 --> 00:00:59.120
+The first matching WHEN branch wins, and an explicit ELSE catches every remaining box,
+
+00:00:59.540 --> 00:01:06.680
+so nothing falls into NULL. Second, a safety bypass valve diverts any $0 warranty box before it
+
+00:01:06.680 --> 00:01:13.160
+jams the margin divider. That is NULLIF turning 0 into NULL, followed by COALESCE supplying a
+
+00:01:13.160 --> 00:01:18.780
+clean display fallback. Third, a precision scale preserves decimals instead of chopping
+
+00:01:18.780 --> 00:01:25.360
+fractions off at 0. That is explicit PostgreSQL casting with ::NUMERIC or standard
+
+00:01:25.360 --> 00:01:32.340
+casts. Let's open our live PostgreSQL 19 terminal inside the lesson 15 folder from the
+
+00:01:32.340 --> 00:01:40.640
+course resources. First, we run 01_setup_case_cast_schema.sql, loading all 249 HarborMart orders,
+
+00:01:41.360 --> 00:01:49.880
+246 paid orders plus three $0.00 warranty replacements, keeping our exact $45,095.24
+
+00:01:49.880 --> 00:01:56.000
+control total with 10 NULL regions. Watch what happens when we divide gross margin by net amount
+
+00:01:56.000 --> 00:02:03.400
+directly. PostgreSQL 19 immediately crashes with error, division by 0. Now watch the fix from
+
+00:02:03.400 --> 00:02:09.800
+02_case_nullif_coalesce_cast.sql, wrapping the denominator in NULLIF net amount comma 0
+
+00:02:09.800 --> 00:02:15.520
+turns those three zeros into NULL, so the query never crashes, and wrapping the rounded percentage
+
+00:02:15.520 --> 00:02:22.880
+in COALESCE turns those NULLs into a clean 0.00 for executive tables. Next, let's turn raw dollar
+
+00:02:22.880 --> 00:02:28.340
+amount into executive business tiers using searched CASE. Notice the top to bottom order.
+
+00:02:29.220 --> 00:02:37.400
+$0 orders go to promo or replacement first, then $500 or more becomes enterprise. $150 or more
+
+00:02:37.400 --> 00:02:44.460
+becomes mid-market and ELSE catches every standard order. Look at the live output. Mid-market leads
+
+00:02:44.460 --> 00:02:56.480
+with 75 orders and $16,678.60. Standard has 166 orders at $14,929.64 and just five enterprise
+
+00:02:56.480 --> 00:03:04.620
+orders generate $13,487 almost 30% of revenue. Below that COALESCE region comma
+
+00:03:04.620 --> 00:03:11.880
+Unassigned rolls all 10 NULL-region orders into one clean Unassigned row worth $796.73,
+
+00:03:12.700 --> 00:03:20.640
+reconciling 100% to $45,095.24. Now for a silent bug that fools even experienced analysts.
+
+00:03:21.520 --> 00:03:28.120
+Pause and predict for 5 seconds. We have 5 enterprise orders out of 249 total orders.
+
+00:03:28.900 --> 00:03:34.740
+In PostgreSQL 19, when we divide that integer count by the integer total without casting,
+
+00:03:35.500 --> 00:03:39.260
+what number comes back? Take your guess. Let's run it live.
+
+00:03:40.040 --> 00:03:48.660
+0 PostgreSQL 19 performs truncating integer division, so 5 divided by 249 is silently chopped
+
+00:03:48.660 --> 00:03:55.300
+down to 0. By casting both counts with ::NUMERIC and multiplying by 100.0,
+
+00:03:55.680 --> 00:04:03.320
+we recover the exact 2.01% enterprise share. Right below, cast effective text as date and price
+
+00:04:03.320 --> 00:04:09.100
+text ::NUMERIC 10 comma 2, convert raw text staging imports into real dates and
+
+00:04:09.100 --> 00:04:16.320
+currency so we can calculate 10% promo prices cleanly. Before we trust any metric, let's verify
+
+00:04:16.320 --> 00:04:27.060
+portability in DuckDB 2.0.1 LTS by running 03_duckdb_parity_check.sql directly on the same HarborMart CSV.
+
+00:04:28.000 --> 00:04:34.960
+Look at the numbers. Midmarket 75 orders and $16,678.60.
+
+00:04:35.540 --> 00:04:44.620
+Standard 166 orders and promo or replacement 3 orders. $0.00 variance across both
+
+00:04:44.620 --> 00:04:50.580
+engines. And inside the challenge folder of lesson 15, try the Margin Health Bands mini challenge.
+
+00:04:51.260 --> 00:04:57.960
+Classify all 249 orders into high margin, healthy, watch and no revenue using CASE,
+
+00:04:58.540 --> 00:05:03.740
+NULLIF, and ::NUMERIC. Then check your counts against challenge_solution.sql.
+
+00:05:04.560 --> 00:05:12.220
+Here is your 32nd production reality check. First, PostgreSQL 19 truncates integer division to 0,
+
+00:05:12.780 --> 00:05:19.180
+while DuckDB returns floating point decimals. So always cast explicitly with cast or double
+
+00:05:19.180 --> 00:05:26.480
+colon numeric for cross engine parity. Second, never apply COALESCE to 0 before taking an AVG,
+
+00:05:26.940 --> 00:05:32.660
+because turning missing rows into 0s drags down your real average. Keep NULL during aggregation
+
+00:05:33.180 --> 00:05:39.420
+and apply COALESCE only at the final display layer. Third, always write an explicit else in
+
+00:05:39.420 --> 00:05:44.940
+every CASE expression. So unexpected values surface immediately instead of hiding as NULL.
+
+00:05:45.520 --> 00:05:52.120
+To recap, you built ordered business tiers with CASE, eliminated division by zero crashes with
+
+00:05:52.120 --> 00:05:58.340
+NULLIF and COALESCE, fixed silent integer truncation with explicit casting and confirmed
+
+00:05:58.340 --> 00:06:05.580
+zero-variance parity in DuckDB. Grab the one page lesson 15 cheat sheet PDF and complete the margin
+
+00:06:05.580 --> 00:06:11.220
+Health Bands challenge. Up next in lesson 16, we wrap up stage 4 with text cleaning,
+
+00:06:11.840 --> 00:06:15.760
+timestamps and reporting period buckets using DATE_TRUNC and EXTRACT.
+
+00:06:16.660 --> 00:06:19.240
+Thanks for watching and I'll see you in the next lesson.

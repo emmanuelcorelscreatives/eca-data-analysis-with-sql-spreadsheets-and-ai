@@ -1,0 +1,47 @@
+[
+  {
+    "scene": "s01",
+    "duration": 58.993,
+    "text": "A brand-new analyst opens a terminal and runs the first Harbor Mart query of the day. Connection refused. They try again, and PostgreSQL answers that the database does not exist. Then DuckDB says no files found that match raw slash orders dot csv, because the terminal was sitting in the wrong folder. Three errors, and not one of them is about SQL. The data was fine. The workspace was never set up. Welcome to Lesson 3 of Data Analysis 2027: SQL, Spreadsheets and AI. I'm Emmanuel Corels. Today we build one clean 2027 analysis workspace: PostgreSQL 19, DuckDB 2.0 LTS, and LibreOffice Calc or Google Sheets, wired to one folder layout: raw, working, sql, and outputs. By the end, all three tools will agree on the same Harbor Mart control total, to the cent."
+  },
+  {
+    "scene": "s02",
+    "duration": 68.919,
+    "text": "Think about a professional chef's kitchen before the dinner rush. Everything already has its place. Chefs call that mise en place. In cold storage, the delivered ingredients stay sealed and untouched. That is our raw folder: the original Harbor Mart files, kept read-only, never edited. On the prep counter, the chef chops copies of those ingredients. That is our working folder, where every change happens on a copy. The heavy commercial stove is PostgreSQL 19: powerful, shared by the whole kitchen team, and the right place for relational tables that many people query together. The high-speed countertop blender is DuckDB 2.0 LTS: it sits right on your own counter and blends a raw CSV or Parquet file instantly, with zero loading step. And the plating pass is LibreOffice Calc or Google Sheets, where finished numbers are arranged for stakeholder review. The recipes, written down and repeatable, live in the sql folder, and the finished plates leave through outputs. When every station has one job, nobody grabs the wrong pan mid-service."
+  },
+  {
+    "scene": "s03",
+    "duration": 58.993,
+    "text": "Before we install or open anything, let's see exactly where each tool comes from. Here is the official PostgreSQL download page, at postgresql dot org slash download. Pick your operating system to see the PostgreSQL 19 installers. Next, the official DuckDB installation page, at duckdb dot org slash docs slash installation. And here is the official LibreOffice download page, at libreoffice dot org slash download, for the spreadsheet side of the workspace. If your team uses Google Sheets instead, the same workbook discipline applies. On this lab machine they are already installed, and we will verify them live. All of the Harbor Mart Retail starter scripts and datasets for this lesson live in your course's downloadable resources, inside stages, stage 01, lesson 03. That folder already contains raw, working, sql, and outputs, plus the workspace workbook."
+  },
+  {
+    "scene": "s04",
+    "duration": 90.753,
+    "text": "Let's start with the broken workspace, on purpose. Right now the prompt is sitting in the tmp folder, not inside our lesson workspace. First, a connection aimed at the wrong port: psql, host 127.0.0.1, port 5433, database harbormart. Connection refused. Nothing is listening on port 5433. Next, the right server but the wrong database name: psql, database harbormart underscore retail. FATAL: database harbormart retail does not exist. Now DuckDB, still from the tmp folder: select count star, and the rounded sum of order total, from read csv auto of raw slash orders dot csv. IO Error: no files found that match the pattern raw slash orders dot csv. The relative path is correct, but only from inside the lesson folder. So let's move into the lesson workspace with cd, and list what is inside. There they are: raw, working, sql, outputs, and workbooks. Pause and predict for five seconds. If I run that exact same DuckDB query again, now from inside the lesson folder, what will it return? Let's run it. One thousand order rows, and a control total of two hundred twelve thousand four hundred seventy-one dollars. Same query, same file name. The only thing that changed was the folder we ran it from."
+  },
+  {
+    "scene": "s05",
+    "duration": 91.62,
+    "text": "Now let's verify PostgreSQL 19 properly, from inside the lesson workspace. First, psql dash dash version. It reports psql, PostgreSQL 19.0. Next, the setup script from your downloadable resources, sql slash lesson03 underscore setup dot sql. It builds a clean lesson03 schema inside harbormart, defines customers, orders, and order items with keys, and loads the three raw CSV files as UTF-8. Let's run it with psql. It reports copy two fifty, copy one thousand, and copy two thousand four hundred. The row counts confirm it: customers, two hundred fifty. Order items, two thousand four hundred. Orders, one thousand. Now let's check our clean psql settings file, sql slash psqlrc. It displays nulls clearly, keeps the row-count footer on, and sets search path to lesson03. Connecting with that settings file and running backslash dt lists exactly three tables: customers, order items, and orders. Finally, the smoke test, sql slash lesson03 underscore smoke test dot sql. One thousand order rows, one thousand distinct orders, and a control total of 212,471.00. PostgreSQL 19 is connected, loaded, and verified."
+  },
+  {
+    "scene": "s06",
+    "duration": 102.199,
+    "text": "Now the high-speed blender: DuckDB 2.0.1 LTS, running locally with no server at all. First, duckdb dash dash version. It reports v2.0.1, Cyanoptera, our 2.0 LTS release. Let's open sql slash lesson03 underscore duckdb underscore check dot sql. The first query reads raw slash orders dot csv directly with read csv auto. There is no import step and no ETL: DuckDB queries the CSV file in place. The next two statements export a channel summary CSV and a control-total Parquet file into outputs. Let's run the file. The first result shows one thousand order rows, one thousand distinct orders, and control total 212,471.00, exactly the same as PostgreSQL 19. Now let's list outputs. There is lesson03 underscore channel underscore check dot csv, and lesson03 underscore control total dot parquet. Let's display the channel check. It lists three sales channels. The App channel has 333 orders, totaling 72,529 dollars. The Store channel has 333 orders, totaling 65,934 dollars. The Web channel has 334 orders, totaling 74,008 dollars. And let's read the Parquet file back: 1000 rows, 212,471.00. Our raw files were only read, never changed."
+  },
+  {
+    "scene": "s07",
+    "duration": 85.873,
+    "text": "Now the plating pass: the spreadsheet workspace, open in LibreOffice Calc. This is harbormart l03 workspace dot xlsx, from the workbooks folder in your lesson resources. Start on the Start Here tab. It lays out the four folders: raw is read-only and never edited, working holds the copies you are allowed to change, sql holds the versioned scripts, and outputs holds results you can regenerate. It also records the import rule: character set Unicode UTF-8, separated by comma. Next, the raw orders tab. This sheet is protected, so Calc treats it as read-only. Try to type here, and it refuses. That is the discipline: never overwrite the raw data. The working orders tab is the copy where analysis happens. Finally, the Control Check tab. PostgreSQL 19 reports 1,000 orders and 212,471.00. DuckDB 2.0.1 reports one thousand orders, and 212,471.00. And the Calc formulas, COUNT A and SUM over working orders, return one thousand orders, and 212,471.00, with YES, ties to the cent. The read-only raw orders sheet ties to the same total. Three tools, one number."
+  },
+  {
+    "scene": "s08",
+    "duration": 41.073,
+    "text": "Here is your thirty-second production reality check. On a real analytics team, workspace hygiene keeps everyone's numbers comparable. Pin your tool versions, so a surprise upgrade does not change a result overnight. Keep secrets like database passwords in a dot env file that is never committed to version control. Query a read-only replica or a shared warehouse for production data, and use a local DuckDB sandbox for fast experiments on files. And keep one reproducible verification script, like verify workspace dot sh, that checks the folders, the versions, and the control total before anyone trusts the report."
+  },
+  {
+    "scene": "s09",
+    "duration": 61.239,
+    "text": "Let's recap what you built in Lesson 3. First, most first-day errors come from an unconfigured workspace: the wrong port, the wrong database, or the wrong folder. Second, keep one predictable layout: raw stays untouched, working holds your copies, sql holds repeatable scripts, and outputs holds results. Third, verify PostgreSQL 19 with its version, the clean lesson03 schema, backslash dt, and the smoke test. Fourth, let DuckDB 2.0.1 query raw CSV files directly and export clean checks into outputs. Fifth, keep raw sheets read-only in LibreOffice Calc, and confirm every tool agrees on 212,471.00 to the cent. Grab the one-page Lesson 3 Cheat Sheet from your course resources. In Lesson 4, we start querying this workspace with SELECT, filters, and sorting. I'm Emmanuel Corels. Thank you for watching, and I'll see you in the next lesson."
+  }
+]

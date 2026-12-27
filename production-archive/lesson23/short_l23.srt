@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:01,660
+Why did your SQL running
+
+2
+00:00:01,660 --> 00:00:03,180
+total jump to $286.45
+
+3
+00:00:04,720 --> 00:00:05,820
+on a $90.45
+
+4
+00:00:06,700 --> 00:00:07,320
+order?
+
+5
+00:00:08,100 --> 00:00:09,560
+Because ORDER BY alone
+
+6
+00:00:09,560 --> 00:00:10,720
+defaults to a RANGE
+
+7
+00:00:10,720 --> 00:00:12,300
+frame that lumps every
+
+8
+00:00:12,300 --> 00:00:13,700
+same-day order together!
+
+9
+00:00:14,620 --> 00:00:15,640
+Here is the fix from
+
+10
+00:00:15,640 --> 00:00:16,720
+Emmanuel Corels:
+
+11
+00:00:17,480 --> 00:00:18,440
+add an explicit ROWS
+
+12
+00:00:18,440 --> 00:00:19,600
+BETWEEN UNBOUNDED
+
+13
+00:00:19,600 --> 00:00:20,680
+PRECEDING AND CURRENT
+
+14
+00:00:20,680 --> 00:00:22,400
+ROW frame with a unique
+
+15
+00:00:22,400 --> 00:00:23,660
+order ID tie-breaker,
+
+16
+00:00:23,660 --> 00:00:25,060
+and wrap LAG
+
+17
+00:00:25,060 --> 00:00:26,280
+denominators in NULLIF
+
+18
+00:00:26,280 --> 00:00:27,760
+so zero-revenue months
+
+19
+00:00:27,760 --> 00:00:28,460
+never crash,
+
+20
+00:00:28,460 --> 00:00:30,120
+watch Lesson 23.

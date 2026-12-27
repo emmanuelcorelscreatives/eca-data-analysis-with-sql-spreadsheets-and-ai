@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 50.45,
+      "transition": "smoothleft",
+      "cue_phrase": "in lesson 25",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s02_prep.mp4",
+      "start": 50.45,
+      "end": 95.63,
+      "transition": "wipeleft",
+      "cue_phrase": "picture postgres sql",
+      "cue_time": 50.45
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s03_prep.mp4",
+      "start": 95.63,
+      "end": 172.33,
+      "transition": "slideleft",
+      "cue_phrase": "let's load our",
+      "cue_time": 95.63
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s04_prep.mp4",
+      "start": 172.33,
+      "end": 245.97,
+      "transition": "smoothright",
+      "cue_phrase": "watch how moving",
+      "cue_time": 172.33
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s05_prep.mp4",
+      "start": 245.97,
+      "end": 334.86,
+      "transition": "wiperight",
+      "cue_phrase": "once the bridge",
+      "cue_time": 245.97
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s06_prep.mp4",
+      "start": 334.86,
+      "end": 410.1,
+      "transition": "circleopen",
+      "cue_phrase": "trust a cross",
+      "cue_time": 334.86
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/s07_prep.mp4",
+      "start": 410.1,
+      "end": 460.24,
+      "transition": "slideup",
+      "cue_phrase": "are four production",
+      "cue_time": 410.1
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson26/scenes/prepped/outro_4k.mp4",
+      "start": 460.24,
+      "end": 504.575,
+      "transition": "fadeblack",
+      "cue_phrase": "recap stage seven",
+      "cue_time": 460.24
+    }
+  ],
+  "audio_duration": 504.575
+}

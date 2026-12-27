@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson18/audio/lesson18_master.wav",
+  "audio_dur": 412.7544,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson18/lesson18_4k.mp4",
+  "master": null,
+  "total_frames": 12383,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 412.7667,
+      "frames": 12383
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 39.32,
+      "frame_start": 0,
+      "frame_end": 1180,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "habomat earned 25"
+    },
+    {
+      "idx": 1,
+      "start": 39.32,
+      "end": 83.14,
+      "frame_start": 1180,
+      "frame_end": 2494,
+      "placed_start": 39.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "picture two coffee"
+    },
+    {
+      "idx": 2,
+      "start": 83.14,
+      "end": 151.96,
+      "frame_start": 2494,
+      "frame_end": 4559,
+      "placed_start": 83.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 151.96,
+      "end": 208.5,
+      "frame_start": 4559,
+      "frame_end": 6255,
+      "placed_start": 151.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next return rates"
+    },
+    {
+      "idx": 4,
+      "start": 208.5,
+      "end": 259.84,
+      "frame_start": 6255,
+      "frame_end": 7795,
+      "placed_start": 208.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 259.84,
+      "end": 328.6,
+      "frame_start": 7795,
+      "frame_end": 9858,
+      "placed_start": 259.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "before we trust"
+    },
+    {
+      "idx": 6,
+      "start": 328.6,
+      "end": 378.18,
+      "frame_start": 9858,
+      "frame_end": 11345,
+      "placed_start": 328.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here is your"
+    },
+    {
+      "idx": 7,
+      "start": 378.18,
+      "end": 412.754,
+      "frame_start": 11345,
+      "frame_end": 12383,
+      "placed_start": 378.1667,
+      "clip_path": "/workspace/data-analysis-2027/lesson18/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap you"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 2,
+    "normalized_beats": 5,
+    "encoded_frames": 7616,
+    "copied_frames": 4767
+  }
+}

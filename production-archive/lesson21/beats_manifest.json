@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 42.2,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to stage",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s02_prep.mp4",
+      "start": 42.2,
+      "end": 79.66,
+      "transition": "wipeleft",
+      "cue_phrase": "think of a",
+      "cue_time": 42.2
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s03_prep.mp4",
+      "start": 79.66,
+      "end": 152.47,
+      "transition": "slideleft",
+      "cue_phrase": "let's open our",
+      "cue_time": 79.66
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s04_prep.mp4",
+      "start": 152.47,
+      "end": 194.76,
+      "transition": "smoothright",
+      "cue_phrase": "now watch failure",
+      "cue_time": 152.47
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s05_prep.mp4",
+      "start": 194.76,
+      "end": 254.86,
+      "transition": "wiperight",
+      "cue_phrase": "pause and predict",
+      "cue_time": 194.76
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s06_prep.mp4",
+      "start": 254.86,
+      "end": 325.0,
+      "transition": "circleopen",
+      "cue_phrase": "let's confirm parity",
+      "cue_time": 254.86
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s07_prep.mp4",
+      "start": 325.0,
+      "end": 367.0,
+      "transition": "slideup",
+      "cue_phrase": "here is your",
+      "cue_time": 325.0
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/outro_4k.mp4",
+      "start": 367.0,
+      "end": 409.541,
+      "transition": "fadeblack",
+      "cue_phrase": "to recap stage",
+      "cue_time": 367.0
+    }
+  ],
+  "audio_duration": 409.541
+}

@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.800
+Welcome to Stage 4 of Data Analysis 2027. PostgreSQL 19 Foundations, Reading and Cleaning Data.
+
+00:00:08.860 --> 00:00:14.300
+I am Emmanuel Corels and today we transition from spreadsheets into a real relational database.
+
+00:00:15.440 --> 00:00:23.800
+In Stage 3, our HarborMart data set grew to 246 verified orders, totaling $45,095.24.
+
+00:00:24.520 --> 00:00:31.180
+Now we are going to house that data inside PostgreSQL 19 with proper schemas, primary keys,
+
+00:00:31.780 --> 00:00:39.000
+foreign keys and rock solid SELECT, WHERE, ORDER BY, and LIMIT queries. Then verify every single cent
+
+00:00:39.000 --> 00:00:46.420
+against DuckDB 2.0.1 LTS. Before we run our first query, let us lock in two database fundamentals
+
+00:00:46.420 --> 00:00:53.420
+that separate reliable analysts from guesswork. First, schemas organize tables cleanly by domain,
+
+00:00:54.200 --> 00:01:00.320
+while primary keys, foreign keys and check constraints enforce data integrity at write time,
+
+00:01:00.920 --> 00:01:06.140
+so duplicate order IDs and orphan product codes are blocked before they ever reach a dashboard.
+
+00:01:07.020 --> 00:01:13.940
+Second, SQL does not execute in the order you type it. PostgreSQL 19 reads from first,
+
+00:01:14.500 --> 00:01:20.820
+filters rows with WHERE second, evaluates your select columns third, sorts with ORDER BY fourth
+
+00:01:20.820 --> 00:01:26.860
+and slices rows with limit last. That is why a calculated column alias created in select
+
+00:01:27.380 --> 00:01:33.980
+cannot be referenced inside WHERE. Let us run this live in PostgreSQL 19 on our HarborMart database.
+
+00:01:35.060 --> 00:01:40.500
+First, our setup script creates the lesson 13 schema with two normalized tables,
+
+00:01:41.340 --> 00:01:50.040
+lesson13.products, holding 16 unique product SKUs and lesson13.orders, holding all 246 unique
+
+00:01:50.040 --> 00:01:57.100
+orders linked by a foreign key on sku_id plus check constraints on units and net_amount
+
+00:01:57.100 --> 00:02:02.760
+amount. Watch what happens when we inspect the table with backslash d and then try to break the
+
+00:02:02.760 --> 00:02:10.640
+rules. Inserting duplicate order ID, HM-7001 fails immediately on orders_pkey. Inserting a nonexistent SKU-FAKE
+
+00:02:11.060 --> 00:02:16.920
+fails immediately on orders_sku_id_fkey and inserting
+
+00:02:16.920 --> 00:02:22.520
+zero units fails on orders_units_check. Your database now guards your data
+
+00:02:22.520 --> 00:02:28.740
+automatically. Now let us expose one of the costliest bugs in SQL analytics, operator
+
+00:02:28.740 --> 00:02:35.180
+precedence inside WHERE. Suppose leadership asks for West and North region orders worth at least
+
+00:02:35.180 --> 00:02:43.720
+$150. If you write WHERE region equals West or region equals North and net_amount
+
+00:02:43.720 --> 00:02:51.180
+greater than or equal to 150 without parentheses, PostgreSQL evaluates AND before OR.
+
+00:02:51.860 --> 00:02:57.500
+That means it returns every West order regardless of price, inflating the result to 80 rows
+
+00:02:57.500 --> 00:03:07.140
+and $22,730.95. Watch what happens when we fix it with region IN West, North and net_amount
+
+00:03:07.140 --> 00:03:15.420
+amount greater than or equal to 150. The result drops cleanly to 30 rows and $18,269.35.
+
+00:03:16.440 --> 00:03:21.840
+Eliminating 50 leaked low value West orders worth $4,461.60.
+
+00:03:22.800 --> 00:03:29.180
+Next, let us build a production grade top five query. Never ship SELECT * into a downstream
+
+00:03:29.180 --> 00:03:36.460
+report. If an engineer adds a column later, your pipeline can break. Instead, project explicit
+
+00:03:36.460 --> 00:03:44.720
+columns, order_id, order_date, region, channel, category, net_amount
+
+00:03:44.720 --> 00:03:51.740
+amount, gross_margin and an inline margin_pct calculation. Then, sort with ORDER
+
+00:03:51.740 --> 00:03:59.300
+by net_amount, DESC, followed by a unique primary key tiebreaker, order_id,
+
+00:03:59.920 --> 00:04:06.080
+ASC, before applying limit five. That tiebreaker guarantees deterministic results every time you
+
+00:04:06.420 --> 00:04:17.000
+query, returning HM-7199 at $6,300 at the top down to HM-7058 at $298 in fifth place.
+
+00:04:17.800 --> 00:04:22.460
+One of the biggest advantages of writing clean standard SQL is portability.
+
+00:04:23.340 --> 00:04:31.040
+Let us run the exact same filter margin formula and deterministic Top 5 sort in DuckDB 2.0.1 LTS
+
+00:04:31.600 --> 00:04:36.580
+directly over the raw HarborMart CSV file. Look at the numbers side by side.
+
+00:04:37.240 --> 00:04:48.100
+DuckDB returns 30 matching rows, $18,269.35 in revenue, a $0.00 variance against PostgreSQL 19,
+
+00:04:48.720 --> 00:04:54.960
+and the exact same five order IDs in the exact same sequence. Two engines, one verified source of truth.
+
+00:04:55.880 --> 00:05:00.740
+Before you move on, test yourself with the lesson 13 mini challenge in your lab folder.
+
+00:05:01.720 --> 00:05:08.900
+Filter lesson13.orders for December 2026 orders across the online and B2B_Direct channels
+
+00:05:08.900 --> 00:05:25.060
+with net_amount at least $150, compute margin_pct, and return the top five sorted deterministically by gross_margin DESC, order_id ASC
+
+00:05:25.060 --> 00:05:32.720
+Your audit target is 14 matching orders totaling $8,907.25. And you can verify every check automatically
+
+00:05:33.460 --> 00:05:41.500
+with python3 verify_lesson13.py. Next in lesson 14, we tackle SQL NULL and three-valued logic,
+
+00:05:42.120 --> 00:05:47.060
+the number one source of missing rows. Grab the PostgreSQL 19 scripts,
+
+00:05:47.780 --> 00:05:52.180
+DuckDB parity query, and one page cheat sheet from your lesson resources.
+
+00:05:52.900 --> 00:05:57.080
+Run the verification script on your machine, and I will see you in lesson 14.

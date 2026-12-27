@@ -1,0 +1,139 @@
+1
+00:00:00,000 --> 00:00:01,900
+Same 246 HarborMart
+
+2
+00:00:01,900 --> 00:00:02,120
+orders,
+
+3
+00:00:02,900 --> 00:00:03,900
+two completely opposite
+
+4
+00:00:03,900 --> 00:00:04,380
+charts.
+
+5
+00:00:05,240 --> 00:00:06,300
+Why does this red bar
+
+6
+00:00:06,300 --> 00:00:07,560
+look sixty-five percent
+
+7
+00:00:07,560 --> 00:00:09,120
+taller than Office when
+
+8
+00:00:09,120 --> 00:00:10,200
+the real gap is only
+
+9
+00:00:10,200 --> 00:00:11,293
+one point zero eight
+
+10
+00:00:11,293 --> 00:00:11,680
+percent?
+
+11
+00:00:12,160 --> 00:00:13,440
+Because someone chopped
+
+12
+00:00:13,440 --> 00:00:14,860
+the Y-axis at thirteen
+
+13
+00:00:14,860 --> 00:00:15,800
+thousand five hundred
+
+14
+00:00:16,920 --> 00:00:17,460
+dollars—creating a sixty
+
+15
+00:00:17,460 --> 00:00:18,700
+point four Lie Factor.
+
+16
+00:00:19,480 --> 00:00:19,980
+And that terrifying
+
+17
+00:00:19,980 --> 00:00:21,300
+minus seventy percent
+
+18
+00:00:21,300 --> 00:00:21,960
+January crash?
+
+19
+00:00:22,860 --> 00:00:24,100
+January only has twelve
+
+20
+00:00:24,100 --> 00:00:25,120
+partial-month orders.
+
+21
+00:00:26,160 --> 00:00:26,960
+Honest executive charts
+
+22
+00:00:26,960 --> 00:00:27,880
+follow three strict
+
+23
+00:00:27,880 --> 00:00:28,220
+rules:
+
+24
+00:00:28,920 --> 00:00:30,080
+lock every bar chart at
+
+25
+00:00:30,080 --> 00:00:30,380
+zero,
+
+26
+00:00:31,020 --> 00:00:32,380
+replace tilted 3D pies
+
+27
+00:00:32,380 --> 00:00:33,240
+with sorted horizontal
+
+28
+00:00:33,240 --> 00:00:33,900
+bars,
+
+29
+00:00:34,620 --> 00:00:35,640
+and dash partial time
+
+30
+00:00:35,640 --> 00:00:36,700
+periods with an explicit
+
+31
+00:00:36,700 --> 00:00:37,080
+label.
+
+32
+00:00:37,720 --> 00:00:39,120
+I'm Emmanuel
+
+33
+00:00:39,120 --> 00:00:40,460
+Corels—audit your axes
+
+34
+00:00:40,460 --> 00:00:41,540
+before you present the
+
+35
+00:00:41,540 --> 00:00:41,740
+deck.

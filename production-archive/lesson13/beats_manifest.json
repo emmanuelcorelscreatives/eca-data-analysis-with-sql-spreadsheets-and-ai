@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 42.46,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to stage",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s02_prep.mp4",
+      "start": 42.46,
+      "end": 89.54,
+      "transition": "wipeleft",
+      "cue_phrase": "before we run",
+      "cue_time": 42.46
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s03_prep.mp4",
+      "start": 89.54,
+      "end": 143.84,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 89.54
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s04_prep.mp4",
+      "start": 143.84,
+      "end": 202.7,
+      "transition": "smoothright",
+      "cue_phrase": "now let us",
+      "cue_time": 143.84
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s05_prep.mp4",
+      "start": 202.7,
+      "end": 257.8,
+      "transition": "wiperight",
+      "cue_phrase": "next let us",
+      "cue_time": 202.7
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s06_prep.mp4",
+      "start": 257.8,
+      "end": 295.85,
+      "transition": "circleopen",
+      "cue_phrase": "one of the",
+      "cue_time": 257.8
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/s07_prep.mp4",
+      "start": 295.85,
+      "end": 344.5,
+      "transition": "slideup",
+      "cue_phrase": "before you move",
+      "cue_time": 295.85
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson13/scenes/prepped/outro_4k.mp4",
+      "start": 344.5,
+      "end": 357.688,
+      "transition": "fadeblack",
+      "cue_phrase": "grab the postgres",
+      "cue_time": 344.5
+    }
+  ],
+  "audio_duration": 357.688
+}

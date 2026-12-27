@@ -1,0 +1,1 @@
+Why wait to load huge CSV files into a database when DuckDB queries them in place? Even better, converting 50,000 HarborMart rows to ZSTD Parquet shrinks 4.8 megabytes down to 92 kilobytes! Here is the rule from Emmanuel Corels: always run DESCRIBE, override CSV money columns to DECIMAL and reconcile your Parquet totals against PostgreSQL 19 with zero variance, watch Lesson 25.

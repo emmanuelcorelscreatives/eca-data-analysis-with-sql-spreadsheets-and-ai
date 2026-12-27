@@ -1,0 +1,279 @@
+1
+00:00:00,000 --> 00:00:08,060
+Welcome to Stage 7 of Data Analysis 2027. Fast local analytics with DOPDB 2.0 and exploratory
+
+2
+00:00:08,060 --> 00:00:16,180
+judgment. In stages 4 through 6, every PostgreSQL 19 lab started the same way. Create a table,
+
+3
+00:00:16,820 --> 00:00:22,800
+define every column type and run copy to ingest raw files into a database server before running
+
+4
+00:00:22,800 --> 00:00:29,080
+a single query. That works great for shared transactional systems, but when an analyst receives a gigabyte
+
+5
+00:00:29,080 --> 00:00:35,940
+CSV, a nested JSON export or a folder of packet files on their laptop, loading a server first slows
+
+6
+00:00:35,940 --> 00:00:44,060
+exploration to a crawl. I'm Emmanuel Corels and in lesson 25, you will learn how and why DOPDB 2.0.1
+
+7
+00:00:44,060 --> 00:00:50,820
+LTS query CSV, JSON and packet files directly in place, how its schema sniffer in first types,
+
+8
+00:00:51,420 --> 00:00:56,560
+why columnar packet is dramatically smaller and faster, and how to validate every file against
+
+9
+00:00:56,560 --> 00:01:04,020
+PostgreSQL 19 with $0 and 0 cent variants. To understand why packet bits CSV so dramatically,
+
+10
+00:01:04,760 --> 00:01:11,820
+picture two ways to store a 50,000 row sales ledger. A CSV file is like a printed book where
+
+11
+00:01:11,820 --> 00:01:19,000
+every line contains every single detail, date, category, customer notes and price, all glued
+
+12
+00:01:19,000 --> 00:01:24,880
+together in plain text. If you only want to sum the price column, you still have to read every
+
+13
+00:01:24,880 --> 00:01:30,340
+single character of every single line from cover to cover. A packet file is like a set of
+
+14
+00:01:30,340 --> 00:01:36,220
+separate file in drawers. One drawer strictly for dates, one strictly for categories and one
+
+15
+00:01:36,220 --> 00:01:42,060
+strictly for prices. Each tightly compressed with zstd and labeled on the outside with its
+
+16
+00:01:42,060 --> 00:01:48,160
+exact data type and minmax range. When you run a query asking only for category and net amount,
+
+17
+00:01:48,820 --> 00:01:53,240
+DOPDB opens just those two drawers and never even touches the rest of the file.
+
+18
+00:01:53,880 --> 00:01:59,400
+Let's open our live terminal and inspect all three Habomat formats side by side. Remember,
+
+19
+00:01:59,920 --> 00:02:05,820
+every copy pasteable command leaves in your lesson 25 cheat sheet, the course repo and the
+
+20
+00:02:05,820 --> 00:02:10,720
+commands and explanations guide so you can focus completely on how and why each function behaves.
+
+21
+00:02:11,600 --> 00:02:19,660
+First, notice the file sizes for the exact same 249 Habomat orders. The JSON file is 87 kilobytes,
+
+22
+00:02:19,660 --> 00:02:26,060
+the CSV is 26 kilobytes and the zstd packet file is just 6.7 kilobytes.
+
+23
+00:02:26,560 --> 00:02:34,800
+Now run describe on read.csv, sunlog, raw slash Habomat order slash L25. Because CSV stores no
+
+24
+00:02:34,800 --> 00:02:41,800
+schema metadata, DOPDB samples the file and guesses double binary floating point for net amount and
+
+25
+00:02:41,800 --> 00:02:48,180
+gross margin. On financial ledgers, binary floating point can introduce tiny rounding drift. Compare
+
+26
+00:02:48,180 --> 00:02:53,860
+that with describe on read.packet. Packet embeds the exact schema inside this binary footer.
+
+27
+00:02:54,340 --> 00:02:59,380
+So DOPDB immediately reads net amount and gross margin as exact decimal 10-talk guessing.
+
+28
+00:03:00,020 --> 00:03:06,200
+Now let's walk line by line through how we fix CSV type inference and prove all three file formats
+
+29
+00:03:06,200 --> 00:03:14,820
+agree down to the penny. Inside read CSV, we pass types, he called it net amount decimal 10
+
+30
+00:03:14,820 --> 00:03:23,780
+colon 2. Gross margin decimal 10 colon 2. To override the sniffers double guess with exact fixed point
+
+31
+00:03:23,780 --> 00:03:31,800
+decimals. Then we union all three select statements. One reading CSV, one reading NDJSON, via read
+
+32
+00:03:31,800 --> 00:03:39,040
+JSON with explicit decimal casts and one reading parquet via read parquet and subtract Habomat's
+
+33
+00:03:39,040 --> 00:03:50,200
+control totals. $45,095.24 gross margin. Every single format prints 249 orders, $45,095.24,
+
+34
+00:03:50,420 --> 00:04:00,320
+$25,136.24 gross margin and 0 times 0-0-0 variance. Right below that, look at how effortlessly read
+
+35
+00:04:00,320 --> 00:04:06,060
+JSON handles nested objects. Our JSON file includes a nested shipping meta object containing
+
+36
+00:04:06,060 --> 00:04:12,420
+carrier and expedited. DOPDB infails shipping meta as a native struct, so you access nested
+
+37
+00:04:12,420 --> 00:04:17,960
+fields cleanly with dot notation. Shipping meta dot carrier and shipping meta dot expedited,
+
+38
+00:04:18,240 --> 00:04:23,460
+without writing a single line of Python. Let's test columnar storage on a larger local file,
+
+39
+00:04:23,460 --> 00:04:29,460
+so you can see the real world difference on disk. Our benchmark script uses DOPDB's range
+
+40
+00:04:29,460 --> 00:04:37,120
+5000 generator to build 50,000 Habomat event rows with a wide text column called extra
+
+41
+00:04:37,120 --> 00:04:44,380
+Python node, then exports the exact same table with copy to both CSV and ZSTD compressed parquet.
+
+42
+00:04:45,040 --> 00:04:53,820
+Look at the file sizes. Habomat events 50k takes 4.8 megabytes on disk, while Habomat events 50k
+
+43
+00:04:53,820 --> 00:05:01,180
+dot parquet takes just 92 kilobytes, over 52 times smaller. Why? Because repeating values inside
+
+44
+00:05:01,180 --> 00:05:07,240
+each column, like the five category names and padded strings, compress almost to zero when stored
+
+45
+00:05:07,240 --> 00:05:13,420
+continuously by column. Even better, when our aggregation query selects only category and sum
+
+46
+00:05:13,420 --> 00:05:19,740
+of net amount, DOPDB's columnar projection pushdown, skips the wide extra Python column entirely,
+
+47
+00:05:20,380 --> 00:05:25,360
+reading only the bytes it actually needs. Now let's validate everything against our PostgreSQL
+
+48
+00:05:25,900 --> 00:05:33,140
+19 ledger and walk through the lesson 25 mini challenge. First, we load the exact same CSV into
+
+49
+00:05:33,140 --> 00:05:45,180
+lesson 25 dot orders in PostgreSQL 19, 249 orders, $45,095 and 24 cent revenue, and $25,136
+
+50
+00:05:45,180 --> 00:05:51,760
+and 24 cent gross margin, matching all three DOPDB file formats with 0.00 variants.
+
+51
+00:05:52,620 --> 00:05:58,840
+Next, look at our mini challenge solution on the nested JSON file. Inside the exp by
+
+52
+00:05:58,840 --> 00:06:05,220
+kariacte, we filter where shipping method dot expedited equals true, grouped by shipping method
+
+53
+00:06:05,220 --> 00:06:12,660
+dot karia and cast net amount and gross margin to decimal 10, too. In the outer select, we add window
+
+54
+00:06:12,660 --> 00:06:20,800
+total sum of exp or revs over exp revs, showing all three carriers, haber express at $3,294
+
+55
+00:06:21,380 --> 00:06:30,840
+and 71 cents, swift port at $2,894 and 10 cents, and not staff rate at $2,825 and 1 cent,
+
+56
+00:06:31,320 --> 00:06:39,940
+summing cleanly to 63 expedited orders and $9,013 and 82 cents. Finally, Python 3 verify lesson 25
+
+57
+00:06:39,940 --> 00:06:47,700
+dot piwi confirms every PostgreSQL, DOPDB, JSON and 52 times packet compression check passes.
+
+58
+00:06:48,580 --> 00:06:53,680
+Here are four production rules for fast local file analytics with DOPDB 2.LTS.
+
+59
+00:06:54,460 --> 00:07:00,540
+First, always run describe on any new CSV or JSON file before trusting its inferred schema,
+
+60
+00:07:01,260 --> 00:07:07,560
+especially money columns, zip codes and IDs with leading zeros. Second, explicitly override
+
+61
+00:07:07,560 --> 00:07:15,000
+financial columns to decimal 10 in read CSV or convert raw exports to zstd-parket once,
+
+62
+00:07:15,500 --> 00:07:22,280
+so every downstream query inherits exact types. Third, use DOPDB's native dot notation to explore
+
+63
+00:07:22,280 --> 00:07:28,500
+nested JSON strokes directly in building brittle parsing scripts. Fourth, always reconcile raw
+
+64
+00:07:28,500 --> 00:07:33,440
+counts and revenue control totals against your system of record database like PostgreSQL
+
+65
+00:07:34,000 --> 00:07:42,180
+19 before sharing numbers. To recap stage 7 lesson 25, you queried real CSV, nested JSON
+
+66
+00:07:42,720 --> 00:07:50,460
+and zstd-parket files directly in place with DOPDB 2.0.1 LTS. Caught CSV is double inference
+
+67
+00:07:50,460 --> 00:07:57,980
+trap with describe and decimal overrides. So columnar parquet shrinks 50,000 rows by over 52 times
+
+68
+00:07:57,980 --> 00:08:05,740
+and validated 0.00 variants across all three formats plus PostgreSQL QL 19. Grab the lesson
+
+69
+00:08:05,740 --> 00:08:12,680
+25 cheat sheet and run verify underscore lesson25.py from the course repo. And I will see you in lesson
+
+70
+00:08:12,680 --> 00:08:20,040
+26 where we bridge DOPDB and PostgreSQL 19 directly with zero ETL pipelines and copy workflows.

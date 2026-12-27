@@ -1,0 +1,275 @@
+1
+00:00:00,000 --> 00:00:08,520
+In lesson 25, you saw how fast .db 2.0.1 LTS queries local CSV, JSON and Pareket files.
+
+2
+00:00:09,580 --> 00:00:14,980
+Now comes the question every working analyst asks. Our company's live transactions live in
+
+3
+00:00:14,980 --> 00:00:21,920
+PostgreSQL 19, while my fast exploration and Pareket files live on my laptop. How do I connect
+
+4
+00:00:21,920 --> 00:00:28,160
+the two without writing brittle Python scripts or passing around stale CSV dumps? Welcome back to
+
+5
+00:00:28,370 --> 00:00:35,310
+the data analysis 2027. I'm in stage 7 lesson 26. You will learn how DuckDB's Postgres extension
+
+6
+00:00:35,310 --> 00:00:41,030
+attaches straight to PostgreSQL 19, why type mapping and null handling can silently
+
+7
+00:00:41,030 --> 00:00:47,150
+corrupt control totals when data moves between engines and how to build a validated bidirectional
+
+8
+00:00:47,150 --> 00:00:54,330
+pipeline with 0.00 variants. Picture PostgreSQL 19 as your company's locked vault warehouse.
+
+9
+00:00:55,210 --> 00:01:01,850
+Build for reliable multi-user rights, primary keys and permanent records. Picture DuckDB as your
+
+10
+00:01:01,850 --> 00:01:07,970
+high-speed personal analytics workbench right across the street. Exporting CSV is like photocopying
+
+11
+00:01:07,970 --> 00:01:13,550
+paper binders and carrying them across traffic. Every time you copy text to paper, you risk losing
+
+12
+00:01:13,550 --> 00:01:19,990
+exact decimal precision or turning empty null cells into blank strings. DuckDB's attached command
+
+13
+00:01:19,990 --> 00:01:25,530
+builds a sealed glass sky bridge directly between the two buildings. You stream typed binary column
+
+14
+00:01:25,530 --> 00:01:31,770
+straight from PostgreSQL into DuckDB. Explore with read-only safety or send clean summary
+
+15
+00:01:31,770 --> 00:01:38,270
+mats back across the bridge and check the scale on both sides. Let's load our lesson 26 schema 19
+
+16
+00:01:38,870 --> 00:01:45,430
+and open our live DuckDB bridge. Remember, every exact copy pasteable command leaves in your lesson
+
+17
+00:01:45,430 --> 00:01:51,830
+26 cheat sheet. The course repository and the commands and explanations guide so you can focus
+
+18
+00:01:51,830 --> 00:01:59,010
+completely on how and why each statement works. First, look at our PostgreSQL 19 baseline. 249
+
+19
+00:01:59,750 --> 00:02:10,810
+orders, 10 null region orders, $45,095 and 24 cent net revenue and $25,136 and 24 cent gross margin.
+
+20
+00:02:11,610 --> 00:02:17,950
+Next, inside DuckDB, we run load Postgres and attach DB main equals Habomat host
+
+21
+00:02:18,490 --> 00:02:27,350
+slash var slash run slash Postgres QL. ASPG type Postgres read-only. Notice two critical details.
+
+22
+00:02:27,950 --> 00:02:34,570
+Passing host slash var slash run slash Postgres QL tells DuckDB's libPQ driver exactly where
+
+23
+00:02:34,570 --> 00:02:40,730
+Linux Postgres QL listens and adding read-only guarantees exploratory queries can never accidentally
+
+24
+00:02:40,730 --> 00:02:48,570
+modify production tables. When we run describe on pg.lesson26.orders, DuckDB maps Postgres QL's
+
+25
+00:02:48,570 --> 00:02:55,750
+numeric 10 to 0 floating point drift. Now watch how moving data through text CSV can silently corrupt
+
+26
+00:02:55,750 --> 00:03:04,550
+a control total if null handling is misconfigured. Over our live attach bridge, we export pg.lesson26.org
+
+27
+00:03:04,550 --> 00:03:12,530
+orders twice using copy. Wants to ZSTD packet export slash orders from podcast and wants to
+
+28
+00:03:12,530 --> 00:03:23,990
+CSV export slash orders from podcast and CSV in Habomat 10 real orders totaling $796 and 73 cents
+
+29
+00:03:23,990 --> 00:03:31,690
+have a sequel null region. When we query the packet snapshot counts .sql filter where
+
+30
+00:03:31,690 --> 00:03:39,530
+region is null returns 10 orders and $796 and 73 cents because packet stores a dedicated binary
+
+31
+00:03:39,530 --> 00:03:46,290
+bitmap for every null. Now look at the CSV query right below it. If a downstream script reads that
+
+32
+00:03:46,290 --> 00:03:54,810
+CSV with a mismatch null counts .sql filter where region is null silently drops from 10 to 0
+
+33
+00:03:54,810 --> 00:04:02,490
+hiding $796 and 73 cents of on assigned revenue without raising a single error. That is why
+
+34
+00:04:02,490 --> 00:04:07,810
+packet is the safest snapshot format across engines. Once the bridge is open you can do
+
+35
+00:04:07,810 --> 00:04:14,890
+something almost magical in a single SQL query. Join a live PostgreSQL 19 table directly to a
+
+36
+00:04:15,660 --> 00:04:24,000
+laptop. In query 4 of SQL slash 0 to underscore DocDB underscore Pg underscore Attach underscore
+
+37
+00:04:24,000 --> 00:04:34,820
+bridge .sql we left join Pg.lesson26.orders directly to read underscore CSV slash Raw slash
+
+38
+00:04:34,820 --> 00:04:43,100
+Habomat underscore regions underscore L26 dot CSV on region and wrap region underscore manager
+
+39
+00:04:43,660 --> 00:04:50,480
+in COALESCE underscore on assigned aggregating all 249 orders without ever uploading the local
+
+40
+00:04:50,480 --> 00:04:58,100
+CSV into PostgreSQL. Next in SQL slash 0 3 underscore copy underscore pipeline underscore
+
+41
+00:04:58,100 --> 00:05:04,940
+Andree we attach PostgreSQL in read write mode clear lesson 26 dot channel underscore region
+
+42
+00:05:04,940 --> 00:05:11,560
+underscore mat and run insat into Pg dot lesson 26 dot channel underscore region underscore mat
+
+43
+00:05:11,560 --> 00:05:18,840
+select read underscore packet export slash orders underscore from Pg underscore computing channel
+
+44
+00:05:19,420 --> 00:05:25,960
+region underscore clean orders net underscore rev gross underscore margin and margin underscore
+
+45
+00:05:25,960 --> 00:05:33,020
+Pct in DocDB and writing the finished mat straight back into PostgreSQL 19 while also saving a
+
+46
+00:05:33,020 --> 00:05:39,060
+local packet copy never trust a cross-engine pipeline until an automated parity gate proves
+
+47
+00:05:39,060 --> 00:05:44,880
+both engines agreed down to the penny look at our three-way union all reconciliation at the
+
+48
+00:05:44,880 --> 00:05:51,580
+bottom of SQL slash 0 3 underscore copy underscore pipeline underscore and underscore parity dot
+
+49
+00:05:51,580 --> 00:06:00,040
+COL Pg1 team underscore raw underscore orders Pg1 team underscore mat underscore table and local
+
+50
+00:06:00,040 --> 00:06:11,160
+packet mat all report 249 orders 45,000 95 dollars and 24 cents net revenue 25,136 dollars and 24
+
+51
+00:06:11,160 --> 00:06:17,460
+cents gross margin and zero dollars and zero cents revenue and margin variance right below that
+
+52
+00:06:17,460 --> 00:06:25,980
+try the lesson 26 mini challenge attach PostgreSQL 19 with read only group Pg dot lesson 26 dot
+
+53
+00:06:25,980 --> 00:06:32,100
+orders by category count null region orders per category with filter and attach window totals
+
+54
+00:06:32,100 --> 00:06:41,160
+verifying 249 orders 10 null regions and 45,000 95 dollars and 24 cents finally python 3 verify
+
+55
+00:06:41,160 --> 00:06:47,740
+lesson 26 dot py runs the entire bridge end to end and confirms every PostgreSQL and
+
+56
+00:06:47,740 --> 00:06:55,640
+DocDB check passes here are four production rules for bridging DocDB 2.0 LTS and PostgreSQL 19
+
+57
+00:06:55,640 --> 00:07:03,200
+safely first always pass read on your on your attach statement during exploration so a mistyped
+
+58
+00:07:03,200 --> 00:07:10,520
+query can never touch production tables second snapshot large PostgreSQL tables to ZSTD packet
+
+59
+00:07:11,160 --> 00:07:18,140
+rather than CSV so decimal types and binary SQL null bitmap survive intact third remember
+
+60
+00:07:18,140 --> 00:07:24,780
+that on Linux local sockets you may need host slash var slash run slash PostgreSQL in your
+
+61
+00:07:24,780 --> 00:07:31,420
+connection string or standard host and port over TLS in production fourth end every write back
+
+62
+00:07:31,420 --> 00:07:37,720
+pipeline with a three-way parity query comparing source table target mat and packet snapshot for
+
+63
+00:07:37,720 --> 00:07:46,160
+dollar zero dollar zero variance to recap stage seven lesson 26 you attach DocDB 2.0.1 LTS directly
+
+64
+00:07:46,160 --> 00:07:53,520
+to PostgreSQL 19 with zero ETL verified exact decimal type mapping caught house CSV null settings
+
+65
+00:07:53,520 --> 00:08:01,080
+can silently hide 10 null region orders what 796 dollars and 73 cents joined live PostgreSQL
+
+66
+00:08:01,080 --> 00:08:07,580
+with local CSVs and wrote a reconciled channel region mat back into PostgreSQL tables with zero
+
+67
+00:08:07,580 --> 00:08:14,620
+dollars and zero cent variants grab the lesson 26 cheat sheet and run verify lesson 26 dot py from
+
+68
+00:08:14,620 --> 00:08:20,700
+the course repo and i will see you in lesson 27 where we dive into distributions mean versus
+
+69
+00:08:20,700 --> 00:08:23,620
+median segmentation and simpson's paradox

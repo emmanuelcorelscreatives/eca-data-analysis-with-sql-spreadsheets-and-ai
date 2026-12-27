@@ -1,0 +1,47 @@
+{
+  "title": "INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps",
+  "voice_id": "yw448gjhxhdz",
+  "lesson": "lesson22",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Window Functions Without Collapsing a Single Row",
+      "text": "GROUP BY is great when you want five category summary rows, but what if you need every single order next to its category total, its share of revenue, and its rank inside that category? Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage 6, Lesson 22 you will master Window Functions foundations — OVER, PARTITION BY, ROW_NUMBER, RANK, and DENSE_RANK — keeping HarborMart's 249 orders and $45,095.24 control total completely intact across PostgreSQL 19 and DuckDB."
+    },
+    {
+      "id": "s02",
+      "title": "The Glass Scoreboard Analogy",
+      "text": "Picture 249 race runners standing on a track. GROUP BY sends all runners in each team into a single huddle, so you only see five team totals. A window function leaves every runner standing right on the track and hangs a transparent glass scoreboard over each team's lane. Every runner can read their own time, their team's total, and their rank. And when two runners tie for fourth place, ROW_NUMBER breaks the tie arbitrarily into 4, 5, 6; RANK awards Olympic medals 4, 4, and skips to 6; and DENSE_RANK gives 4, 4, 5 with no gaps."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: OVER() & PARTITION BY Preserve All 249 Orders",
+      "text": "Let's open our live PostgreSQL 19 terminal in the lesson22 folder and run 01_setup_window_schema.sql. We have 249 orders totaling $45,095.24 across 5 categories and 16 products. Now watch query 1: we compute category_rev using SUM of net_amount OVER PARTITION BY category, company_rev using SUM OVER empty parentheses, and pct_of_total for every single order. Look at the summary check: rows_preserved is still 249, control_total_rev is $45,095.24, window_company_rev is $45,095.24, and pct_share_sum is exactly 100.00 percent. Zero rows collapsed and zero dollars lost."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: ROW_NUMBER vs RANK vs DENSE_RANK on Real Ties",
+      "text": "Now let's watch how ROW_NUMBER, RANK, and DENSE_RANK behave on real HarborMart ties in Home Goods Store orders. Look at the top six orders: HM-7043 at $267, HM-7186 at $265, and HM-7107 at $240 are ranks 1, 2, and 3 across all three functions. Then HM-7010 and HM-7175 tie at exactly $221.40. ROW_NUMBER forces them into 4 and 5, while both RANK and DENSE_RANK award them 4 and 4. Now look at the very next order, HM-7210 at $199: RANK jumps to 6, leaving a gap at 5, while DENSE_RANK assigns 5 with no gap at all."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: Top-2 SKUs per Category (Why WHERE Fails)",
+      "text": "Pause and predict before we build a Top-2 SKUs per Category leaderboard. If you write WHERE ROW_NUMBER() OVER (PARTITION BY category ORDER BY sku_rev DESC) <= 2 directly inside the same SELECT query, will PostgreSQL return 10 rows or throw an error? It throws an error! Because SQL evaluates WHERE before window functions even exist. The clean fix is our Stage 6 CTE pattern: aggregate SKU revenue in sku_cat, compute ROW_NUMBER with a deterministic sku_id tie-breaker in ranked, and filter WHERE rn <= 2 in the outer query. All 5 categories return their exact top 2 SKUs — 10 crisp rows led by SKU-127 in Electronics at $9,242.13 and SKU-301 in Office at $8,686.22."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Category Leader Mini-Challenge",
+      "text": "Let's verify parity in DuckDB 2.0.1 LTS. Running 03_duckdb_parity_check.sql confirms 249 preserved rows, $45,095.24 control total, HM-7210 at RANK 6 and DENSE_RANK 5, 10 Top-2 rows, and zero dollar variance. Now here is your Lesson 22 mini-challenge: rank HarborMart's 16 SKUs within each category, attach cat_rev and pct_of_cat with OVER PARTITION BY category, and filter WHERE rn = 1 to return the five category leaders. Running solution/challenge_solution.sql shows Electronics led by SKU-127 at 66.61 percent, down to Smart Home led by SKU-501 at 36.69 percent — and their cat_rev values sum to $45,095.24. Verify_lesson22.py confirms every check passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Window Function Rules",
+      "text": "Here is your 30-second production reality check for SQL window functions. First, use OVER() and OVER(PARTITION BY ...) whenever you want row-level detail alongside group totals without collapsing grain. Second, always include a unique tie-breaker column like order_id or sku_id inside ROW_NUMBER ORDER BY so your Top-N results are 100 percent deterministic. Third, pick RANK for Olympic-style competition positions and DENSE_RANK for contiguous tiers with no gaps. Fourth, never filter a window function inside WHERE — wrap it in a named CTE and filter cleanly in the outer query."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Up: Lesson 23 Running Totals & LAG/LEAD",
+      "text": "To recap Stage 6 Lesson 22, you preserved all 249 HarborMart orders and $45,095.24 using OVER() and PARTITION BY, compared ROW_NUMBER, RANK, and DENSE_RANK on real $221.40 ties, and built deterministic Top-N per Category leaderboards across PostgreSQL 19 and DuckDB 2.0.1 LTS. Download the one-page Lesson 22 cheat sheet from the course resources, run the category leader mini-challenge, and I will see you in Lesson 23 for running totals, explicit window frames, LAG, LEAD, and period-over-period growth."
+    }
+  ]
+}

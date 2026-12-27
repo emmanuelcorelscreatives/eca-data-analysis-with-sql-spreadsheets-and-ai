@@ -1,0 +1,567 @@
+1
+00:00:00,000 --> 00:00:05,520
+Twenty-three thousand, nine hundred and thirty-five dollars just vanished from a HarborMart retail report,
+
+2
+00:00:05,520 --> 00:00:08,600
+and the spreadsheet did not show a single error message.
+
+3
+00:00:09,200 --> 00:00:09,920
+No red triangle.
+
+4
+00:00:10,460 --> 00:00:11,500
+No formula warning.
+
+5
+00:00:12,020 --> 00:00:16,940
+Just a clean-looking total of eighty thousand, eight dollars and fifty cents that finance
+
+6
+00:00:16,940 --> 00:00:18,320
+almost sent to leadership.
+
+7
+00:00:19,240 --> 00:00:22,420
+Welcome to Lesson 6 of Data Analysis 2027,
+
+8
+00:00:22,920 --> 00:00:26,940
+inside Stage 2: Spreadsheet Foundations and Clean Data Models.
+
+9
+00:00:26,940 --> 00:00:32,360
+I'm Emmanuel Corels, and today we are profiling and cleaning messy retail exports from
+
+10
+00:00:32,360 --> 00:00:33,020
+start to finish.
+
+11
+00:00:33,760 --> 00:00:36,640
+You will learn how to spot invisible non-breaking spaces,
+
+12
+00:00:37,080 --> 00:00:41,300
+standardize twenty inconsistent category spellings down to four canonical names,
+
+13
+00:00:42,300 --> 00:00:45,840
+normalize three mixed date formats into ISO year-month-day dates,
+
+14
+00:00:46,280 --> 00:00:49,400
+rescue sixty-four numeric strings that SUM silently skipped,
+
+15
+00:00:49,400 --> 00:00:54,580
+and prove with both LibreOffice Calc and DuckDB that not a single row or
+
+16
+00:00:54,580 --> 00:00:55,300
+penny was lost.
+
+17
+00:00:56,369 --> 00:01:00,129
+Before we touch a single formula, let's build a clear mental model.
+
+18
+00:01:01,009 --> 00:01:04,589
+Think of a messy CSV export like a delivery truck pulling up to a
+
+19
+00:01:04,589 --> 00:01:05,749
+warehouse receiving dock.
+
+20
+00:01:06,609 --> 00:01:08,869
+Crates arrive from four different regional managers.
+
+21
+00:01:09,789 --> 00:01:12,109
+One crate has smudged spacing on the city label.
+
+22
+00:01:12,889 --> 00:01:16,609
+Another says Electronics in lowercase, or just ELEC,
+
+23
+00:01:16,609 --> 00:01:18,609
+instead of the official aisle name.
+
+24
+00:01:19,389 --> 00:01:21,409
+Shipping dates are stamped three different ways.
+
+25
+00:01:21,969 --> 00:01:25,609
+And sixty-four price tags are handwritten in ink instead of barcoded,
+
+26
+00:01:25,609 --> 00:01:28,309
+so the automatic scanner walks right past them.
+
+27
+00:01:29,129 --> 00:01:32,729
+A disciplined receiving clerk never scribbles over the original shipping manifest.
+
+28
+00:01:33,409 --> 00:01:37,129
+Instead, they keep the raw manifest locked, profile what arrived,
+
+29
+00:01:37,869 --> 00:01:39,889
+clean every crate onto a fresh intake sheet,
+
+30
+00:01:40,429 --> 00:01:43,449
+and reconcile two control totals before anything hits the shelves:
+
+31
+00:01:44,089 --> 00:01:48,029
+total crates in versus crates out, and total dollars before versus after.
+
+32
+00:01:48,789 --> 00:01:53,749
+In data analysis, those four defects—messy text, inconsistent categories,
+
+33
+00:01:53,749 --> 00:01:58,589
+mixed dates, and numeric strings—are ninety percent of real-world cleaning work.
+
+34
+00:01:59,452 --> 00:02:04,732
+Let's open our terminal at corels@ecacademy-lab and inspect the exact
+
+35
+00:02:04,732 --> 00:02:08,412
+course resources for this lesson inside stages, stage-02,
+
+36
+00:02:08,412 --> 00:02:09,292
+lesson-06.
+
+37
+00:02:10,272 --> 00:02:14,792
+Every file we run today is included in your downloadable course resources so you
+
+38
+00:02:14,792 --> 00:02:16,312
+can follow along step by step.
+
+39
+00:02:16,872 --> 00:02:22,852
+Inside the raw folder, we have harbormart_messy_export.csv
+
+40
+00:02:23,452 --> 00:02:28,112
+and harbormart_messy_export.xlsx.
+
+41
+00:02:28,112 --> 00:02:32,452
+That is our untouched raw retail export of two hundred and fifty order lines.
+
+42
+00:02:33,092 --> 00:02:39,172
+Alongside it, we have harbormart_clean_l06.xlsx,
+
+43
+00:02:39,172 --> 00:02:49,112
+our SQL audit script sql/l06_duckdb_cleaning_audit.sql, and
+
+44
+00:02:49,112 --> 00:02:51,892
+verify_lesson06.py.
+
+45
+00:02:52,692 --> 00:02:55,892
+Let's preview the first eight lines of the raw CSV right here.
+
+46
+00:02:55,892 --> 00:03:01,372
+Look closely at those rows: mixed dates like ten slash twenty-three slash twenty twenty-six
+
+47
+00:03:01,372 --> 00:03:04,572
+next to twenty twenty-six dash twelve dash zero eight,
+
+48
+00:03:04,992 --> 00:03:10,472
+categories like ELEC and Home and Kitchen, and line amounts wrapped in dollar signs,
+
+49
+00:03:10,872 --> 00:03:14,012
+commas, padded spaces, and trailing minus signs.
+
+50
+00:03:15,021 --> 00:03:21,001
+Now let's open raw slash harbormart_messy_export.xlsx
+
+51
+00:03:21,001 --> 00:03:24,861
+in LibreOffice Calc and watch the silent failure happen live.
+
+52
+00:03:25,381 --> 00:03:27,641
+Look at the Raw_Export sheet.
+
+53
+00:03:28,121 --> 00:03:32,621
+Every cell highlighted in light red inside column F is stored as text,
+
+54
+00:03:32,621 --> 00:03:34,281
+not as a real number.
+
+55
+00:03:34,281 --> 00:03:37,561
+You see dollar signs with commas, padded spaces,
+
+56
+00:03:37,561 --> 00:03:42,901
+and accounting trailing-minus refunds like one hundred and eighty-four point zero zero
+
+57
+00:03:42,901 --> 00:03:43,271
+minus.
+
+58
+00:03:43,281 --> 00:03:47,441
+Now look over at our Naive Profile box in columns H and I.
+
+59
+00:03:47,921 --> 00:03:51,001
+COUNTA on column A counts two hundred and fifty rows.
+
+60
+00:03:51,561 --> 00:03:52,881
+That is the true row count.
+
+61
+00:03:52,881 --> 00:03:57,841
+Right below it, COUNT on column F counts only one hundred and eighty-six numeric
+
+62
+00:03:57,841 --> 00:03:58,241
+cells.
+
+63
+00:03:58,241 --> 00:04:02,721
+Subtract those two, and sixty-four text amounts are being completely ignored.
+
+64
+00:04:02,721 --> 00:04:07,101
+So when someone writes a plain SUM of F2 through F251,
+
+65
+00:04:07,101 --> 00:04:12,521
+Calc returns eighty thousand, eight dollars and fifty cents—silently dropping sixty-four rows
+
+66
+00:04:12,521 --> 00:04:13,341
+with zero warning.
+
+67
+00:04:13,341 --> 00:04:17,701
+And look at cell I6: running MONTH on a text date in column B
+
+68
+00:04:17,701 --> 00:04:19,421
+fails immediately with a #VALUE!
+
+69
+00:04:19,421 --> 00:04:19,791
+error.
+
+70
+00:04:19,801 --> 00:04:22,541
+That is why we always profile before we summarize.
+
+71
+00:04:23,537 --> 00:04:29,257
+Let's switch to harbormart_clean_l06.xlsx to
+
+72
+00:04:29,257 --> 00:04:31,097
+build our clean, auditable model.
+
+73
+00:04:32,417 --> 00:04:37,677
+Notice the four tabs at the bottom: Raw_Export stays untouched as our read-only
+
+74
+00:04:37,677 --> 00:04:38,357
+source of truth.
+
+75
+00:04:39,617 --> 00:04:44,917
+Second, Category_Map holds a clean two-column lookup table mapping seven
+
+76
+00:04:44,917 --> 00:04:50,497
+normalized uppercase keys—like ELEC and HOME AND KITCHEN—to
+
+77
+00:04:50,497 --> 00:04:54,137
+our four official categories: Electronics, Home and Kitchen,
+
+78
+00:04:54,657 --> 00:04:56,117
+Office Supplies, and Apparel.
+
+79
+00:04:57,057 --> 00:05:01,017
+Third, on Clean_Export, every column is formula-driven.
+
+80
+00:05:01,817 --> 00:05:06,897
+For store cities and SKUs, TRIM alone is not enough because exports often contain
+
+81
+00:05:06,897 --> 00:05:09,597
+Unicode non-breaking spaces, code one sixty.
+
+82
+00:05:10,417 --> 00:05:14,477
+So we wrap SUBSTITUTE with UNICHAR one sixty into a regular space,
+
+83
+00:05:14,957 --> 00:05:16,417
+then CLEAN, then TRIM.
+
+84
+00:05:17,117 --> 00:05:23,357
+For categories, we normalize the raw text and run INDEX MATCH against Category_Map—never
+
+85
+00:05:23,357 --> 00:05:24,897
+fragile nested IF statements.
+
+86
+00:05:24,897 --> 00:05:30,177
+For dates, we parse slash, hyphen, and month-name strings into true
+
+87
+00:05:30,177 --> 00:05:31,917
+ISO year-month-day dates.
+
+88
+00:05:32,457 --> 00:05:34,857
+And for line amounts, we strip non-breaking spaces,
+
+89
+00:05:35,457 --> 00:05:40,417
+dollar signs, and commas, and convert trailing-minus strings into real negative numbers.
+
+90
+00:05:41,037 --> 00:05:46,357
+Pause for five seconds and predict this: once we repair all sixty-four text amounts—including
+
+91
+00:05:46,357 --> 00:05:51,767
+thirteen trailing-minus refunds—will the reconciled total go up or down from eighty thousand,
+
+92
+00:05:51,777 --> 00:05:53,557
+eight dollars and fifty cents?
+
+93
+00:05:53,557 --> 00:05:55,397
+Let's click Reconciliation and check.
+
+94
+00:05:55,917 --> 00:06:00,397
+Two hundred and fifty raw rows equal two hundred and fifty clean rows—zero lost.
+
+95
+00:06:00,917 --> 00:06:03,217
+All two hundred and fifty ISO dates are valid.
+
+96
+00:06:03,217 --> 00:06:06,592
+And the reconciled net total jumps to one hundred and three thousand,
+
+97
+00:06:06,592 --> 00:06:10,737
+nine hundred and forty-three dollars and fifty cents—recovering twenty-three thousand,
+
+98
+00:06:10,737 --> 00:06:15,097
+nine hundred and thirty-five dollars that naive SUM silently dropped.
+
+99
+00:06:15,887 --> 00:06:19,687
+In a professional workflow, you never trust a single tool on its own.
+
+100
+00:06:20,587 --> 00:06:25,867
+Let's cross-check our spreadsheet against DuckDB two point zero point one LTS right in
+
+101
+00:06:25,867 --> 00:06:26,267
+the terminal.
+
+102
+00:06:27,287 --> 00:06:31,327
+First, let's inspect the core SQL cleaning logic inside sql/l06_duckdb_cleaning_audit.sql.
+
+103
+00:06:36,987 --> 00:06:42,367
+Notice we load the raw CSV with all_varchar set to true so DuckDB does
+
+104
+00:06:42,367 --> 00:06:43,967
+not guess types behind our back.
+
+105
+00:06:43,967 --> 00:06:48,747
+Then we strip character one sixty and collapse whitespace with regexp_replace,
+
+106
+00:06:48,747 --> 00:06:53,887
+map categories with a clean CASE expression, normalize all three date formats with COALESCE
+
+107
+00:06:53,887 --> 00:06:59,167
+and try_strptime, and parse currency and trailing-minus strings into exact DECIMAL ten
+
+108
+00:06:59,167 --> 00:06:59,987
+comma two values.
+
+109
+00:07:00,867 --> 00:07:05,887
+Now let's run duckdb against l06_duckdb_cleaning_audit.sql.
+
+110
+00:07:06,747 --> 00:07:10,047
+Look at that output: two hundred and fifty total rows,
+
+111
+00:07:10,587 --> 00:07:15,807
+two hundred and fifty valid ISO dates, twenty raw category variants collapsed cleanly into
+
+112
+00:07:15,807 --> 00:07:21,077
+four canonical categories, sixty-four messy numeric rows, eighty thousand eight dollars
+
+113
+00:07:21,077 --> 00:07:24,964
+and fifty cents naive sum, one hundred and three thousand nine hundred and forty-three
+
+114
+00:07:24,964 --> 00:07:29,727
+dollars and fifty cents true reconciled sum, and a missing dollar gap of twenty-three
+
+115
+00:07:29,727 --> 00:07:31,347
+thousand nine hundred and thirty-five dollars.
+
+116
+00:07:32,167 --> 00:07:36,827
+Finally, let's run python3 verify_lesson06.py.
+
+117
+00:07:37,587 --> 00:07:42,821
+Every control total and all four category totals—Electronics at forty-one thousand four hundred and
+
+118
+00:07:42,821 --> 00:07:46,787
+two dollars, Home and Kitchen at twenty-five thousand seven hundred and fifty-five,
+
+119
+00:07:48,047 --> 00:07:50,407
+Office Supplies at twenty-one thousand seven hundred and fifty-three,
+
+120
+00:07:51,267 --> 00:07:56,627
+and Apparel at fifteen thousand thirty-three dollars and fifty cents—match between LibreOffice Calc and
+
+121
+00:07:56,627 --> 00:07:58,247
+DuckDB down to the exact cent.
+
+122
+00:07:59,276 --> 00:08:03,096
+Before we wrap up, here is a thirty-second production reality check.
+
+123
+00:08:03,756 --> 00:08:08,956
+First, ambiguous dates like zero four slash zero five slash twenty twenty-six
+
+124
+00:08:08,956 --> 00:08:13,656
+cannot be guessed safely—is that April fifth or May fourth?
+
+125
+00:08:14,236 --> 00:08:18,236
+Always confirm the source locale or request ISO year-month-day upstream.
+
+126
+00:08:19,456 --> 00:08:23,076
+Second, when a brand-new vendor category shows up next month,
+
+127
+00:08:23,616 --> 00:08:29,176
+a lookup map surfaces #N/A immediately instead of silently splitting revenue across
+
+128
+00:08:29,176 --> 00:08:30,136
+misspelled buckets.
+
+129
+00:08:30,976 --> 00:08:35,516
+Third, formula-based cleaning sheets are ideal for small ad-hoc retail exports,
+
+130
+00:08:36,376 --> 00:08:39,716
+but once feeds grow past tens of thousands of rows or arrive daily,
+
+131
+00:08:40,416 --> 00:08:45,676
+move those exact rules into DuckDB or SQL pipelines with automated row-count and
+
+132
+00:08:45,676 --> 00:08:46,616
+dollar-total checks.
+
+133
+00:08:47,626 --> 00:08:49,586
+Let's recap what you mastered today.
+
+134
+00:08:50,646 --> 00:08:54,626
+Always profile raw exports with COUNTA versus COUNT before trusting SUM.
+
+135
+00:08:55,406 --> 00:08:59,646
+Keep Raw_Export untouched and clean into a separate layer.
+
+136
+00:09:00,486 --> 00:09:04,946
+Replace non-breaking spaces with UNICHAR one sixty before TRIM and CLEAN.
+
+137
+00:09:05,826 --> 00:09:11,926
+Standardize categories with a dedicated lookup map, normalize mixed dates to ISO year-month-day,
+
+138
+00:09:11,926 --> 00:09:17,186
+repair currency and trailing-minus numeric strings, and reconcile row counts
+
+139
+00:09:17,186 --> 00:09:19,826
+and dollar totals across both Calc and DuckDB.
+
+140
+00:09:20,606 --> 00:09:25,146
+Try the Stage 2 Lesson 6 mini-challenge in your course resources and keep the
+
+141
+00:09:25,146 --> 00:09:26,906
+one-page PDF cheat sheet handy.
+
+142
+00:09:27,866 --> 00:09:30,566
+I'm Emmanuel Corels, and I'll see you in Lesson 7.

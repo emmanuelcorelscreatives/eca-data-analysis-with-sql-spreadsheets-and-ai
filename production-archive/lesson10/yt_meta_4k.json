@@ -1,0 +1,24 @@
+{
+  "title": "Data Analysis 2027 — Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nLesson 10 of Data Analysis 2027: SQL, Spreadsheets & AI (Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1).\n\nEmmanuel Corels exposes how a Pivot Table can display zero formula errors while silently under-reporting HarborMart revenue by $14,177.40 (hidden West filter), missing $4,600.00 of new January rows (stale Q4 cache range), or defaulting to Count instead of Sum on text-typed currency strings.\n\nYou will learn:\n- How to build real DataPilot / Pivot Tables in LibreOffice Calc 26.8.3.1 (and where Microsoft Excel 365 differs)\n- Trap 1: Stale cache / un-refreshed source range (A1:M235 vs A1:M247, -$4,600.00)\n- Trap 2: Leftover page filter or hidden row item (West unchecked, -$14,177.40)\n- Trap 3: Text-typed numbers triggering Count (234) or silently dropping -$764.10 under Sum\n- A 4-point Pivot Audit Checklist: Grand Total reconciliation (=Pivot - SUM(Source) = $0.00), filter-state check, COUNTA - COUNT numeric check, and post-append Refresh\n- DuckDB 2.0.1 LTS GROUP BY ROLLUP and PIVOT parity verified to $0.00 variance by verify_lesson10.py\n- A 30-second Production Reality Check on pivot caches, persistent filters, and the 100k-row SQL boundary\n\nCourse resources for this lesson are in stages/stage-03/lesson-10/.\n\nInstructor: Emmanuel Corels",
+  "tags": [
+    "Data Analysis 2027",
+    "Pivot Tables",
+    "LibreOffice Calc",
+    "Excel 365",
+    "DataPilot",
+    "DuckDB PIVOT",
+    "Spreadsheet Audit",
+    "Emmanuel Corels"
+  ],
+  "thumbnail": "thumb_16x9.jpg",
+  "captions": "lesson10.srt",
+  "pinned_comment": "Enroll in the full Data Analysis 2027: SQL, Spreadsheets & AI course (with all downloadable HarborMart datasets, real Pivot Table workbooks, mini-challenges, and 1-page PDF cheat sheets): https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nWhich silent Pivot Table trap has caught you or your team before—a stale refresh range, a hidden filter, or Count instead of Sum?",
+  "video": "lesson10_4k.mp4"
+}

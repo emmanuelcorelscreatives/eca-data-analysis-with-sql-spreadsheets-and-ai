@@ -1,0 +1,106 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s01_badged.mp4",
+      "start": 0.0,
+      "end": 56.369,
+      "transition": "smoothleft",
+      "cue_phrase": "23 935 just",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s02_badged.mp4",
+      "start": 56.369,
+      "end": 119.452,
+      "transition": "wipeleft",
+      "cue_phrase": "before we touch",
+      "cue_time": 56.369
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s03_badged.mp4",
+      "start": 119.452,
+      "end": 195.021,
+      "transition": "slideleft",
+      "cue_phrase": "let's open our",
+      "cue_time": 119.452
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s04_badged.mp4",
+      "start": 195.021,
+      "end": 263.537,
+      "transition": "smoothright",
+      "cue_phrase": "now let's open",
+      "cue_time": 195.021
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s05_badged.mp4",
+      "start": 263.537,
+      "end": 375.887,
+      "transition": "wiperight",
+      "cue_phrase": "let's switch to",
+      "cue_time": 263.537
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s06_badged.mp4",
+      "start": 375.887,
+      "end": 479.276,
+      "transition": "circleopen",
+      "cue_phrase": "in a professional",
+      "cue_time": 375.887
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/s07_badged.mp4",
+      "start": 479.276,
+      "end": 527.626,
+      "transition": "slideup",
+      "cue_phrase": "before we wrap",
+      "cue_time": 479.276
+    },
+    {
+      "id": "recap_1",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/recap_1.mp4",
+      "start": 527.626,
+      "end": 537.686,
+      "transition": "radial",
+      "cue_phrase": "let's recap what",
+      "cue_time": 527.626
+    },
+    {
+      "id": "recap_2",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/recap_2.mp4",
+      "start": 537.686,
+      "end": 547.746,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "recap_3",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/recap_3.mp4",
+      "start": 547.746,
+      "end": 557.806,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "recap_4",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/recap_4.mp4",
+      "start": 557.806,
+      "end": 567.866,
+      "transition": "slideleft"
+    },
+    {
+      "id": "outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson06/scenes/outro_4k.mp4",
+      "start": 567.866,
+      "end": 571.509,
+      "transition": "fadeblack",
+      "cue_phrase": "i'm emmanuel",
+      "cue_time": 567.866
+    }
+  ]
+}

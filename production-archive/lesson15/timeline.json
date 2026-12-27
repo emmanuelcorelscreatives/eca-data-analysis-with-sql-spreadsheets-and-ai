@@ -1,0 +1,105 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson15/audio/lesson15_master.wav",
+  "audio_dur": 379.7356,
+  "transition_sfx_count": 6,
+  "output": "/workspace/data-analysis-2027/lesson15/lesson15_4k.mp4",
+  "master": null,
+  "total_frames": 11392,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 379.7333,
+      "frames": 11392
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 40.04,
+      "frame_start": 0,
+      "frame_end": 1201,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "monday morning at"
+    },
+    {
+      "idx": 1,
+      "start": 40.04,
+      "end": 86.4,
+      "frame_start": 1201,
+      "frame_end": 2592,
+      "placed_start": 40.0333,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "before we type"
+    },
+    {
+      "idx": 2,
+      "start": 86.4,
+      "end": 140.98,
+      "frame_start": 2592,
+      "frame_end": 4229,
+      "placed_start": 86.4,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 140.98,
+      "end": 197.9,
+      "frame_start": 4229,
+      "frame_end": 5937,
+      "placed_start": 140.9667,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next let's turn"
+    },
+    {
+      "idx": 4,
+      "start": 197.9,
+      "end": 253.52,
+      "frame_start": 5937,
+      "frame_end": 7606,
+      "placed_start": 197.9,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "for a silent"
+    },
+    {
+      "idx": 5,
+      "start": 253.52,
+      "end": 304.56,
+      "frame_start": 7606,
+      "frame_end": 9137,
+      "placed_start": 253.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "before we trust"
+    },
+    {
+      "idx": 6,
+      "start": 304.56,
+      "end": 346.0,
+      "frame_start": 9137,
+      "frame_end": 10380,
+      "placed_start": 304.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here is your"
+    },
+    {
+      "idx": 7,
+      "start": 346.0,
+      "end": 379.736,
+      "frame_start": 10380,
+      "frame_end": 11392,
+      "placed_start": 346.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson15/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "recap you built"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+1
+00:00:00,000 --> 00:00:03,900
+Welcome to the Stage 3 finale of Data Analysis 2027.
+
+2
+00:00:04,760 --> 00:00:06,180
+Taught by Emmanuel Corels.
+
+3
+00:00:06,860 --> 00:00:09,980
+In Lessons 9, 10 and honest executive charts.
+
+4
+00:00:10,820 --> 00:00:17,080
+Today, in Project 1, you combine all three skills into one board-ready Habermot retail sales snapshot,
+
+5
+00:00:17,640 --> 00:00:26,340
+covering 246 orders, $45,095 and $24 cents in revenue, and $0 in reconciliation variants.
+
+6
+00:00:26,880 --> 00:00:29,320
+Think of a one-page executive sales snapshot.
+
+7
+00:00:29,320 --> 00:00:31,660
+Like an aircraft pre-flight panel.
+
+8
+00:00:32,400 --> 00:00:36,820
+A pilot does not flip through 246 raw sensor logs on their own way.
+
+9
+00:00:37,460 --> 00:00:42,160
+They scan four headline gauges at the top, three Honest Trend instruments in the middle,
+
+10
+00:00:42,660 --> 00:00:46,180
+and two amber warning lights that surface anomalies before takeoff.
+
+11
+00:00:46,680 --> 00:00:50,480
+That is the exact architecture we are building for Habermot leadership today.
+
+12
+00:00:50,980 --> 00:00:55,500
+Let us open the Project 1 workspace in the terminal and inspect the exact inputs.
+
+13
+00:00:56,300 --> 00:01:03,900
+We have 234 full-month Q4 orders, totaling $40,495 and $24 cents,
+
+14
+00:01:04,340 --> 00:01:10,900
+plus 12 partial January orders from January 3rd through 14th, totaling $4,600.
+
+15
+00:01:11,920 --> 00:01:20,380
+Combined, our source of truth holds 246 orders, $45,095 and $24 cents in net revenue,
+
+16
+00:01:20,380 --> 00:01:28,360
+and $25,386 and $24 cents in gross margin, which is a 56.29% margin rate.
+
+17
+00:01:28,780 --> 00:01:32,980
+Now let us open our 5-Tab Project 1 workbook in LibreOffice, Calc.
+
+18
+00:01:33,680 --> 00:01:36,200
+Tab 1 is the Executive Snapshot Control Bar.
+
+19
+00:01:36,900 --> 00:01:41,380
+Every headline KPI pulls directly from the 246-row order sheet,
+
+20
+00:01:42,040 --> 00:01:46,000
+and three Reconciliation checks verified that are region by channel metrics,
+
+21
+00:01:46,000 --> 00:01:49,960
+our category PVOT summary, and our monthly trend table are
+
+22
+00:01:49,960 --> 00:01:53,080
+agreed with the raw orders to $0.0 cents.
+
+23
+00:01:53,460 --> 00:01:56,400
+Notice the two explicit amber audit flags at the bottom,
+
+24
+00:01:57,040 --> 00:02:01,700
+9 on mapped on known region orders, what $796.73,
+
+25
+00:02:02,420 --> 00:02:05,580
+and the 12 partial January orders in Excel 365,
+
+26
+00:02:06,160 --> 00:02:11,120
+the exact same layout connects directly to Group Buy, PVOT Buy and Lead formulas.
+
+27
+00:02:11,120 --> 00:02:16,280
+With the workbook audited, here is the finished one-page Habermat Executive Sells Snapshot,
+
+28
+00:02:16,860 --> 00:02:18,800
+built for a 3-second leadership scan.
+
+29
+00:02:19,620 --> 00:02:22,660
+At the top, an action headline tells the decision immediately.
+
+30
+00:02:23,540 --> 00:02:30,260
+West and North drive 57.8% of sales, with gross margin strong at 56.3%.
+
+31
+00:02:30,260 --> 00:02:35,940
+Right below, sit 4 crisp KPI cards, including our $0 reconciliation badge.
+
+32
+00:02:36,800 --> 00:02:40,580
+Across the middle, 3-0 baseline charts tell the complete story.
+
+33
+00:02:41,120 --> 00:02:48,260
+A ranked horizontal bar sport lighting west at $14,177, and flagging on known in amber.
+
+34
+00:02:48,780 --> 00:02:51,960
+A category bar showing electronics and office neck and neck,
+
+35
+00:02:52,400 --> 00:02:57,580
+and a monthly trend line keeping Q4 solid while dashing January 3rd through 14th,
+
+36
+00:02:57,840 --> 00:03:00,220
+so nobody mistakes a partial month for a crash.
+
+37
+00:03:00,820 --> 00:03:04,880
+Along the bottom, three concrete decision bullets turn numbers into action.
+
+38
+00:03:05,200 --> 00:03:07,560
+Before any analyst shares a capstone report,
+
+39
+00:03:07,560 --> 00:03:13,360
+we verify every single figure independently in DuckDB 2.0.1 LTS.
+
+40
+00:03:14,120 --> 00:03:18,320
+Running our end-to-end audits script confirms 246 orders,
+
+41
+00:03:18,940 --> 00:03:27,500
+$45,095.24 in net revenue, $25,386.24 in gross margin,
+
+42
+00:03:28,040 --> 00:03:34,680
+$56.29% margin rate, and $183.31 average order value.
+
+43
+00:03:34,680 --> 00:03:39,520
+The DuckDB pivot matches every region by channel cell across online,
+
+44
+00:03:40,120 --> 00:03:46,100
+B2B Direct, and Store, and our automated verify script passes every check with $0 variance.
+
+45
+00:03:46,520 --> 00:03:51,100
+When you present this snapshot in a real leadership review, follow three production rules.
+
+46
+00:03:51,760 --> 00:03:56,420
+First, lead with the headline decision and total scope in the first 15 seconds.
+
+47
+00:03:56,920 --> 00:04:02,120
+Never a tour of spreadsheet tabs. Second, point out your own data quality flags.
+
+48
+00:04:02,120 --> 00:04:05,500
+Those nine unknown orders and the partial January window.
+
+49
+00:04:05,900 --> 00:04:10,680
+Before an executive catches them, because proactive transparency builds instant trust.
+
+50
+00:04:11,520 --> 00:04:16,820
+Third, keep the workbook, the DuckDB parity script, and the exported PDF version together,
+
+51
+00:04:17,220 --> 00:04:19,660
+so any follow-up question can be answered in seconds.
+
+52
+00:04:20,100 --> 00:04:24,680
+Congratulations on completing stage 3. You now combine dynamic summaries,
+
+53
+00:04:25,320 --> 00:04:28,480
+audited pivot tables, honest zero baseline charts,
+
+54
+00:04:28,480 --> 00:04:32,300
+and DuckDB parity into a single executive deliverable.
+
+55
+00:04:32,660 --> 00:04:38,260
+For your stage 3 finale mini challenge, open the Challenge folder and refresh project 1
+
+56
+00:04:38,260 --> 00:04:45,520
+with a 10-order February batch worth $3,850. Confirm your control total updates
+
+57
+00:04:45,520 --> 00:04:57,800
+cleanly to 256 orders and $48,945.24, verify West grows to $15,427, and keep February dashed
+
+58
+00:04:57,800 --> 00:05:03,140
+as partial month-to-date. Grab the lesson 12 cheat sheet PDF from the course resources,
+
+59
+00:05:03,580 --> 00:05:06,860
+and I will see you in stage 4, as we move into SQL foundations.

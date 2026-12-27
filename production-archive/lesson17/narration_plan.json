@@ -1,0 +1,47 @@
+{
+  "lesson": 17,
+  "title": "GROUP BY, Output Grain, WHERE vs HAVING & FILTER",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: 249 Orders Become Six Region Rows",
+      "text": "HarborMart has two hundred forty nine orders, and the control total is forty five thousand ninety five dollars and twenty four cents. Ask PostgreSQL nineteen for revenue by region, and those two hundred forty nine rows collapse into six summary rows. That collapse is the output grain. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage five, Lesson seventeen, you will use GROUP BY, name the output grain, separate WHERE from HAVING, and count inside a group with FILTER."
+    },
+    {
+      "id": "s02",
+      "title": "Sorting Trays, Summary Slips & Two Checkpoints",
+      "text": "Before we type SQL, picture a sorting room with labeled trays. Each order slip drops into the tray for its region. GROUP BY chooses the tray label, and the output grain is one summary slip per tray, not one slip per order. A guard at the door is WHERE. That guard turns away zero dollar slips before they ever reach a tray. A supervisor at the end is HAVING. That supervisor looks at each finished tray total and keeps only the trays above a threshold. FILTER is different again. It counts only the slips inside a tray that match a condition, while the tray itself stays on the report."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: GROUP BY Grain & the Missing Column Error",
+      "text": "Let's open our live PostgreSQL nineteen terminal inside the lesson seventeen folder from the course resources. First we run zero one setup groupby schema dot SQL. It loads the HarborMart orders, two hundred forty nine rows, two hundred forty six paid orders, three zero dollar replacements, ten null regions, and the forty five thousand ninety five dollars and twenty four cents control total. Now group by region, and label the blanks Unassigned. The output grain is six rows. West has sixty seven orders and fourteen thousand one hundred seventy seven dollars and forty cents. North has fifty two orders and eleven thousand eight hundred eighty eight dollars and thirty one cents. South has fifty nine, East has fifty three, Southwest has eight, and Unassigned has ten orders and seven hundred ninety six dollars and seventy three cents. Here is the failure first. If you select channel beside region but group only by region, PostgreSQL stops with an error: channel must appear in the GROUP BY clause or be used in an aggregate function. The fix is to group by both columns. Region and channel together produce nineteen rows, a finer grain than region alone."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: WHERE Filters Rows, HAVING Filters Groups",
+      "text": "Next, WHERE versus HAVING. WHERE runs before grouping. Add WHERE net amount greater than zero, and the three zero dollar replacement orders leave before any tray is totaled. The report still has six regions, but West falls from sixty seven orders to sixty six paid orders, East falls from fifty three to fifty two, and Unassigned falls from ten to nine. Revenue does not change, because those removed orders were zero dollars. HAVING runs after grouping. Keep HAVING sum of net amount greater than ten thousand, and only finished region totals above ten thousand dollars remain. West stays at sixty seven orders and fourteen thousand one hundred seventy seven dollars and forty cents. North stays at fifty two orders and eleven thousand eight hundred eighty eight dollars and thirty one cents. South, East, Southwest, and Unassigned drop out as whole groups. WHERE removes rows. HAVING removes groups."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: FILTER Inside Each Region",
+      "text": "Pause and predict for five seconds. If we count paid orders with FILTER, and we do not remove the zero dollar orders first, will Unassigned disappear, or will it stay with a separate zero dollar count? Take your guess. Let's run it. Unassigned stays. FILTER keeps every region on the report. West shows sixty seven orders, sixty six paid, and one zero dollar order. East shows fifty three orders, fifty two paid, and one zero dollar order. Unassigned shows ten orders, nine paid, and one zero dollar order. North, South, and Southwest have zero zero-dollar orders. FILTER can also measure one channel beside the total. Online revenue is highest in East, at thirty one online orders and five thousand one hundred fifty five dollars and eighty six cents, ahead of West at thirty four online orders and four thousand twenty nine dollars and fifty three cents."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB Parity & Channel Mini-Challenge",
+      "text": "Before we trust these grains, let's check DuckDB two point zero point one LTS by running zero three duckdb parity check dot SQL on the same orders from the lesson seventeen folder. The six region rows match PostgreSQL nineteen exactly, including West sixty seven and fourteen thousand one hundred seventy seven dollars and forty cents. HAVING keeps the same two regions, West and North. FILTER keeps the same paid and zero dollar counts, and the variance is zero dollars and zero cents. Your mini-challenge asks you to group by channel, count paid orders with FILTER, and keep only channels whose revenue is greater than ten thousand dollars with HAVING. The solution returns three channels. Online has one hundred thirty two orders, one hundred thirty paid, and seventeen thousand eight hundred twenty three dollars and seventy six cents. B2B Direct has twenty seven orders and sixteen thousand two hundred twenty one dollars and three cents. Store has eighty nine orders and eleven thousand fifty dollars and forty five cents. The Direct alias, one zero dollar order, drops out because its revenue is not above ten thousand."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check & Lesson 18 Preview",
+      "text": "Here is your thirty-second production reality check. First, write down the output grain before you write the query. One row per region is a different report from one row per region and channel. Second, every selected column must be grouped or aggregated, or PostgreSQL rejects the query. Third, put row conditions in WHERE and group conditions in HAVING. A HAVING clause cannot replace a row filter, and a WHERE clause cannot test a sum that does not exist yet. Fourth, use FILTER when you want a conditional count or sum without dropping the group. Fifth, reconcile grouped revenue back to the control total before you publish, and confirm the same grain in DuckDB when both engines are in the workflow. Up next, Lesson eighteen covers business ratios, return rates, and weighted averages, and how a bad denominator inflates a metric."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Official Signout",
+      "text": "To recap, you collapsed two hundred forty nine HarborMart orders into six region rows, fixed the missing GROUP BY column error by grouping region and channel into nineteen rows, used WHERE to drop zero dollar rows before grouping, used HAVING to keep only West and North above ten thousand dollars, and used FILTER to count paid and zero dollar orders without dropping a region. DuckDB matched with zero variance. Grab the one-page Lesson seventeen cheat sheet PDF and complete the channel HAVING and FILTER challenge. Up next in Lesson eighteen, we will fix bad denominators in business ratios and weighted averages. Thanks for watching, and I'll see you in the next lesson."
+    }
+  ]
+}

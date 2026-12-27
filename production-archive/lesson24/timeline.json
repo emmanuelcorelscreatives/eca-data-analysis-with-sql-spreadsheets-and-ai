@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson24/audio/lesson24_master.wav",
+  "audio_dur": 494.9617,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson24/lesson24_4k.mp4",
+  "master": null,
+  "total_frames": 14849,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 494.9667,
+      "frames": 14849
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 52.54,
+      "frame_start": 0,
+      "frame_end": 1576,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "when a cfo"
+    },
+    {
+      "idx": 1,
+      "start": 52.54,
+      "end": 95.28,
+      "frame_start": 1576,
+      "frame_end": 2858,
+      "placed_start": 52.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "before we touch"
+    },
+    {
+      "idx": 2,
+      "start": 95.28,
+      "end": 167.26,
+      "frame_start": 2858,
+      "frame_end": 5018,
+      "placed_start": 95.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's load our"
+    },
+    {
+      "idx": 3,
+      "start": 167.26,
+      "end": 255.86,
+      "frame_start": 5018,
+      "frame_end": 7676,
+      "placed_start": 167.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let's walk"
+    },
+    {
+      "idx": 4,
+      "start": 255.86,
+      "end": 330.44,
+      "frame_start": 7676,
+      "frame_end": 9913,
+      "placed_start": 255.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "next let's examine"
+    },
+    {
+      "idx": 5,
+      "start": 330.44,
+      "end": 411.9,
+      "frame_start": 9913,
+      "frame_end": 12357,
+      "placed_start": 330.4333,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "hand an executive"
+    },
+    {
+      "idx": 6,
+      "start": 411.9,
+      "end": 455.56,
+      "frame_start": 12357,
+      "frame_end": 13667,
+      "placed_start": 411.9,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "before you close"
+    },
+    {
+      "idx": 7,
+      "start": 455.56,
+      "end": 494.962,
+      "frame_start": 13667,
+      "frame_end": 14849,
+      "placed_start": 455.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson24/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "congratulations you just"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 13918,
+    "copied_frames": 931
+  }
+}

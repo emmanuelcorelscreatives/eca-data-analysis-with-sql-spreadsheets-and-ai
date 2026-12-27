@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:01,220
+Nineteen region labels
+
+2
+00:00:01,220 --> 00:00:02,860
+from only six HarborMart
+
+3
+00:00:02,860 --> 00:00:03,120
+regions?
+
+4
+00:00:04,100 --> 00:00:05,420
+Dirty spaces and capital
+
+5
+00:00:05,420 --> 00:00:06,860
+letters split West into
+
+6
+00:00:06,860 --> 00:00:07,580
+several rows.
+
+7
+00:00:08,620 --> 00:00:10,100
+In PostgreSQL 19,
+
+8
+00:00:10,920 --> 00:00:11,880
+TRIM and INITCAP
+
+9
+00:00:11,880 --> 00:00:12,980
+collapse those labels,
+
+10
+00:00:13,880 --> 00:00:14,920
+mixed date text becomes
+
+11
+00:00:14,920 --> 00:00:15,580
+a real date,
+
+12
+00:00:16,220 --> 00:00:17,480
+and DATE TRUNC builds
+
+13
+00:00:17,480 --> 00:00:18,800
+month buckets that still
+
+14
+00:00:18,800 --> 00:00:19,673
+add to forty five
+
+15
+00:00:19,673 --> 00:00:20,538
+thousand ninety five
+
+16
+00:00:20,538 --> 00:00:21,500
+dollars and twenty four
+
+17
+00:00:21,500 --> 00:00:21,740
+cents.
+
+18
+00:00:22,440 --> 00:00:24,000
+I'm Emmanuel Corels,
+
+19
+00:00:24,440 --> 00:00:24,980
+and this is Data
+
+20
+00:00:24,980 --> 00:00:26,440
+Analysis 2027,
+
+21
+00:00:26,980 --> 00:00:27,540
+Stage four,
+
+22
+00:00:27,960 --> 00:00:28,460
+Lesson sixteen.

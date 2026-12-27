@@ -1,0 +1,223 @@
+1
+00:00:00,000 --> 00:00:11,340
+HarborMart has 249 orders and the control total is $45,095.24. Ask PostgreSQL 19 for revenue by region
+
+2
+00:00:11,920 --> 00:00:17,640
+and those 249 rows collapse into 6 summary rows. That collapse is the output grain.
+
+3
+00:00:18,440 --> 00:00:23,740
+Welcome back to Data Analysis 2027. I'm Emmanuel Corels and in Stage 5,
+
+4
+00:00:23,740 --> 00:00:30,200
+Lesson 17, you will use GROUP BY, name the output grain, separate WHERE from HAVING,
+
+5
+00:00:30,680 --> 00:00:36,660
+and count inside a group with FILTER. Before we type SQL, picture a sorting room with labeled
+
+6
+00:00:36,660 --> 00:00:43,380
+trays. Each order slip drops into the tray for its region. GROUP BY chooses the tray label
+
+7
+00:00:43,900 --> 00:00:50,620
+and the output grain is one summary slip per tray, not one slip per order. A guard at the door is WHERE.
+
+8
+00:00:51,500 --> 00:00:57,560
+That guard turns away $0 slips before they ever reach a tray. A supervisor at the end is HAVING.
+
+9
+00:00:58,380 --> 00:01:03,440
+That supervisor looks at each finished tray total and keeps only the trays above a threshold.
+
+10
+00:01:04,360 --> 00:01:09,280
+FILTER is different again. It counts only the slips inside the tray that match a condition,
+
+11
+00:01:10,100 --> 00:01:16,400
+while the tray itself stays on the report. Let's open our live PostgreSQL 19 terminal inside
+
+12
+00:01:16,400 --> 00:01:23,380
+the Lesson 17 folder from the course resources. First, we run 01_setup_groupby_schema.sql.
+
+13
+00:01:24,460 --> 00:01:33,500
+It loads the HarborMart orders, 249 rows, 246 paid orders, 3 $0.00 replacements, 10 null regions,
+
+14
+00:01:34,240 --> 00:01:40,720
+and a $45,095.24 control total. Now GROUP BY region and label the blanks Unassigned.
+
+15
+00:01:40,720 --> 00:01:55,100
+The output grain is 6 rows. West has 67 orders and $14,177.40. North has 52 orders and $11,888.31. South
+
+16
+00:01:55,100 --> 00:02:10,700
+has 59. East has 53. Southwest has 8. And Unassigned has 10 orders and $796.73. Here is the
+
+17
+00:02:11,420 --> 00:02:16,240
+error. Channel must appear in the GROUP BY clause or be used in an aggregate function.
+
+18
+00:02:17,140 --> 00:02:21,680
+The fix is to GROUP BY both columns. Region and channel together produce 19 rows,
+
+19
+00:02:22,240 --> 00:02:28,600
+a finer grain than region alone. Next, WHERE versus HAVING. WHERE runs before grouping.
+
+20
+00:02:29,520 --> 00:02:36,260
+Add WHERE, net amount, greater than 0, and the 3 $0.00 replacement orders leave before any tray is
+
+21
+00:02:36,260 --> 00:02:43,340
+totaled. The report still has 6 regions, but West falls from 67 orders to 66 paid orders.
+
+22
+00:02:44,200 --> 00:02:50,980
+East falls from 53 to 52. And Unassigned falls from 10 to 9. Revenue does not change,
+
+23
+00:02:51,500 --> 00:02:58,240
+because those removed orders were $0. HAVING runs after grouping. Keep HAVING SUM of net amount
+
+24
+00:02:58,240 --> 00:03:05,400
+greater than 10,000. And only finished region totals above $10,000 remain. West stays at 67
+
+25
+00:03:05,400 --> 00:03:16,440
+orders and $14,177.40. North stays at 52 orders and $11,888.31. South, East,
+
+26
+00:03:17,000 --> 00:03:22,700
+Southwest and Unassigned drop out as whole groups. WHERE removes rows? HAVING removes groups.
+
+27
+00:03:23,420 --> 00:03:27,800
+Pause and predict for 5 seconds. If we count paid orders with FILTER,
+
+28
+00:03:28,760 --> 00:03:34,620
+and we do not remove the $0 orders first, will Unassigned disappear? Or will it stay with a
+
+29
+00:03:34,620 --> 00:03:52,680
+separate $0 count? Take your guess. Let's run it. Unassigned stays. FILTER keeps every region on the report. West shows 67 orders, 66 paid, and 1 $0.00 order. East shows 53 orders, 52 paid, and 1 $0.00 order.
+
+30
+00:03:52,680 --> 00:04:00,560
+Unassigned shows 10 orders, 9 paid and 1 $0.00 order. North, South, and
+
+31
+00:04:00,560 --> 00:04:07,620
+Southwest have zero $0.00 orders. FILTER can also measure 1 channel beside the total. Online revenue is
+
+32
+00:04:07,620 --> 00:04:18,780
+highest in East, at 31 online orders and $5,155.86 ahead of West at 34 online orders and $4,029.53.
+
+33
+00:04:19,740 --> 00:04:29,040
+Before we trust these grains, let's check DuckDB 2.0.1 LTS by running 03_duckdb_parity_check.sql
+
+34
+00:04:29,660 --> 00:04:36,580
+on the same orders from the Lesson 17 folder. The 6-region rows match PostgreSQL 19 exactly,
+
+35
+00:04:37,180 --> 00:04:47,040
+including West 67 and $14,177.40. HAVING keeps the same two regions, West and North. FILTER keeps
+
+36
+00:04:47,040 --> 00:04:54,860
+the same paid and $0 counts and the variance is $0.00. Your mini challenge asks you to GROUP BY channel,
+
+37
+00:04:55,360 --> 00:05:00,700
+count paid orders with FILTER and keep only channels whose revenue is greater than $10,000
+
+38
+00:05:00,700 --> 00:05:06,460
+with HAVING. The solution returns 3 channels. Online has 132 orders,
+
+39
+00:05:06,460 --> 00:05:19,800
+130 paid and $17,823.76. B2B Direct has 27 orders and $16,221.03. Store has 89 orders
+
+40
+00:05:19,800 --> 00:05:28,580
+and $11,050.45. The direct alias, 1 $0.00 order, drops out because its revenue is not above 10,000.
+
+41
+00:05:28,960 --> 00:05:35,380
+Here is your 30-second production reality check. First, write down the output grain before you write the
+
+42
+00:05:35,380 --> 00:05:40,360
+query. One row per region is a different report from one row per region and channel.
+
+43
+00:05:41,220 --> 00:05:47,460
+Second, every selected column must be grouped or aggregated or PostgreSQL rejects the query.
+
+44
+00:05:48,560 --> 00:05:54,620
+Third, put row conditions in WHERE and group conditions in HAVING. A HAVING clause cannot
+
+45
+00:05:54,620 --> 00:06:00,380
+replace a row FILTER and a WHERE clause cannot test a sum that does not exist yet. Fourth,
+
+46
+00:06:00,940 --> 00:06:04,780
+use FILTER when you want a conditional count or sum without dropping the group.
+
+47
+00:06:05,420 --> 00:06:09,680
+Fifth, reconcile grouped revenue back to the control total before you publish
+
+48
+00:06:10,220 --> 00:06:15,180
+and confirm the same grain in DuckDB when both engines are in the workflow. Up next,
+
+49
+00:06:15,680 --> 00:06:21,900
+Lesson 18 covers business ratios, return rates and weighted averages and how a bad denominator
+
+50
+00:06:21,900 --> 00:06:28,540
+inflates a metric. To recap, you collapsed 249 HarborMart orders into 6 region rows.
+
+51
+00:06:29,180 --> 00:06:33,740
+Fix the missing GROUP BY column error by grouping region and channel into 19 rows.
+
+52
+00:06:34,340 --> 00:06:40,940
+Use WHERE to drop $0 rows before grouping. Use HAVING to keep only West and North above $10,000
+
+53
+00:06:41,660 --> 00:06:48,140
+and use FILTER to count paid and $0 orders without dropping a region. DuckDB matched with zero variance.
+
+54
+00:06:49,160 --> 00:06:54,260
+Grab the 1 page Lesson 17 cheat sheet PDF and complete the channel HAVING and FILTER challenge.
+
+55
+00:06:54,840 --> 00:07:00,140
+Up next in Lesson 18, we will fix bad denominators in business ratios and weighted averages.
+
+56
+00:07:01,020 --> 00:07:03,360
+Thanks for watching and I will see you in the next lesson.

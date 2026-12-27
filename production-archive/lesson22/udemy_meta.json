@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 22: Window Functions — OVER, ROW_NUMBER, RANK & DENSE_RANK (2027)",
+  "udemy_section_title": "Stage 6: Readable SQL — CTEs, Window Functions & Project 2",
+  "description": "Master SQL Window Functions foundations in PostgreSQL 19 and DuckDB 2.0.1 LTS: compute shares and totals with OVER() and PARTITION BY without collapsing HarborMart's 249 orders ($45,095.24), compare ROW_NUMBER vs RANK vs DENSE_RANK on real revenue ties, and build deterministic Top-N per group leaderboards.",
+  "resources": [
+    "Lesson_22_Cheat_Sheet.pdf"
+  ],
+  "captions": [
+    "lesson22.vtt"
+  ]
+}

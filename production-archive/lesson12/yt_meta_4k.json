@@ -1,0 +1,22 @@
+{
+  "title": "Data Analysis 2027 — Lesson 12: Project 1 — Build & Present a HarborMart Retail Sales Snapshot",
+  "visibility": "Members-only",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "playlist_title": "Data Analysis 2027: SQL, Spreadsheets & AI",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 3 Finale (Lesson 12) of Data Analysis 2027: SQL, Spreadsheets & AI — Project 1: Build & Present a HarborMart Retail Sales Snapshot.\n\nCombine everything from Stage 3 (Lesson 9 dynamic summaries, Lesson 10 audited pivot tables, and Lesson 11 honest executive charts) into a single board-ready one-page HarborMart Executive Sales Snapshot across 246 verified orders ($45,095.24 net revenue, $25,386.24 gross margin / 56.29%, $183.31 AOV, and $0.00 reconciliation variance).\n\nWhat you build and audit in Project 1:\n- 5-Tab Audited Workbook (LibreOffice Calc + Excel 365 notes): Executive_Snapshot KPI & 3-way reconciliation bar, Dynamic_Region_Channel matrix, Audited_Category_Pivot, Monthly_Trend_Audit, and Orders_246\n- 1-Page Board-Ready Executive Sales Snapshot (HTML + PDF): action headline, 4 audited KPI cards, 3 zero-baseline charts (ranked regions flagging 9 Unknown orders in amber, Electronics vs. Office category leaders, solid Q4 vs. dashed Jan 3-14 partial MTD trend), and 3 concrete executive decisions\n- End-to-End DuckDB 2.0.1 LTS Parity Verification ($0.00 variance across KPIs, Region x Channel PIVOT, Category margin, and monthly partial flag)\n- Stage 3 Finale Mini-Challenge: Refresh Project 1 with the 10-order February 2027 batch ($3,850.00) to reach 256 orders and $48,945.24 with $0.00 variance\n- Includes the 1-page Lesson 12 Stage 3 Finale Cheat Sheet PDF\n\nEnroll in the full structured course with downloadable workbooks, datasets, and certificates:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #DataAnalytics #Spreadsheets #DuckDB #ExecutiveDashboard #PivotTables #EmmanuelCorelsAcademy",
+  "tags": [
+    "Data Analysis 2027",
+    "HarborMart Project 1",
+    "Executive Sales Snapshot",
+    "LibreOffice Calc",
+    "Excel 365",
+    "DuckDB",
+    "Pivot Tables",
+    "Data Visualization",
+    "Emmanuel Corels Academy"
+  ],
+  "pinned_comment": "Congratulations on finishing Stage 3! Download the Project 1 workbook, HarborMart dataset, February refresh mini-challenge, and Lesson 12 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

@@ -1,0 +1,47 @@
+{
+  "lesson": 18,
+  "title": "Business Ratios, Return Rates & Weighted Averages",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: The 11-Point Margin Trap",
+      "text": "HarborMart earned twenty five thousand one hundred thirty six dollars and twenty four cents of gross margin on forty five thousand ninety five dollars and twenty four cents of revenue. That is fifty five point seven four percent. Yet one careless SQL average of per order margins reports forty four point three eight percent, off by more than eleven points. Welcome back to Data Analysis 2027. I'm Emmanuel Corels, and in Stage five, Lesson eighteen, you will build trustworthy business ratios, calculate return rates with the right denominator, and replace broken averages of averages with true weighted averages."
+    },
+    {
+      "id": "s02",
+      "title": "Analogy: Two Coffee Pitchers and the Denominator Rule",
+      "text": "Picture two coffee pitchers on a counter. One tiny cup holds ten percent cream. A full gallon pitcher holds sixty percent cream. If you average ten and sixty, you get thirty five percent, even though almost all the coffee in the room is in the gallon pitcher. A weighted average pours both pitchers together first: sum the numerators, then divide by the sum of the denominators. Every business ratio follows two rules. First, always aggregate before dividing, never average precomputed ratios. Second, name your denominator out loud, because dividing returns by all orders instead of paid orders changes the answer, and dividing by zero crashes the query."
+    },
+    {
+      "id": "s03",
+      "title": "Live PG19: Ratio of Sums vs Average of Ratios",
+      "text": "Let's open our live PostgreSQL nineteen terminal inside the Lesson eighteen folder. First we run zero one setup ratios schema dot sql. It loads the exact same two hundred forty nine HarborMart orders, two hundred forty six paid orders, four hundred twenty seven units, forty five thousand ninety five dollars and twenty four cents in revenue, and twenty one returned orders. Now watch our first failure first query. Averaging per order gross margin gives forty four point three eight percent, while sum of gross margin divided by NULLIF of sum of net amount gives fifty five point seven four percent. The same trap hits average selling price. Averaging per order unit prices gives eighty eight dollars and fifty one cents, while sum of revenue divided by sum of units gives the true weighted price of one hundred five dollars and sixty one cents. Even at the region level, averaging the six region margin percentages gives fifty two point nine four percent instead of fifty five point seven four percent, because Unassigned with seven hundred ninety six dollars gets the same vote as West with fourteen thousand one hundred seventy seven dollars."
+    },
+    {
+      "id": "s04",
+      "title": "Live PG19: Return Rates, Integer Division & Bad Denominators",
+      "text": "Next, return rates and bad denominators. Watch what happens when you divide integer count of returned orders by integer count of paid orders in PostgreSQL nineteen. Online, Store, and B2B Direct all return zero, because integer division drops the fraction. Now multiply the numerator by one hundred point zero and wrap the denominator in NULLIF. Online has fourteen returns out of one hundred thirty paid orders, which is ten point seven seven percent, compared to ten point six one percent if you wrongly include its two zero dollar replacement orders in the denominator. Store sits at six point seven four percent, and B2B Direct is three point seven zero percent. Look at the Direct channel: one zero dollar replacement order and zero paid orders. Because we wrapped the denominator in NULLIF, PostgreSQL returns null instead of crashing with division by zero."
+    },
+    {
+      "id": "s05",
+      "title": "Pause & Predict: Company Return Rate & Channel Weighting",
+      "text": "Pause and predict before we run the overall return rate query. Online is ten point seven seven percent, Store is six point seven four percent, and B2B Direct is three point seven zero percent. The simple average of those three numbers is seven point zero seven percent. Will HarborMart's true company paid return rate be higher or lower than seven point zero seven percent? Let's run it. Twenty one returns divided by two hundred forty six paid orders is eight point five four percent, noticeably higher than seven point zero seven percent, because Online carries one hundred thirty of the two hundred forty six paid orders. And notice the denominator shift again: dividing twenty one by all two hundred forty nine orders gives eight point four three percent instead of eight point five four percent. Always state whether your denominator is all orders or paid orders."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Category Mini-Challenge",
+      "text": "Before we trust any metric, we verify parity in DuckDB two point zero point one L T S. Running zero three duckdb parity check dot sql reproduces fifty five point seven four percent weighted margin, one hundred five dollars and sixty one cents weighted unit price, and eight point five four percent paid return rate, plus every channel figure with zero variance. Now here is your Lesson eighteen mini challenge. Group orders by category and return total orders, paid orders, returned orders, revenue, true weighted margin percent, and paid return rate percent, ordered by revenue descending. Here is the solution. Electronics leads revenue at thirteen thousand eight hundred seventy five dollars with fifty two point five seven percent margin and six point two five percent returns. Office has the highest paid return rate at eleven point five nine percent, Home Goods leads margin at sixty seven point eight four percent, Apparel is at nine point five two percent returns, and Smart Home has zero returns. Verify lesson eighteen dot py confirms every assertion passes."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Four Ratio Guardrails",
+      "text": "Here is your thirty second production reality check for business ratios. First, never average percentages or unit prices across rows or across groups; always compute the ratio of sums. Second, multiply integer counts by one hundred point zero or cast to numeric so PostgreSQL never truncates a rate to zero. Third, wrap every denominator in NULLIF against zero so empty or replacement only segments like Direct return null cleanly instead of breaking a scheduled report. Fourth, document the exact denominator in your column alias and metric sheet, such as paid return rate percent rather than a vague return rate. In Lesson nineteen, we bring in INNER JOIN and LEFT JOIN and catch the one to many fan out traps that silently inflate totals."
+    },
+    {
+      "id": "s08",
+      "title": "Recap & Next Lesson",
+      "text": "To recap, you replaced broken unweighted averages of ratios with true weighted averages using sum divided by NULLIF of sum, fixed the integer division trap on return rates with one hundred point zero, separated all order denominators from paid order denominators, and verified zero variance in DuckDB two point zero point one L T S. Grab the one page Lesson eighteen cheat sheet from the course resources, run the category mini challenge yourself, and I will see you in Lesson nineteen for SQL joins and preventing fan out inflation."
+    }
+  ]
+}

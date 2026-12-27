@@ -1,0 +1,12 @@
+{
+  "title": "Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy (2027)",
+  "section": "Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1",
+  "free_preview": false,
+  "lecture": 11,
+  "after_lecture": 115,
+  "downloadable_resources": [
+    "Lesson_11_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson11.vtt",
+  "description": "Stage 3, Lesson 11. Emmanuel Corels audits 3 classic deceptive chart traps on HarborMart's 246-order dataset ($45,095.24 net revenue): a truncated Y-axis ($13,500 floor creating a 60.4x Lie Factor), a 3D tilted 6-region pie chart, and a partial-month January cliff (-70.1% fake drop on 12 Jan 3–14 orders). Rebuilds every view with a 5-layer Executive Visual Hierarchy in LibreOffice Calc 26.8.3.1 (with Excel 365 notes), verifies $0.00 variance in DuckDB 2.0.1 LTS via verify_lesson11.py, and includes the Support Tickets & CSAT Chart Audit mini-challenge and Lesson_11_Cheat_Sheet.pdf."
+}

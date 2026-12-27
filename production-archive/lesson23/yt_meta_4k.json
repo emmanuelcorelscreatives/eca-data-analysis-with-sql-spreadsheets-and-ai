@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 23: Running Totals, Frames & LAG/LEAD",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 6, Lesson 23 of Data Analysis 2027: Running Totals, Explicit Window Frames, LAG/LEAD & Period-over-Period Growth in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nWhy does a naive SQL running total jump ahead on same-day orders, and why does a naive Month-over-Month growth formula crash when a prior month has $0.00 revenue? In this lesson, we walk through how and why each SQL window clause works line by line on HarborMart's 249 orders ($45,095.24 control total): replacing default RANGE with explicit ROWS frames, building a 3-month rolling average, and guarding LAG/LEAD growth calculations with NULLIF.\n\nWhat you will build:\n- Why default RANGE lumps same-day orders ($286.45 on HM-7057) and how explicit ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW fixes it ($90.45)\n- Monthly cumulative running total reconciling to HarborMart's exact $45,095.24 control total\n- 3-month rolling average using ROWS BETWEEN 2 PRECEDING AND CURRENT ROW ($13,498.41 in Dec 2026)\n- Month-over-Month growth (+62.09% in Dec 2026) using LAG() and NULLIF() to prevent division-by-zero on zero-revenue months\n- DuckDB 2.0.1 LTS parity ($0.00 variance) and the channel-partitioned running-total mini-challenge\n\nChapters:\n00:00 Why Naive Running Totals & Growth Formulas Break\n00:45 The Bank Ledger & Sliding Window Analogy\n01:22 Live PG19: Why Default RANGE Lumps Same-Day Ties vs Explicit ROWS\n02:27 Live PG19: Monthly CTE Grain, Running Totals, 3M Rolling Avg & LAG/LEAD\n03:56 Pause & Predict: How NULLIF Saves 2027-03 From Crashing\n04:42 DuckDB 2.0.1 LTS Parity & Channel-Partitioned Mini-Challenge\n05:49 Production Reality Check: 4 Time-Series Window Rules\n06:29 Recap & Next Up: Lesson 24 Project 2 Executive SQL Pack\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Want to master SQL running totals, rolling averages, and crash-proof period-over-period growth for real executive dashboards? Enroll in the full Data Analysis 2027 course for all PostgreSQL 19 and DuckDB 2.0.1 LTS labs, datasets, and cheat sheets: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Data Analysis 2027",
+    "Running Totals",
+    "Window Frames",
+    "SQL LAG LEAD",
+    "MoM Growth",
+    "Rolling Average",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

@@ -1,0 +1,100 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 26.88,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to the",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s02_prep.mp4",
+      "start": 26.88,
+      "end": 50.98,
+      "transition": "wipeleft",
+      "cue_phrase": "think of a",
+      "cue_time": 26.88
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s03_prep.mp4",
+      "start": 50.98,
+      "end": 88.78,
+      "transition": "slideleft",
+      "cue_phrase": "let us open",
+      "cue_time": 50.98
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s04_prep.mp4",
+      "start": 88.78,
+      "end": 131.8,
+      "transition": "smoothright",
+      "cue_phrase": "now let us",
+      "cue_time": 88.78
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s05_prep.mp4",
+      "start": 131.8,
+      "end": 185.2,
+      "transition": "wiperight",
+      "cue_phrase": "the workbook audited",
+      "cue_time": 131.8
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s06_prep.mp4",
+      "start": 185.2,
+      "end": 226.52,
+      "transition": "circleopen",
+      "cue_phrase": "before any analyst",
+      "cue_time": 185.2
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/s07_prep.mp4",
+      "start": 226.52,
+      "end": 260.1,
+      "transition": "slideup",
+      "cue_phrase": "when you present",
+      "cue_time": 226.52
+    },
+    {
+      "id": "s08_m1",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m1.mp4",
+      "start": 260.1,
+      "end": 272.659,
+      "transition": "wipetl",
+      "cue_phrase": "congratulations on completing",
+      "cue_time": 260.1
+    },
+    {
+      "id": "s08_m2",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m2.mp4",
+      "start": 272.659,
+      "end": 285.519,
+      "transition": "radial"
+    },
+    {
+      "id": "s08_m3",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/m3.mp4",
+      "start": 285.519,
+      "end": 297.8,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson12/scenes/prepped/outro_4k.mp4",
+      "start": 297.8,
+      "end": 307.435,
+      "transition": "fadeblack",
+      "cue_phrase": "as partial months",
+      "cue_time": 297.8
+    }
+  ],
+  "audio_duration": 307.435
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 20: Pre-Aggregating Joins & Control Totals",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 5, Lesson 20 (Final Lesson of Stage 5) of Data Analysis 2027: Pre-Aggregating Before Joining & Reconciling Revenue Control Totals.\n\nIn Lesson 19, joining HarborMart's 249 orders ($45,095.24) to shipments inflated revenue to $77,241.79, and joining to SKU promotions inflated $16,854.01 to $29,259.29. In Lesson 20, you fix both fan-out traps permanently by collapsing child tables to one row per join key inside CTEs before joining, then building an automated control-total reconciliation check in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nWhat you will build:\n- Collapse 277 shipment parcels into 1 row per order_id (ship_per_order CTE) and restore $45,095.24 ($0.00 variance)\n- Collapse 6 overlapping SKU promotions into 1 row per sku_id (promo_per_sku CTE) and restore 94 orders / $16,854.01\n- Join 4 tables (orders, regions, ship_per_order, promo_per_sku) cleanly at order grain\n- Add an automated RECONCILED_OK check verifying $0.00 revenue and shipping variance\n- Confirm $0.00 parity in DuckDB 2.0.1 LTS and solve the Region Manager reconciliation mini-challenge\n\nChapters:\n00:00 From $77K Fan-Out Back to $45,095.24\n00:43 The Folder-Summary Analogy\n01:24 Live PG19: Fix 1:N Shipment Fan-Out with ship_per_order CTE\n02:26 Live PG19: Fix M:N Promotion Fan-Out with promo_per_sku CTE\n03:18 Pause & Predict: Joining All 4 Tables Together\n04:08 DuckDB 2.0.1 LTS Parity & Region Manager Mini-Challenge\n05:08 Production Reality Check: 4-Step Reconciliation Gate\n06:00 Stage 5 Recap & Next Up: Stage 6 CTEs & Window Functions\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Want to stop SQL join fan-outs from ever inflating a revenue dashboard again? Enroll in the full Data Analysis 2027 course for all PostgreSQL 19 and DuckDB 2.0.1 LTS labs, datasets, cheat sheets, and hands-on projects: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Data Analysis 2027",
+    "SQL CTE",
+    "Pre-Aggregation",
+    "Control Totals",
+    "SQL Joins",
+    "Fan-Out Trap",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

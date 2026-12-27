@@ -1,0 +1,46 @@
+{
+  "lesson": "Data Analysis 2027 — Stage 3, Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy",
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Cold Open: Same 246 Orders, Two Opposite Stories",
+      "text": "Look at two charts built from the exact same 246 HarborMart orders. One makes Electronics look sixty-five percent bigger than Office and screams that January revenue crashed seventy percent. The other tells the truth: Electronics leads Office by just one percent, and January only has twelve orders from January third through fourteenth. Welcome to Stage 3, Lesson 11 of Data Analysis 2027, taught by Emmanuel Corels. In Lesson 10, you audited Pivot Tables down to zero dollars and zero cents variance. Today, you will stop misleading charts from undoing all of that careful math, and build executive visuals that leaders can trust in three seconds."
+    },
+    {
+      "id": "s02",
+      "title": "Everyday Analogy: The Sawed-Off Ruler vs. Calibrated Blueprint",
+      "text": "Before we open a single workbook, let us ground this in plain English. Every bar chart makes a silent visual promise to the reader: pixel length equals numeric value. Think of a carpenter's tape measure. If someone saws off the first thirteen feet of a tape measure and compares a fourteen-foot wall to a thirteen-foot-nine-inch wall, the taller wall looks dramatically bigger even though the real difference is tiny. A truncated Y-axis does the exact same thing to revenue bars. And tilting a pie chart in three dimensions is like looking into a funhouse mirror: the slice closest to the viewer looks artificially wide while back slices shrink. Honest executive charting works like a calibrated architect's blueprint: zero baselines on bars, flat uncluttered comparisons, and deliberate color that directs the eye straight to the decision."
+    },
+    {
+      "id": "s03",
+      "title": "Workspace Provenance & Verified HarborMart Numbers",
+      "text": "Let us inspect our exact files first so nothing appears by magic. All datasets, workbooks, charts, and SQL scripts for this lesson live in your course resources folder under stages slash stage-03 slash lesson-11. Inside raw, we carry forward the verified 246-order HarborMart dataset from Lesson 10: 234 full-month Q4 orders totaling forty thousand four hundred ninety-five dollars and twenty-four cents, plus twelve January orders totaling four thousand six hundred dollars, for a combined grand total of forty-five thousand ninety-five dollars and twenty-four cents. Let us run a quick DuckDB 2.0.1 LTS check right in the terminal so we have our exact region, category, and monthly ground truth on screen before we judge a single chart."
+    },
+    {
+      "id": "s04",
+      "title": "Failure-First Demo: Three Deceptive Chart Traps & Pause-and-Predict",
+      "text": "Now let us look at how a clean dataset still produces three deceptive charts. Here are our three HarborMart traps side by side in charts slash misleading_charts_l11.html, backed by our audit scorecard in LibreOffice Calc 26.8.3.1. Trap one is the truncated Y-axis. Electronics brought in thirteen thousand eight hundred seventy-five dollars and seventeen cents, while Office brought in thirteen thousand seven hundred twenty-seven dollars and twenty-five cents. The real difference is just one hundred forty-seven dollars and ninety-two cents, or one point zero eight percent. Yet by starting the Y-axis at thirteen thousand five hundred dollars, the Electronics bar looks sixty-five point one percent taller. Pause for five seconds and predict Edward Tufte's Lie Factor here: how many times larger is that visual exaggeration than the true one point zero eight percent gap? Ready? Divide sixty-five point zero nine percent by one point zero eight percent, and you get a Lie Factor of sixty point four times. An honest chart sits between zero point nine five and one point zero five. Trap two is a three-dimensional tilted pie chart across six regions. South at seven thousand seven hundred fifty-one dollars and fifty-four cents and East at seven thousand five hundred fifty-one dollars and twenty-six cents are only two hundred dollars apart, yet perspective tilt and a rainbow legend force executives to hunt back and forth. Trap three is the partial-month cliff. Plotting January's four thousand six hundred dollars as a solid line right after December's fifteen thousand three hundred seventy-nine dollars and sixty-five cents invents a fake minus seventy point one percent collapse, even though January only holds twelve orders from January third to fourteenth."
+    },
+    {
+      "id": "s05",
+      "title": "Honest Charts & Five-Layer Executive Visual Hierarchy",
+      "text": "Now let us fix all three traps using our five-layer Executive Visual Hierarchy in charts slash honest_executive_charts_l11.html and work slash harbormart_charts_l11.ods. Layer one is the action title: state the takeaway upfront, not a vague label like Sales by Region. Layer two is the scope subtitle: name the exact grain, count, and unit—246 audited orders, forty-five thousand ninety-five dollars and twenty-four cents, zero-baseline US dollars. Layer three is pre-attentive color restraint: keep routine bars in calm neutral slate, use one focal emerald accent for our leader West at fourteen thousand one hundred seventy-seven dollars and forty cents—thirty-one point four percent of revenue—and one amber alert color for Unknown at seven hundred ninety-six dollars and seventy-three cents so leadership spots the unmapped region immediately. Layer four is direct data labels and zero chartjunk: put values directly on each sorted horizontal bar, restore the category bar Y-axis to zero so Electronics and Office show their true one percent neck-and-neck tie with a Lie Factor of one point zero, and connect December to partial January with a dashed line and an explicit twelve-order partial-month note. Layer five is the audited source footer. In LibreOffice Calc 26.8.3.1, double-click the Y-axis, open Scale, and set Minimum to zero. In Microsoft Excel 365, open Format Axis, set Bounds Minimum to zero point zero, and link your action title directly to a formula cell using equals A1 in the formula bar."
+    },
+    {
+      "id": "s06",
+      "title": "DuckDB 2.0.1 LTS Parity & Automated Chart Audit",
+      "text": "An executive chart is only as honest as the query behind it. Let us switch back to our terminal and run sql slash l11_chart_data_audit.sql in DuckDB 2.0.1 LTS. Every plotted number appears in black and white: 246 orders, forty-five thousand ninety-five dollars and twenty-four cents grand total, twenty-five thousand three hundred eighty-six dollars and twenty-four cents gross margin, West leading at thirty-one point four four percent, the exact sixty point four Lie Factor on the thirteen-thousand-five-hundred-dollar truncated axis, and January flagged as PARTIAL_MTD spanning January third through January fourteenth. Next, we run python3 verify_lesson11.py. It checks our raw CSVs, verifies all five sheets of our LibreOffice Calc and Excel workbooks, confirms DuckDB parity to zero dollars and zero cents variance, and validates our mini-challenge dataset. All Lesson 11 checks pass."
+    },
+    {
+      "id": "s07",
+      "title": "Production Reality Check: Non-Zero Line Baselines & Accessibility",
+      "text": "Before we recap, here is a thirty-second production reality check. First, is a non-zero baseline ever acceptable? Never on a bar chart, because bar length encodes absolute magnitude from zero. On a line chart tracking a narrow-band metric—like a stock price or server latency moving between ninety-eight and one hundred one—zooming the Y-axis can be legitimate, provided you add an unmistakable axis-break callout. Second, roughly eight percent of men have red-green color vision deficiency, so always prefer colorblind-safe pairings like teal or blue with warm amber instead of red against green. Third, never hand-type chart numbers into slides—always reconcile your visual totals back to SQL so executive decks never drift from the database."
+    },
+    {
+      "id": "s08",
+      "title": "Recap Montage, Mini-Challenge, Cheat Sheet & Signoff",
+      "text": "Let us recap what you mastered today. You exposed three silent chart traps on HarborMart's 246 orders: a truncated Y-axis with a sixty point four Lie Factor, a distorted six-slice three-dimensional pie chart, and a fake minus seventy point one percent January cliff from a twelve-order partial batch. You rebuilt every view with our five-layer Executive Visual Hierarchy—action title, scope subtitle, pre-attentive color restraint, direct labels, and an audited source footer—and proved zero dollars and zero cents variance in DuckDB 2.0.1 LTS. Now put this into practice with the Support Tickets and CSAT Chart Audit mini-challenge in challenge slash README dot m d, where a ninety-percent truncated axis creates a one hundred ten point eight Lie Factor and a partial January batch fakes a minus seventy-three point five percent drop. Grab your one-page Lesson 11 Cheat Sheet PDF in the course resources. I will see you in the next lesson."
+    }
+  ]
+}

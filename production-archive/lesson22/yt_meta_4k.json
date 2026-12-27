@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 22: SQL Window Functions, RANK & ROW_NUMBER",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 6, Lesson 22 of Data Analysis 2027: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK) in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nUnlike GROUP BY, SQL window functions calculate category totals, revenue shares, and rankings without collapsing your 249 HarborMart orders ($45,095.24 control total). In this lesson, you will master OVER() and PARTITION BY, see exactly how ROW_NUMBER, RANK, and DENSE_RANK handle real revenue ties ($221.40 in Home Goods Store orders), avoid the WHERE-clause window error using a CTE, and build a deterministic Top-2 SKUs per Category leaderboard.\n\nWhat you will build:\n- OVER() and OVER(PARTITION BY category) keeping all 249 orders, $45,095.24, and 100.00% share intact\n- Side-by-side tie comparison: ROW_NUMBER (4, 5, 6) vs RANK (4, 4, 6 with gap) vs DENSE_RANK (4, 4, 5 no gap)\n- Top-2 SKUs per Category across all 5 categories using CTE + WHERE rn up to 2\n- DuckDB 2.0.1 LTS parity verification ($0.00 variance) and the #1 Category Leader mini-challenge\n\nChapters:\n00:00 Window Functions Without Collapsing a Single Row\n00:40 The Glass Scoreboard Analogy\n01:22 Live PG19: OVER() & PARTITION BY Preserve All 249 Orders\n02:14 Live PG19: ROW_NUMBER vs RANK vs DENSE_RANK on Real Ties\n03:06 Pause & Predict: Top-2 SKUs per Category (Why WHERE Fails)\n04:00 DuckDB 2.0.1 LTS Parity & Category Leader Mini-Challenge\n04:58 Production Reality Check: 4 Window Function Rules\n05:45 Recap & Next Up: Lesson 23 Running Totals & LAG/LEAD\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Want to master SQL window functions for real executive leaderboards, shares, and cohort rankings? Enroll in the full Data Analysis 2027 course for all PostgreSQL 19 and DuckDB 2.0.1 LTS labs, datasets, and cheat sheets: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "SQL",
+    "PostgreSQL 19",
+    "DuckDB",
+    "Data Analysis 2027",
+    "Window Functions",
+    "ROW_NUMBER",
+    "RANK",
+    "DENSE_RANK",
+    "OVER PARTITION BY",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

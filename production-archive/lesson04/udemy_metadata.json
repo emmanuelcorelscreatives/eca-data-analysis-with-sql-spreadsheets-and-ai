@@ -1,0 +1,9 @@
+{
+  "title": "Lesson 4: Data Privacy, Raw-vs-Working Folders & First End-to-End Check",
+  "free_preview": false,
+  "downloadable_resources": [
+    "Lesson_04_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson04.vtt",
+  "description": "Stage 1 Finale. Emmanuel Corels locks raw HarborMart customer exports read-only with SHA-256 checksums, masks emails, phones, addresses, and payment tokens before they enter working/, and runs verify_stage1_e2e.sh so PostgreSQL 19, DuckDB 2.0.1 LTS, and LibreOffice Calc agree on 1,000 orders and $212,471.00 with zero PII leaks. Includes the Stage 1 mini-challenge and Lesson_04_Cheat_Sheet.pdf."
+}

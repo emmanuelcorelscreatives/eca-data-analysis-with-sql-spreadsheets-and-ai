@@ -1,0 +1,217 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.700
+When a CFO asks for a monthly executive pack, they rarely want a single number.
+
+00:00:05.460 --> 00:00:08.320
+They want three answers that agree with each other down to the penny.
+
+00:00:09.340 --> 00:00:14.540
+How well we retain customers by acquisition cohort, how much gross margin each category
+
+00:00:14.540 --> 00:00:19.760
+actually earns after product costs and prove that the pack reconciles to the finance ledger
+
+00:00:19.760 --> 00:00:25.980
+with zero variants. Welcome back to Data Analysis 2027. I'm Emmanuel Corels,
+
+00:00:25.980 --> 00:00:32.260
+and in stage six, lesson 24, project two, we will build and validate a complete SQL
+
+00:00:32.260 --> 00:00:41.620
+executive analysis pack on Haber-Marts 249 orders, 110 customers, $45,095 and 24 cents net revenue,
+
+00:00:42.260 --> 00:00:51.780
+and $25,136 and 24 cents gross margin across PostgreSQL 19 and DOPDB 2.0.1 LTS.
+
+00:00:52.540 --> 00:00:57.240
+Before we touch SQL, picture an apartment building tracking tenant retention.
+
+00:00:58.200 --> 00:01:04.300
+Every tenant has one moving month, their cohort month. If a tenant walks through the front lobby
+
+00:01:04.300 --> 00:01:09.900
+three times in October, you still only have one tenant living in that apartment, not three.
+
+00:01:10.860 --> 00:01:15.800
+That is why cohort analysis must collapse raw transactions down to a clean monthly attendance
+
+00:01:15.800 --> 00:01:21.680
+roster, strictly one row per customer per month, before counting who came back one,
+
+00:01:22.020 --> 00:01:27.940
+two or three months later. Meanwhile, gross margin is your building's net rent minus upkeep,
+
+00:01:28.620 --> 00:01:33.940
+and your validation gate is the accountant's sign-off proving every room total adds back to
+
+00:01:33.940 --> 00:01:40.760
+the master ledger. Let's load our project two schema in PostgreSQL 19 and test our first trap.
+
+00:01:41.480 --> 00:01:46.360
+Remember, every exact copy pasteable query leaves in your lesson 24 cheat sheet,
+
+00:01:46.980 --> 00:01:52.940
+the cost repository, and the commands and explanations guide, so you can focus completely on why each
+
+00:01:52.940 --> 00:02:01.920
+clause works. Look at our setup summary, 249 orders, 110 distinct customers, $45,095,
+
+00:02:02.800 --> 00:02:12.720
+$19,959, $25,136, 24 gross margin. Now look at the month zero cohort trap right below it.
+
+00:02:13.280 --> 00:02:19.320
+In the first underscore MCTE, we find each customer's earliest order month using mean order month
+
+00:02:19.840 --> 00:02:25.280
+grouped by customer ID. Then we compare naive count of stack against count of distinct customer
+
+00:02:25.280 --> 00:02:30.740
+ID for each cohort's acquisition month. Because 28 repeat orders happened in October,
+
+00:02:31.480 --> 00:02:36.200
+naive count of stack claims 83 October customers when the true cohort size is 55,
+
+00:02:37.040 --> 00:02:44.320
+a 50.9% over count, November inflates from 32 to 41, and December inflates from 18 to 22.
+
+00:02:45.000 --> 00:02:49.680
+Choosing the right grain is step one. Now let's walk line by line through how our
+
+00:02:49.680 --> 00:02:53.400
+four step cohort retention query produces an exact retention matrix.
+
+00:02:54.340 --> 00:03:02.380
+Step one, the cost months select distinct customer ID and order month, deduplicating multiple same
+
+00:03:02.380 --> 00:03:08.200
+month orders down to one row per active customer month. At the same time, it converts the text
+
+00:03:08.200 --> 00:03:16.560
+month like 2026-10 into an integer month index, year times 12 plus month. So subtracting two
+
+00:03:16.560 --> 00:03:21.340
+months gives an exact integer offset even across a calendar year boundary from December
+
+00:03:21.340 --> 00:03:31.740
+2026 to January 2027. Step two, the first MCTE takes mean order month and mean YMIDX per customer
+
+00:03:31.740 --> 00:03:38.340
+to lock in each buyer's cohort month. Step three, cohort activity joins those two CTEs,
+
+00:03:38.340 --> 00:03:45.100
+subtracts cohort IDX from YMIDX to compute month offset zero, one, two, and three,
+
+00:03:45.360 --> 00:03:51.800
+and counts active customers. Finally, our outer select uses FIRST_VALUE of active customers
+
+00:03:51.800 --> 00:03:57.660
+over partitioned by cohort month order by month offset to fetch month zero's cohort size onto
+
+00:03:57.660 --> 00:04:03.920
+every row of that cohort and wraps the denominator in knowledge zero decline curve. October starts
+
+00:04:03.920 --> 00:04:11.980
+at 55 customers and retains 50.91% in month one and 36.36% in month two, while November
+
+00:04:11.980 --> 00:04:19.380
+retains exactly 50.00% in month one. Next, let's examine how the category profitability pack
+
+00:04:19.380 --> 00:04:26.880
+computes and reconciles gross margin without fanout. In our cat margin CTE, we join orders to
+
+00:04:26.880 --> 00:04:33.340
+products on SKU ID. Why is that joint safe? Because SKU ID is the primary key of products,
+
+00:04:33.820 --> 00:04:40.580
+making it a guaranteed many to one look up that preserves all 249 other rows. On each order,
+
+00:04:40.880 --> 00:04:46.000
+we recompute cost as units times products to unit cost and subtract that from net amount.
+
+00:04:46.800 --> 00:04:54.240
+Then in the outer select, we compute margin PCT as 100.0 times gross margin divided by
+
+00:04:54.240 --> 00:05:00.920
+knowledge net or F zero and share of margin PCT using some gross margin over some. So leadership
+
+00:05:00.920 --> 00:05:06.480
+sees both rate and dollar contribution side by side. Notice the inside executives love.
+
+00:05:07.080 --> 00:05:16.360
+Electronics generates the most gross margin dollars at $7,293.67 with a 52.57% margin rate,
+
+00:05:16.820 --> 00:05:22.940
+while home goods is our highest efficiency category at 67.84% margin. An overall
+
+00:05:22.940 --> 00:05:33.320
+Habomat ends $25,136.24 or 55.74%. Never hand an executive pack to leadership without an automated
+
+00:05:33.320 --> 00:05:43.240
+reconciliation query at the bottom. Look at query 4. Raw underscore CTRL reads $249,095.24
+
+00:05:43.240 --> 00:05:52.420
+revenue and $25,136.24 margin straight from the Raw orders table. Pack underscore margin computes
+
+00:05:52.420 --> 00:05:59.220
+the same totals after joining products. And cohort underscore CTRL verifies all 110 unique
+
+00:05:59.220 --> 00:06:04.340
+customers are accounted for. Cross joining those three one-row summaries computes rev
+
+00:06:04.340 --> 00:06:10.180
+van der Sko and margin van der Sko variants both $0 and prints pack underscore validated
+
+00:06:10.180 --> 00:06:18.320
+underscore okay. Right below that, our DuckDB 2.0.1 LTS parity script runs the exact same cohort
+
+00:06:18.320 --> 00:06:25.780
+retention and margin logic directly on the CSV files and reproduces 249 orders 110 customers
+
+00:06:25.780 --> 00:06:36.540
+50.91% October month one retention 45,095 and 24 cent revenue and $25,136 and 24 cent variants.
+
+00:06:37.400 --> 00:06:42.240
+And our project to start out to solution script splits profitability across B2B and consumer
+
+00:06:42.240 --> 00:06:47.940
+segments while using some underscore over underscore to prove both totals reconciled
+
+00:06:47.940 --> 00:06:54.920
+confirmed by verify underscore lesson 24.py. Before you close stage six, lock in four production
+
+00:06:54.920 --> 00:07:01.840
+rules for every executive SQL package ship. First, always deduplicate to one row per entity
+
+00:07:01.840 --> 00:07:08.020
+per period before counting cohorts or retention. So repeat activity never inflates month zero.
+
+00:07:08.820 --> 00:07:14.240
+Second, convert year month labels to an integer month index before subtracting offsets.
+
+00:07:15.080 --> 00:07:21.700
+So year rollovers from December to January never break. Third, recompute COGS and gross margin
+
+00:07:21.700 --> 00:07:27.820
+across verified many to one lookups and display both dollar margin and margin percentage. Fourth,
+
+00:07:28.200 --> 00:07:33.240
+embed an automated control total validation query that explicitly prints zero variants
+
+00:07:33.240 --> 00:07:39.680
+before anyone opens your slides. Congratulations. You just completed stage six and delivered project
+
+00:07:39.680 --> 00:07:47.320
+to a validated SQL executive analysis pack covering customer cohorts retention curves category
+
+00:07:47.320 --> 00:07:56.020
+and segment gross margin and zero variants reconciliation across PostgreSQL 19 and DuckDB 2.0 LTS. Grab your
+
+00:07:56.020 --> 00:08:03.000
+one page lesson 24 cheat sheet, run the project to starter and verify lesson 24.py from the cost
+
+00:08:03.000 --> 00:08:09.280
+repo. And I will see you in stage seven lesson 25, where we unlock fast local analytics on large
+
+00:08:09.280 --> 00:08:14.000
+CSV, JSON and parquet files with DuckDB 2.0 LTS.

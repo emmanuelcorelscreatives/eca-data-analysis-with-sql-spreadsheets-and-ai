@@ -1,0 +1,17 @@
+{
+  "title": "Dirty SQL Text Splits One Region Into Many Rows! (PostgreSQL 19 · 2027) #sql",
+  "visibility": "Public",
+  "playlist_id": "PLMKevHRgUiKQ",
+  "category": "Science & Technology",
+  "made_for_kids": false,
+  "paid_promotion": false,
+  "related_video": "Data Analysis 2027 — Lesson 16: Text Cleaning, Timestamps & DATE_TRUNC Buckets (PG19)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nHarborMart's raw feed turns six regions into nineteen labels. TRIM and INITCAP clean the text, mixed date formats become real dates, and DATE_TRUNC month buckets still reconcile to $45,095.24. Full Stage 4, Lesson 16 breakdown in Data Analysis 2027!\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\n#DataAnalysis2027 #PostgreSQL19 #SQL #DATE_TRUNC #Shorts",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL text cleaning",
+    "DATE_TRUNC",
+    "Shorts"
+  ]
+}

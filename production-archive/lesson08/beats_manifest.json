@@ -1,0 +1,107 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s01_badged.mp4",
+      "start": 0.0,
+      "end": 54.436,
+      "transition": "smoothleft",
+      "cue_phrase": "3 retired promo",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s02_badged.mp4",
+      "start": 54.436,
+      "end": 103.125,
+      "transition": "wipeleft",
+      "cue_phrase": "before we open",
+      "cue_time": 54.46
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s03_badged.mp4",
+      "start": 103.125,
+      "end": 178.355,
+      "transition": "slideleft",
+      "cue_phrase": "all of today's",
+      "cue_time": 103.125
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s04_badged.mp4",
+      "start": 178.355,
+      "end": 245.278,
+      "transition": "smoothright",
+      "cue_phrase": "now let's open",
+      "cue_time": 178.3
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s05_badged.mp4",
+      "start": 245.278,
+      "end": 385.787,
+      "transition": "wiperight",
+      "cue_phrase": "let's replace that",
+      "cue_time": 245.28
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s06_badged.mp4",
+      "start": 385.787,
+      "end": 479.903,
+      "transition": "circleopen",
+      "cue_phrase": "every grid spreadsheet",
+      "cue_time": 385.64
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/s07_badged.mp4",
+      "start": 479.903,
+      "end": 533.373,
+      "transition": "slideup",
+      "cue_phrase": "before we wrap",
+      "cue_time": 479.78
+    },
+    {
+      "id": "s08_m1",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/m1.mp4",
+      "start": 533.373,
+      "end": 547.053,
+      "transition": "wipetl",
+      "cue_phrase": "let's recap what",
+      "cue_time": 533.28
+    },
+    {
+      "id": "s08_m2",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/m2.mp4",
+      "start": 547.053,
+      "end": 560.733,
+      "transition": "radial"
+    },
+    {
+      "id": "s08_m3",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/m3.mp4",
+      "start": 560.733,
+      "end": 574.413,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "s08_m4",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/m4.mp4",
+      "start": 574.413,
+      "end": 588.093,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson08/scenes/prepped/outro_4k.mp4",
+      "start": 588.093,
+      "end": 592.616,
+      "transition": "fadeblack",
+      "cue_phrase": "i'm emmanuel correls",
+      "cue_time": 588.1
+    }
+  ],
+  "audio_duration": 592.616
+}

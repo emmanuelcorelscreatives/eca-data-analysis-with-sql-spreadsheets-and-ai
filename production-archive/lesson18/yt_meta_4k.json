@@ -1,0 +1,18 @@
+{
+  "title": "Data Analysis 2027 — Lesson 18: Business Ratios, Return Rates & Weighted Averages",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nData Analysis 2027 — Stage 5, Lesson 18: Business Ratios, Return Rates & Weighted Averages (Fixing Bad Denominators) in PostgreSQL 19 and DuckDB 2.0.1 LTS.\n\nIn this hands-on lab using the HarborMart dataset (249 orders, 246 paid orders, 21 returned orders, 427 units, $45,095.24 revenue, $25,136.24 gross margin), you learn why averaging ratios breaks executive KPIs and how to build trustworthy business ratios with the right numerator and denominator:\n\n- Ratio of sums vs. average of ratios: why AVG(order margin %) returns 44.38% when true weighted Gross Margin % is 55.74% (an 11.36 percentage point error), and why AVG(net_amount / units) returns $88.51 instead of the true weighted ASP of $105.61\n- Average of group averages trap: why averaging the 6 region margin percentages gives 52.94% instead of 55.74%\n- Integer division trap on return rates: why COUNT / COUNT returns 0 in PostgreSQL 19 and how 100.0 * fixes it\n- Fixing bad denominators: all-order return rate (8.43% over 249 orders) vs. paid-order return rate (8.54% over 246 paid orders), and protecting the zero-paid Direct channel with NULLIF\n- DuckDB 2.0.1 LTS parity verification (0.00% variance) and the category-level ratio mini-challenge\n\nResources and SQL scripts are included in the course materials (Stage 5, Lesson 18).\n\n#DataAnalysis #SQL #PostgreSQL #DuckDB #WeightedAverage #BusinessRatios #Analytics2027\n\nFull Data Analysis 2027 course:\nhttps://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "Data Analysis 2027",
+    "PostgreSQL 19",
+    "SQL Ratios",
+    "Weighted Average",
+    "Return Rate",
+    "NULLIF",
+    "DuckDB",
+    "Business Metrics",
+    "SQL Tutorial",
+    "Emmanuel Corels Academy"
+  ],
+  "visibility": "members",
+  "pinned_comment": "Averaging ratios quietly breaks KPIs: the true weighted margin is 55.74%, not 44.38%. Grab the PostgreSQL 19 ratio, return-rate, and weighted-average scripts, the DuckDB parity check, the category ratio mini-challenge, and the 1-page Lesson 18 Cheat Sheet PDF inside the full Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

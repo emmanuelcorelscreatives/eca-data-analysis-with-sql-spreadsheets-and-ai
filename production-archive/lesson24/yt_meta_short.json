@@ -1,0 +1,15 @@
+{
+  "title": "Stop Inflating SQL Cohort Retention! Fix Your Cohort Grain (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nCounting raw order rows inflates Month-0 cohorts by over 50 percent! Always deduplicate to (customer_id, order_month) first, compute retention with FIRST_VALUE(), and reconcile gross margin against control totals.\n\nFrom Stage 6, Lesson 24 (Project 2) of Data Analysis 2027 (PostgreSQL 19 & DuckDB 2.0.1 LTS).\n\n#sql #postgresql #duckdb #cohortanalysis #dataanalysis2027\n",
+  "tags": [
+    "SQL",
+    "PostgreSQL",
+    "DuckDB",
+    "Cohort Analysis",
+    "Retention",
+    "Data Analysis 2027",
+    "Shorts"
+  ],
+  "categoryId": "27",
+  "visibility": "public"
+}

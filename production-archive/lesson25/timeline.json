@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson25/audio/lesson25_master.wav",
+  "audio_dur": 500.7086,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson25/lesson25_4k.mp4",
+  "master": null,
+  "total_frames": 15021,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 500.7,
+      "frames": 15021
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 61.1,
+      "frame_start": 0,
+      "frame_end": 1833,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to stage"
+    },
+    {
+      "idx": 1,
+      "start": 61.1,
+      "end": 113.88,
+      "frame_start": 1833,
+      "frame_end": 3416,
+      "placed_start": 61.1,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "to understand why"
+    },
+    {
+      "idx": 2,
+      "start": 113.88,
+      "end": 180.02,
+      "frame_start": 3416,
+      "frame_end": 5401,
+      "placed_start": 113.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 180.02,
+      "end": 260.7,
+      "frame_start": 5401,
+      "frame_end": 7821,
+      "placed_start": 180.0333,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now let's walk"
+    },
+    {
+      "idx": 4,
+      "start": 260.7,
+      "end": 322.82,
+      "frame_start": 7821,
+      "frame_end": 9685,
+      "placed_start": 260.7,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "let's test columnar"
+    },
+    {
+      "idx": 5,
+      "start": 322.82,
+      "end": 408.58,
+      "frame_start": 9685,
+      "frame_end": 12257,
+      "placed_start": 322.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "now let's validate"
+    },
+    {
+      "idx": 6,
+      "start": 408.58,
+      "end": 456.64,
+      "frame_start": 12257,
+      "frame_end": 13699,
+      "placed_start": 408.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here are four"
+    },
+    {
+      "idx": 7,
+      "start": 456.64,
+      "end": 500.709,
+      "frame_start": 13699,
+      "frame_end": 15021,
+      "placed_start": 456.6333,
+      "clip_path": "/workspace/data-analysis-2027/lesson25/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap stage"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 13952,
+    "copied_frames": 1069
+  }
+}

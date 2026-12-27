@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 25: DuckDB 2.0 CSV, JSON & Parquet",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 7, Lesson 25 of Data Analysis 2027: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS.\n\nWhy does PostgreSQL require CREATE TABLE and COPY before you can run a single query, while DuckDB 2.0.1 LTS queries CSV, JSON, and Parquet files directly on disk in milliseconds? In this first lesson of Stage 7, we walk line by line through how read_csv, read_json, and read_parquet infer schemas, why CSV's default DOUBLE type risks financial rounding drift unless you override it with DECIMAL(10,2), how to query nested JSON structs like shipping_meta.carrier without ETL, why ZSTD Parquet shrinks 50,000 event rows from 4.8 MB to 92 KB (52x smaller) with columnar projection pushdown, and how to reconcile all three file formats against PostgreSQL 19 ($45,095.24 revenue / $25,136.24 margin, $0.00 variance).\n\nWhat you will build:\n- In-place SQL queries across raw CSV, NDJSON, and Parquet with zero database loading\n- Schema inspection with DESCRIBE and explicit types={'net_amount': 'DECIMAL(10,2)'} overrides\n- Nested JSON struct querying (shipping_meta.carrier, shipping_meta.expedited — 63 orders / $9,013.82)\n- 50,000-row CSV (4.8 MB) vs ZSTD Parquet (92 KB, 52x smaller) columnar storage benchmark\n- 4-way control-total parity across CSV, JSON, Parquet, and PostgreSQL 19 ($0.00 variance)\n\nChapters:\n00:00 Why DuckDB 2.0 Queries Files In Place With Zero ETL\n01:01 The Library Index vs Reading Every Page Analogy\n01:54 Live DuckDB: Type Inference Trap (CSV DOUBLE vs Parquet DECIMAL)\n03:00 Live DuckDB: 3-Format Control-Total Parity & Nested JSON Structs\n04:21 Live DuckDB: 50,000-Row CSV (4.8 MB) vs ZSTD Parquet (92 KB)\n05:23 Mini-Challenge Solution & PostgreSQL 19 Validation\n06:49 Production Reality Check: Four Local File Analytics Rules\n07:37 Recap & Next Up: Lesson 26 Bridging DuckDB & PostgreSQL 19\n\nFull Data Analysis 2027 course: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n",
+  "pinned_comment": "Want to analyze massive CSV, JSON, and Parquet files directly on your laptop with DuckDB 2.0 LTS and PostgreSQL 19? Enroll in the full Data Analysis 2027 course for all labs, datasets, and line-by-line guides: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/",
+  "tags": [
+    "DuckDB",
+    "DuckDB 2.0",
+    "Parquet",
+    "SQL",
+    "JSON SQL",
+    "CSV SQL",
+    "PostgreSQL 19",
+    "Data Analysis 2027",
+    "Columnar Storage",
+    "Emmanuel Corels Academy"
+  ],
+  "categoryId": "27",
+  "visibility": "members"
+}

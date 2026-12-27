@@ -1,0 +1,14 @@
+{
+  "course_id": "7410957",
+  "lesson": 3,
+  "section_title": "Stage 1: Analyst Mindset, Grain & Modern Workspace",
+  "lecture_title": "Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)",
+  "free_preview": false,
+  "video_file": "lesson03_4k.mp4",
+  "captions_vtt": "lesson03.vtt",
+  "downloadable_resources": [
+    "Lesson_03_Cheat_Sheet.pdf"
+  ],
+  "instructor": "Emmanuel Corels",
+  "description": "Set up one clean, predictable 2027 analysis workspace wiring PostgreSQL 19, DuckDB 2.0.1 LTS, and LibreOffice Calc or Google Sheets to a single folder layout (raw/, working/, sql/, outputs/). Reproduce three common first-day workspace errors on purpose, verify PostgreSQL 19 with a clean lesson03 schema and psqlrc settings, query raw CSV files directly in DuckDB with zero ETL, lock raw tabs read-only in LibreOffice Calc, and confirm all three tools agree on the HarborMart control total ($212,471.00) to the cent."
+}

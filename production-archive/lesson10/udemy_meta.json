@@ -1,0 +1,11 @@
+{
+  "title": "Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps",
+  "section": "Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1",
+  "free_preview": false,
+  "lecture": 10,
+  "downloadable_resources": [
+    "Lesson_10_Cheat_Sheet.pdf"
+  ],
+  "captions": "lesson10.vtt",
+  "description": "Stage 3, Lesson 10. Emmanuel Corels demonstrates the 3 silent Pivot Table traps on HarborMart's 234-order Q4 baseline ($40,495.24) and 246-order combined dataset ($45,095.24) in LibreOffice Calc 26.8.3.1 (with Excel 365 notes): stale cache range (-$4,600.00), hidden West filter (-$14,177.40), and text-typed numbers defaulting to Count. Builds a 4-point Pivot Audit Checklist ($0.00 variance), verifies cell-by-cell parity in DuckDB 2.0.1 LTS PIVOT via verify_lesson10.py, and includes the Warehouse Freight Pivot Audit mini-challenge and Lesson_10_Cheat_Sheet.pdf."
+}

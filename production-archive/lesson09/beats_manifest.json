@@ -1,0 +1,107 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s01_badged.mp4",
+      "start": 0.0,
+      "end": 44.513,
+      "transition": "smoothleft",
+      "cue_phrase": "zero formula errors",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s02_badged.mp4",
+      "start": 44.513,
+      "end": 91.585,
+      "transition": "wipeleft",
+      "cue_phrase": "before we touch",
+      "cue_time": 44.54
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s03_badged.mp4",
+      "start": 91.585,
+      "end": 151.771,
+      "transition": "slideleft",
+      "cue_phrase": "all data sets",
+      "cue_time": 91.64
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s04_badged.mp4",
+      "start": 151.771,
+      "end": 205.558,
+      "transition": "smoothright",
+      "cue_phrase": "let's open the",
+      "cue_time": 151.82
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s05_badged.mp4",
+      "start": 205.558,
+      "end": 368.88,
+      "transition": "wiperight",
+      "cue_phrase": "now let's open",
+      "cue_time": 205.58
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s06_badged.mp4",
+      "start": 368.88,
+      "end": 448.81,
+      "transition": "circleopen",
+      "cue_phrase": "spreadsheets are great",
+      "cue_time": 368.88
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/s07_badged.mp4",
+      "start": 448.81,
+      "end": 499.069,
+      "transition": "slideup",
+      "cue_phrase": "before we wrap",
+      "cue_time": 448.78
+    },
+    {
+      "id": "s08_m1",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/m1.mp4",
+      "start": 499.069,
+      "end": 513.189,
+      "transition": "wipetl",
+      "cue_phrase": "let's recap what",
+      "cue_time": 499.08
+    },
+    {
+      "id": "s08_m2",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/m2.mp4",
+      "start": 513.189,
+      "end": 527.309,
+      "transition": "radial"
+    },
+    {
+      "id": "s08_m3",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/m3.mp4",
+      "start": 527.309,
+      "end": 541.429,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "s08_m4",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/m4.mp4",
+      "start": 541.429,
+      "end": 555.549,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson09/scenes/prepped/outro_4k.mp4",
+      "start": 555.549,
+      "end": 558.289,
+      "transition": "fadeblack",
+      "cue_phrase": "corrells and i'll",
+      "cue_time": 555.5
+    }
+  ],
+  "audio_duration": 558.289
+}

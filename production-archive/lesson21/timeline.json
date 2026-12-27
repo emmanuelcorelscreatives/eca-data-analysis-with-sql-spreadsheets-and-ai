@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson21/audio/lesson21_master.wav",
+  "audio_dur": 409.5413,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson21/lesson21_4k.mp4",
+  "master": null,
+  "total_frames": 12286,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 409.5333,
+      "frames": 12286
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 42.2,
+      "frame_start": 0,
+      "frame_end": 1266,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to stage"
+    },
+    {
+      "idx": 1,
+      "start": 42.2,
+      "end": 79.66,
+      "frame_start": 1266,
+      "frame_end": 2390,
+      "placed_start": 42.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "think of a"
+    },
+    {
+      "idx": 2,
+      "start": 79.66,
+      "end": 152.47,
+      "frame_start": 2390,
+      "frame_end": 4574,
+      "placed_start": 79.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let's open our"
+    },
+    {
+      "idx": 3,
+      "start": 152.47,
+      "end": 194.76,
+      "frame_start": 4574,
+      "frame_end": 5843,
+      "placed_start": 152.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now watch failure"
+    },
+    {
+      "idx": 4,
+      "start": 194.76,
+      "end": 254.86,
+      "frame_start": 5843,
+      "frame_end": 7646,
+      "placed_start": 194.7667,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "pause and predict"
+    },
+    {
+      "idx": 5,
+      "start": 254.86,
+      "end": 325.0,
+      "frame_start": 7646,
+      "frame_end": 9750,
+      "placed_start": 254.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "let's confirm parity"
+    },
+    {
+      "idx": 6,
+      "start": 325.0,
+      "end": 367.0,
+      "frame_start": 9750,
+      "frame_end": 11010,
+      "placed_start": 325.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "here is your"
+    },
+    {
+      "idx": 7,
+      "start": 367.0,
+      "end": 409.541,
+      "frame_start": 11010,
+      "frame_end": 12286,
+      "placed_start": 367.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson21/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "to recap stage"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 11261,
+    "copied_frames": 1025
+  }
+}

@@ -1,0 +1,211 @@
+1
+00:00:00,000 --> 00:00:08,500
+In lesson 19, joining HarborMart's 249 orders to shipments blew revenue up from $45,095 and 24 cents
+
+2
+00:00:08,500 --> 00:00:22,780
+to $77,241.79 and joining to promotions inflated $16,854 to $29,259. Today we fix both traps for
+
+3
+00:00:22,780 --> 00:00:29,480
+good without hacky distinct bandages. Welcome back to Data Analysis 2027. I'm Emmanuel Corels
+
+4
+00:00:29,480 --> 00:00:36,220
+and in stage 5, lesson 20, the finale of stage 5, you will pre-aggregate child tables before joining
+
+5
+00:00:36,220 --> 00:00:43,680
+and build an automated control total reconciliation gate in PostgreSQL 19 and DuckDB. Picture a
+
+6
+00:00:43,680 --> 00:00:52,700
+finance binder with 249 order invoices. In the warehouse, 277 individual box receipts sit in a
+
+7
+00:00:52,700 --> 00:00:59,020
+separate tray. If you staple every box receipt directly to its invoice, multi-box orders get
+
+8
+00:00:59,020 --> 00:01:05,700
+counted twice or three times. The fix is simple. Before touching the finance binder, summarize the
+
+9
+00:01:05,700 --> 00:01:12,180
+warehouse tray onto one sticky note per order. Total boxes and total shipping costs. Now each
+
+10
+00:01:12,180 --> 00:01:18,540
+order invoice matches at most one sticky note. One to many becomes one to one and the same rule
+
+11
+00:01:18,540 --> 00:01:25,760
+turns many to many SKU promotions into one clean summary row per SKU. Let's open our live Postgres
+
+12
+00:01:25,760 --> 00:01:34,580
+SQL 19 terminal in the lesson 20 folder. First we run 01_setup_reconciliation_schema.sql.
+
+13
+00:01:35,420 --> 00:01:43,800
+It loads our exact HarborMart baseline. 249 orders totaling $45,095 and 24 cents.
+
+14
+00:01:44,240 --> 00:01:53,160
+277 shipment parcels totaling $2,818.00 in shipping costs and 6 SKU promotions.
+
+15
+00:01:53,860 --> 00:02:00,600
+Now watch fix one. Instead of joining raw shipments directly, we write a ship_per_order
+
+16
+00:02:00,600 --> 00:02:07,760
+CTE that groups shipments by order ID, computing parcel count and total shipping cost. When we
+
+17
+00:02:07,760 --> 00:02:16,020
+left join orders to ship_per_order, joined_rows is 249. Distinct orders is 249. Reconciled revenue
+
+18
+00:02:16,020 --> 00:02:26,380
+snaps back to $45,095 and 24 cents. Total parcels is 277. Total shipping cost is $2818 and
+
+19
+00:02:26,380 --> 00:02:33,120
+0 cents and rev variance is exactly 0 dollars and 0 cents. Now watch fix two for many to many
+
+20
+00:02:33,120 --> 00:02:38,480
+promotion trap. Remember from lesson 19 that two popular products carry two overlapping
+
+21
+00:02:38,480 --> 00:02:47,720
+promotions each which blew 94 promo orders up to 143 rows and inflated revenue from $16,854
+
+22
+00:02:48,640 --> 00:02:58,380
+and $29,259 and 29 cents. We solve it with a promo_per_sku CTE that groups SKU promotions
+
+23
+00:02:58,380 --> 00:03:06,740
+by SKU ID, counting promo count and collecting promo names with string_agg. Now SKU ID is strictly
+
+24
+00:03:06,740 --> 00:03:13,420
+unique on the right side. When we inner join orders to promo_per_sku, promo orders rows is 94,
+
+25
+00:03:14,280 --> 00:03:23,380
+distinct promo orders is 94, reconciled_promo_rev is $16,854 and 1 cent and promo rev variance is 0
+
+26
+00:03:24,120 --> 00:03:28,940
+Pause and predict before we run our executive channel report. We are about to
+
+27
+00:03:28,940 --> 00:03:35,540
+left join orders to three tables at the exact same time. Regions, ship_per_order and promo
+
+28
+00:03:35,540 --> 00:03:42,840
+pair SKU. Then group by channel. Will the sum of net revenue across all four channels inflate above
+
+29
+00:03:42,840 --> 00:03:51,740
+45,095 and 24 cents? Drop below it or reconcile to the exact penny. Let's run it. Every single
+
+30
+00:03:51,740 --> 00:04:04,760
+channel reconciles cleanly. Online is $17,823.76 across 132 orders, B2B direct is $16,221.03
+
+31
+00:04:05,580 --> 00:04:15,220
+across 27 orders, store is $11,050.45 across 89 orders and direct is $0 for one sample order.
+
+32
+00:04:15,940 --> 00:04:22,600
+Our automated reconciliation query confirms baseline orders, 249, joined orders, 249,
+
+33
+00:04:23,560 --> 00:04:33,020
+rev variance 0.00 and status RECONCILED_OK. let's verify cross engine parity in DuckDB 2.0.1 LTS.
+
+34
+00:04:33,780 --> 00:04:40,380
+Running 03_duckdb_parity_check.sql executes the exact
+
+35
+00:04:40,380 --> 00:04:50,680
+same pre aggregated CTEs directly over our CSV files and returns 249 orders. $45,095 and 24 cents
+
+36
+00:04:50,680 --> 00:05:01,740
+277 parcels, $2,818 shipping, 94 promo eligible orders and $0 variance. Now here is your lesson 20
+
+37
+00:05:01,740 --> 00:05:07,660
+mini challenge. Pre aggregate both shipments and promotions, left join orders and regions and
+
+38
+00:05:07,660 --> 00:05:13,540
+build a reconciled report by region_manager using COALESCE for Unassigned. Running
+
+39
+00:05:13,540 --> 00:05:22,140
+solution challenge_solution.sql shows all six managers Maya Lin at $14,177.40
+
+40
+00:05:22,860 --> 00:05:33,500
+down to Unassigned at $796.73, summing to 249 orders and $45,095 and 24 cents and verify
+
+41
+00:05:33,500 --> 00:05:40,500
+lesson 20 dot py confirms every check passes. Here is your 30-second production reality check for
+
+42
+00:05:40,500 --> 00:05:47,080
+multi table SQL reporting. First, never fix a join fan-out by slapping distinct onto a broken
+
+43
+00:05:47,080 --> 00:05:53,160
+query. Distinct hides duplicate keys and still corrupts identical order amounts. Second,
+
+44
+00:05:53,660 --> 00:05:59,380
+collapse every many-row child table to one row per join key inside a CTE before joining to your
+
+45
+00:05:59,380 --> 00:06:05,420
+fact table. Third, always attach a reconciliation query comparing joined row counts and summed
+
+46
+00:06:05,420 --> 00:06:10,800
+revenue and shipping back to your raw table control totals with $0 tolerance. Fourth,
+
+47
+00:06:11,260 --> 00:06:17,100
+if any variance is nonzero, fail the report before it ever reaches a dashboard. This wraps up stage
+
+48
+00:06:17,100 --> 00:06:24,780
+five. You now control SQL grain ratios, joins and reconciliation. To recap stage five lesson 20,
+
+49
+00:06:24,780 --> 00:06:32,120
+you collapse 277 shipment parcels into ship_per_order and promo_per_sku, joined four HarborMart tables cleanly
+
+50
+00:06:32,120 --> 00:06:40,420
+at order grain and automated a reconciled control total check across PostgreSQL 19 and DuckDB 2.0.1
+
+51
+00:06:40,420 --> 00:06:46,840
+LTS with $0 variance. Download the one page lesson 20 cheat sheet from the course resources,
+
+52
+00:06:47,800 --> 00:06:53,500
+run the region manager mini challenge and I will see you in stage six lesson 21 for common table
+
+53
+00:06:53,500 --> 00:06:58,220
+expressions exists union all and reusable SQL views.

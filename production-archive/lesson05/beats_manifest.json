@@ -1,0 +1,106 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s01_badged.mp4",
+      "start": 0.0,
+      "end": 52.506,
+      "transition": "smoothleft",
+      "cue_phrase": "a habromat analyst",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s02_badged.mp4",
+      "start": 52.506,
+      "end": 116.219,
+      "transition": "wipeleft",
+      "cue_phrase": "think of a",
+      "cue_time": 52.506
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s03_badged.mp4",
+      "start": 116.219,
+      "end": 189.205,
+      "transition": "slideleft",
+      "cue_phrase": "here is where",
+      "cue_time": 116.219
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s04_badged.mp4",
+      "start": 189.205,
+      "end": 279.484,
+      "transition": "smoothright",
+      "cue_phrase": "let's start with",
+      "cue_time": 189.205
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s05_badged.mp4",
+      "start": 279.484,
+      "end": 379.037,
+      "transition": "wiperight",
+      "cue_phrase": "now let's fix",
+      "cue_time": 279.484
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s06_badged.mp4",
+      "start": 379.037,
+      "end": 460.016,
+      "transition": "circleopen",
+      "cue_phrase": "now filtering with",
+      "cue_time": 379.037
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/s07_badged.mp4",
+      "start": 460.016,
+      "end": 506.436,
+      "transition": "slideup",
+      "cue_phrase": "now for a",
+      "cue_time": 460.016
+    },
+    {
+      "id": "recap_1",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/recap_1.mp4",
+      "start": 506.436,
+      "end": 517.136,
+      "transition": "radial",
+      "cue_phrase": "let's recap stage",
+      "cue_time": 506.436
+    },
+    {
+      "id": "recap_2",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/recap_2.mp4",
+      "start": 517.136,
+      "end": 527.836,
+      "transition": "smoothleft"
+    },
+    {
+      "id": "recap_3",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/recap_3.mp4",
+      "start": 527.836,
+      "end": 538.536,
+      "transition": "wipeleft"
+    },
+    {
+      "id": "recap_4",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/recap_4.mp4",
+      "start": 538.536,
+      "end": 549.236,
+      "transition": "slideleft"
+    },
+    {
+      "id": "outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson05/scenes/outro_clip.mp4",
+      "start": 549.236,
+      "end": 557.976,
+      "transition": "fadeblack",
+      "cue_phrase": "i'm emmanuel",
+      "cue_time": 549.216
+    }
+  ]
+}
