@@ -1,0 +1,4 @@
+-- Mini-Challenge: Reporting Period Buckets by Quarter
+-- After cleaning, bucket HarborMart orders with DATE_TRUNC('quarter', order_date)
+-- and label each bucket with EXTRACT(YEAR) and EXTRACT(QUARTER).
+-- Expected: 2026 Q4 = 234 orders / $40,495.24; 2027 Q1 = 15 orders / $4,600.00.
