@@ -1,0 +1,53 @@
+{
+  "period_label": "Q1 2027",
+  "date_min": "2027-01-01",
+  "date_max": "2027-03-31",
+  "total_orders": 180,
+  "total_revenue": 59750.85,
+  "total_margin": 28227.75,
+  "overall_margin_pct": 47.24,
+  "top_region": "West",
+  "by_region": {
+    "West": {
+      "orders": 59,
+      "net_revenue": 23516.78,
+      "gross_margin": 11121.31,
+      "margin_pct": 47.29
+    },
+    "East": {
+      "orders": 57,
+      "net_revenue": 21448.21,
+      "gross_margin": 10037.81,
+      "margin_pct": 46.8
+    },
+    "North": {
+      "orders": 35,
+      "net_revenue": 7981.71,
+      "gross_margin": 3792.01,
+      "margin_pct": 47.51
+    },
+    "South": {
+      "orders": 29,
+      "net_revenue": 6804.15,
+      "gross_margin": 3276.62,
+      "margin_pct": 48.16
+    }
+  },
+  "by_channel": {
+    "Store": {
+      "orders": 56,
+      "net_revenue": 20857.06,
+      "margin_pct": 47.63
+    },
+    "Web": {
+      "orders": 67,
+      "net_revenue": 20030.09,
+      "margin_pct": 46.94
+    },
+    "Mobile": {
+      "orders": 57,
+      "net_revenue": 18863.7,
+      "margin_pct": 47.13
+    }
+  }
+}
