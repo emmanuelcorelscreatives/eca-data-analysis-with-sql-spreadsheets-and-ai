@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-26 (Stages 1-6 + Stage 7 Lessons 25-26). Lessons 27-40 (Stages 7-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-27 (Stages 1-6 + Stage 7 Lessons 25-27). Lessons 28-40 (Stages 7-10) will be appended as they are built.
 
 ## Contents
 
@@ -45,7 +45,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
 - Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment (Lessons 25-28)
   - Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS
   - Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)
-- [Lessons 27-40 (coming as they are built)](#lessons-27-40-coming-as-they-are-built)
+  - Lesson 27: Distributions, Mean vs Median, Segmentation & Simpson's Paradox
+- [Lessons 28-40 (coming as they are built)](#lessons-28-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -141,7 +142,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-26 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-27 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -5145,9 +5146,231 @@ FROM orders;
 - **Cross-engine join:** `FROM pg.lesson26.orders o LEFT JOIN read_csv('raw/harbormart_regions_l26.csv', header=true) r ON r.region = o.region` joins a live PostgreSQL 19 table to a local CSV file in a single query with zero database upload.
 - **Bidirectional write-back & 3-way parity:** attaching PG19 read-write lets DuckDB aggregate `orders_from_pg.parquet` and run `INSERT INTO pg.lesson26.channel_region_mart` plus `COPY ... TO 'exports/channel_region_mart.parquet'`. The 3-way `UNION ALL` proves PG19 Raw, PG19 Mart, and Local Parquet all equal **249** orders, **45,095.24** net revenue, and **25,136.24** gross margin (**0.00** variance).
 
-## Lessons 27-40 (coming as they are built)
+## Lesson 27: Distributions, Mean vs Median, Segmentation & Simpson's Paradox
 
-This guide grows with the course. Lessons 27-40 (Stage 7 Lessons 27-28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Folder: `stages/stage-07/lesson-27/`
+
+### Commands
+
+```bash
+cd stages/stage-07/lesson-27
+duckdb -no-agent -c ".read sql/01_distributions_mean_vs_median.sql"
+duckdb -no-agent -c ".read sql/02_segmentation_and_outliers.sql"
+duckdb -no-agent -c ".read sql/03_simpsons_paradox_checkout.sql"
+duckdb -no-agent -c ".read solution/challenge_solution.sql"
+python3 verify_lesson27.py
+```
+
+Expected: 300 orders, mean **253.74** vs median **70.50** (**3.60x** skew), IQR **27.93**. Consumer segment mean **69.58** vs median **69.40** (**1.00x**). Tukey IQR upper fence **127.62**. Checkout A/B: naive New_Checkout **25.0%** vs Old_Checkout **35.0%** (**-10.00 pp**), but **+5.00 pp** on both Desktop and Mobile; mix-adjusted **32.5%** vs **27.5%** (**+5.00 pp**).
+
+### Distributions, mean vs median and buckets (`sql/01_distributions_mean_vs_median.sql`)
+
+```sql
+-- Lesson 27, Script 1: Distributions, Mean vs Median & Quantiles in DuckDB 2.0 LTS
+-- Why a single headline average hides right-skewed whale orders.
+
+.mode box
+
+-- 1. Overall headline summary: Mean vs Median, Quartiles (P25/P75), IQR, and Tail (P90/P95/P99)
+SELECT
+    COUNT(*)                                                                AS order_count,
+    ROUND(AVG(order_value), 2)                                              AS mean_order,
+    ROUND(MEDIAN(order_value), 2)                                           AS median_order,
+    ROUND(AVG(order_value) / MEDIAN(order_value), 2)                        AS mean_to_median_ratio,
+    ROUND(QUANTILE_CONT(order_value, 0.25), 2)                              AS p25,
+    ROUND(QUANTILE_CONT(order_value, 0.75), 2)                              AS p75,
+    ROUND(QUANTILE_CONT(order_value, 0.75) - QUANTILE_CONT(order_value, 0.25), 2) AS iqr,
+    ROUND(QUANTILE_CONT(order_value, 0.90), 2)                              AS p90,
+    ROUND(QUANTILE_CONT(order_value, 0.95), 2)                              AS p95,
+    ROUND(MAX(order_value), 2)                                              AS max_order
+FROM read_csv('raw/harbormart_orders_l27.csv', header = true);
+
+-- 2. Distribution buckets: see where actual orders live vs where the dollars live
+WITH bucketed AS (
+    SELECT
+        CASE
+            WHEN order_value < 50   THEN '1. Under $50'
+            WHEN order_value < 100  THEN '2. $50 to $99.99'
+            WHEN order_value < 200  THEN '3. $100 to $199.99'
+            WHEN order_value < 1000 THEN '4. $200 to $999.99'
+            ELSE                         '5. $1,000+ (Whales)'
+        END AS value_bucket,
+        order_value
+    FROM read_csv('raw/harbormart_orders_l27.csv', header = true)
+)
+SELECT
+    value_bucket,
+    COUNT(*)                                                                AS orders,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2)                      AS order_share_pct,
+    ROUND(SUM(order_value), 2)                                              AS total_revenue,
+    ROUND(100.0 * SUM(order_value) / SUM(SUM(order_value)) OVER (), 2)      AS revenue_share_pct
+FROM bucketed
+GROUP BY value_bucket
+ORDER BY value_bucket;
+```
+
+### Segmentation and Tukey IQR outlier fence (`sql/02_segmentation_and_outliers.sql`)
+
+```sql
+-- Lesson 27, Script 2: Segmentation & IQR Outlier Fencing in DuckDB 2.0 LTS
+-- Separating Consumer retail orders from Enterprise B2B whales restores trustworthy averages.
+
+.mode box
+
+-- 1. Segment by customer_segment: watch the Mean/Median ratio drop back to ~1.00
+SELECT
+    customer_segment,
+    COUNT(*)                                                                AS order_count,
+    ROUND(AVG(order_value), 2)                                              AS mean_order,
+    ROUND(MEDIAN(order_value), 2)                                           AS median_order,
+    ROUND(AVG(order_value) / MEDIAN(order_value), 2)                        AS mean_to_median_ratio,
+    ROUND(QUANTILE_CONT(order_value, 0.25), 2)                              AS p25,
+    ROUND(QUANTILE_CONT(order_value, 0.75), 2)                              AS p75,
+    ROUND(SUM(order_value), 2)                                              AS segment_revenue
+FROM read_csv('raw/harbormart_orders_l27.csv', header = true)
+GROUP BY customer_segment
+ORDER BY mean_order;
+
+-- 2. Tukey IQR upper fence (Q3 + 1.5 * IQR): identify statistical outliers automatically
+WITH stats AS (
+    SELECT
+        QUANTILE_CONT(order_value, 0.25) AS q1,
+        QUANTILE_CONT(order_value, 0.75) AS q3,
+        QUANTILE_CONT(order_value, 0.75) - QUANTILE_CONT(order_value, 0.25) AS iqr
+    FROM read_csv('raw/harbormart_orders_l27.csv', header = true)
+),
+flagged AS (
+    SELECT
+        o.*,
+        ROUND(s.q3 + 1.5 * s.iqr, 2) AS upper_fence,
+        CASE WHEN o.order_value > s.q3 + 1.5 * s.iqr THEN 'OUTLIER' ELSE 'CORE' END AS fence_status
+    FROM read_csv('raw/harbormart_orders_l27.csv', header = true) o
+    CROSS JOIN stats s
+)
+SELECT
+    fence_status,
+    COUNT(*)                           AS order_count,
+    MAX(upper_fence)                   AS iqr_upper_fence,
+    ROUND(MIN(order_value), 2)         AS min_value,
+    ROUND(AVG(order_value), 2)         AS mean_value,
+    ROUND(MEDIAN(order_value), 2)      AS median_value,
+    ROUND(MAX(order_value), 2)         AS max_value
+FROM flagged
+GROUP BY fence_status
+ORDER BY fence_status;
+```
+
+### Simpson's Paradox and mix-adjusted conversion (`sql/03_simpsons_paradox_checkout.sql`)
+
+```sql
+-- Lesson 27, Script 3: Simpson's Paradox & Mix-Adjusted Conversion in DuckDB 2.0 LTS
+-- How an imbalanced traffic mix reverses a genuine +5.00 pp win into a fake -10.00 pp loss.
+
+.mode box
+
+-- 1. NAIVE AGGREGATE (NO SEGMENTATION): looks like New_Checkout loses by -10.00 pp!
+SELECT
+    variant,
+    COUNT(*)                                       AS sessions,
+    SUM(converted)                                 AS conversions,
+    ROUND(100.0 * SUM(converted) / COUNT(*), 2)    AS conversion_rate_pct
+FROM read_csv('raw/harbormart_checkout_ab_l27.csv', header = true)
+GROUP BY variant
+ORDER BY variant DESC;
+
+-- 2. SEGMENTED BY DEVICE: New_Checkout actually WINS by +5.00 pp on BOTH Desktop AND Mobile!
+WITH seg AS (
+    SELECT
+        device_segment,
+        variant,
+        COUNT(*)                                    AS sessions,
+        SUM(converted)                              AS conversions,
+        ROUND(100.0 * SUM(converted) / COUNT(*), 2) AS conversion_rate_pct
+    FROM read_csv('raw/harbormart_checkout_ab_l27.csv', header = true)
+    GROUP BY device_segment, variant
+)
+SELECT
+    device_segment,
+    variant,
+    sessions,
+    ROUND(100.0 * sessions / SUM(sessions) OVER (PARTITION BY variant), 2) AS variant_mix_pct,
+    conversions,
+    conversion_rate_pct
+FROM seg
+ORDER BY device_segment, variant DESC;
+
+-- 3. MIX-ADJUSTED (STRATIFIED) RATE: weight both variants by the combined 50/50 device share
+WITH device_weights AS (
+    SELECT
+        device_segment,
+        COUNT(*) * 1.0 / SUM(COUNT(*)) OVER () AS combined_weight
+    FROM read_csv('raw/harbormart_checkout_ab_l27.csv', header = true)
+    GROUP BY device_segment
+),
+seg_rates AS (
+    SELECT
+        variant,
+        device_segment,
+        AVG(converted) AS seg_rate
+    FROM read_csv('raw/harbormart_checkout_ab_l27.csv', header = true)
+    GROUP BY variant, device_segment
+)
+SELECT
+    r.variant,
+    ROUND(100.0 * SUM(r.seg_rate * w.combined_weight), 2) AS mix_adjusted_rate_pct
+FROM seg_rates r
+JOIN device_weights w ON w.device_segment = r.device_segment
+GROUP BY r.variant
+ORDER BY r.variant DESC;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 27 Mini-Challenge Solution: Channel Skew Audit & Traffic-Mix Proof
+.mode box
+
+-- Part A: Which sales channels are distorted by Enterprise whale orders?
+SELECT
+    channel,
+    COUNT(*)                                                                AS order_count,
+    ROUND(AVG(order_value), 2)                                              AS mean_order,
+    ROUND(MEDIAN(order_value), 2)                                           AS median_order,
+    ROUND(AVG(order_value) / MEDIAN(order_value), 2)                        AS mean_to_median_ratio,
+    ROUND(QUANTILE_CONT(order_value, 0.90), 2)                              AS p90_order,
+    ROUND(QUANTILE_CONT(order_value, 0.75) - QUANTILE_CONT(order_value, 0.25), 2) AS iqr,
+    CASE
+        WHEN AVG(order_value) / MEDIAN(order_value) > 1.50 THEN 'WHALE_SKEWED'
+        ELSE 'BALANCED'
+    END                                                                     AS skew_flag
+FROM read_csv('raw/harbormart_orders_l27.csv', header = true)
+GROUP BY channel
+ORDER BY mean_to_median_ratio DESC;
+
+-- Part B: Exact device-mix imbalance driving Simpson's Paradox
+SELECT
+    variant,
+    SUM(CASE WHEN device_segment = 'Desktop' THEN 1 ELSE 0 END) AS desktop_sessions,
+    SUM(CASE WHEN device_segment = 'Mobile'  THEN 1 ELSE 0 END) AS mobile_sessions,
+    ROUND(100.0 * SUM(CASE WHEN device_segment = 'Mobile' THEN 1 ELSE 0 END) / COUNT(*), 2) AS mobile_share_pct
+FROM read_csv('raw/harbormart_checkout_ab_l27.csv', header = true)
+GROUP BY variant
+ORDER BY variant DESC;
+```
+
+### How it works, line by line
+
+- **Why the mean misleads:** `AVG(order_value)` sums every order and divides by the row count, so it is a balance point. Fifteen Enterprise whale orders (5.0% of the 300 orders, **73.95%** of revenue) pull that balance point to **253.74**, while `MEDIAN(order_value)` sorts the orders and returns the middle value, **70.50**. The diagnostic `AVG(order_value) / MEDIAN(order_value)` is **3.60**; a ratio well above 1.5 signals right-skew.
+- **Quartiles and IQR:** `QUANTILE_CONT(order_value, 0.25)` and `QUANTILE_CONT(order_value, 0.75)` return **57.79** and **85.72**. Subtracting them gives the interquartile range, **27.93**, the middle half of orders. `QUANTILE_CONT(..., 0.90)` and `0.95` describe the tail without letting it dominate the headline.
+- **Bucket shares:** the `CASE` expression labels value bands, and `SUM(COUNT(*)) OVER ()` plus `SUM(SUM(order_value)) OVER ()` turn each band into an order share and a revenue share, so you can see that the whale band is small in count and dominant in dollars.
+- **Segment first:** `GROUP BY customer_segment` separates the two populations. Consumer (285 orders) has mean **69.58** and median **69.40** (ratio **1.00**). Enterprise (15 orders) has mean **3,752.90** and median **3,480.50** (ratio **1.08**). Do not delete the whales: they are real revenue.
+- **Tukey fence:** the `stats` CTE computes Q1, Q3 and IQR once. `CROSS JOIN stats` attaches that one summary row to every order, and `order_value > q3 + 1.5 * iqr` flags values above **127.62**. That isolates 16 outliers (all 15 whales plus one large retail basket) and leaves 284 core orders.
+- **Simpson's Paradox:** the naive `GROUP BY variant` shows New_Checkout at **25.0%** versus Old_Checkout at **35.0%**. Grouping by `device_segment, variant` reverses the story: New_Checkout wins by **+5.00 pp** on Desktop (**45.0%** vs **40.0%**) and by **+5.00 pp** on Mobile (**20.0%** vs **15.0%**). `SUM(sessions) OVER (PARTITION BY variant)` exposes the confounder: Old_Checkout is 80% Desktop, New_Checkout is 80% Mobile.
+- **Mix-adjusted rate:** `device_weights` computes each device's share of all sessions (50/50). `seg_rates` computes each variant's rate inside each device. `SUM(seg_rate * combined_weight)` puts both variants on the same mix: Old_Checkout **27.5%**, New_Checkout **32.5%**, recovering the true **+5.00 pp** lift.
+
+## Lessons 28-40 (coming as they are built)
+
+This guide grows with the course. Lessons 28-40 (Stage 7 Lesson 28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
