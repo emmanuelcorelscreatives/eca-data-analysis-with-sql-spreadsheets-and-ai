@@ -1,0 +1,20 @@
+REVIEWED EXCEL-ONLY CODE - NOT EXECUTED ON THIS LAB MACHINE (Excel is not installed here).
+The equivalent reload logic is verified for real with pandas + openpyxl + LibreOffice headless
+in scripts/refresh_workbook.py.
+
+Excel for Microsoft 365: IMPORTCSV returns the CSV as a dynamic array that spills into the sheet.
+Syntax (Microsoft Support, "IMPORTCSV function"):
+    =IMPORTCSV(path, [skip_rows], [take_rows], [locale])
+
+Put this in cell A1 of a sheet named import_csv:
+
+    =IMPORTCSV("exports/harbormart_orders_clean_pg.csv", , , "en-US")
+
+Why each argument is there:
+  path    the clean export written by sql/02_clean_export_postgres.sql (UTF-8, comma-delimited).
+  skip_rows / take_rows left empty: keep the header row and every order.
+  locale  "en-US" pins the decimal point and ISO date parsing, so a colleague whose
+          computer uses a comma decimal locale reads 1125.80 as one thousand..., not as text.
+
+Refresh: import functions do not refresh by themselves. Use Data > Refresh All, then read
+the Refresh check cell on the summary sheet (it must say PASS).
