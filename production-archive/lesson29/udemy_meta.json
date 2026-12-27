@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 29: Schema-Aware Prompting & Privacy-First Local AI (2027)",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "description": "Kick off Stage 8 with a privacy-first AI SQL workflow: extract schema-only DDL in DuckDB 2.0 LTS, redact and pseudonymize customer PII in Python with $0.00 control-total variance, enforce an automated PII leak gate before any model call, run a live schema-aware SQL prompt, and verify the returned query against a known-answer golden baseline."
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 29: Schema-Aware Prompting & Local SQL AI",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nStage 8 Opener (Lesson 29) of Data Analysis 2027: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction).\n\nPasting raw customer CSVs into a cloud chatbot is one of the fastest ways to leak PII—and vague prompts without exact column types still produce broken SQL. In this hands-on lesson, we build a complete privacy-first AI analytics workflow that works identically with local Ollama models, Copilot Edit Mode, or zero-retention OpenAI-compatible endpoints.\n\nWhat you will build and verify live:\n- Why pasting raw HarborMart rows leaks 250 emails, 250 phone numbers, and 250 street addresses—and how DESCRIBE + non-PII domain summaries give an AI model exact schema context with ZERO customer rows\n- How to write a deterministic salted SHA-256 PII redaction script in Python that drops direct identifiers while keeping 100% control-total parity (250 orders, 40 distinct customers, $53,322.25 revenue, $25,221.84 margin, $0.00 variance)\n- How to enforce a regex PII leak scanner BEFORE any prompt reaches a model\n- How to run a real schema-aware SQL prompt, execute the AI's returned DuckDB 2.0 LTS query locally, and verify it row-for-row against a known-answer golden baseline ($0.00 variance across all 4 regions)\n\nAll copy-pasteable commands, Python scripts, SQL files, and Lesson_29_Cheat_Sheet.pdf are included in the course companion materials.\n\n#dataanalysis #sqlai #duckdb #privacyfirst #ollama #copilot #dataanalytics2027",
+  "tags": [
+    "data analysis 2027",
+    "schema aware prompting",
+    "privacy first ai",
+    "local sql ai",
+    "pii redaction",
+    "duckdb",
+    "ollama",
+    "copilot edit mode",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "pinned_comment": "Do you redact PII and send schema-only DDL before asking an AI to write SQL—or have you seen teammates paste raw spreadsheets into chatbots? Share your workflow or Lesson 29 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, dataset, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

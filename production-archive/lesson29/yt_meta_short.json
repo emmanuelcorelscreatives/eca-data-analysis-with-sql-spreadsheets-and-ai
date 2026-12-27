@@ -1,0 +1,14 @@
+{
+  "title": "Stop Pasting Raw CSVs Into AI! Schema-Only SQL Prompting (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nNever paste raw customer rows into an AI chatbot! Extract schema-only DDL with DuckDB DESCRIBE, hash customer IDs with SHA-256, run a pre-flight PII leak scanner, and reconcile the AI's SQL to $0.00 variance.\n\nFrom Stage 8, Lesson 29 of Data Analysis 2027: Schema-Aware Prompting & Privacy-First Local AI Workflows.\n\n#dataanalysis #sql #duckdb #ai #privacy #pii #shorts",
+  "tags": [
+    "pii redaction",
+    "schema aware prompting",
+    "duckdb",
+    "sql ai",
+    "data analysis 2027",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}

@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 56.16,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to stage",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s02_prep.mp4",
+      "start": 56.16,
+      "end": 120.3,
+      "transition": "wipeleft",
+      "cue_phrase": "think about what",
+      "cue_time": 56.16
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s03_prep.mp4",
+      "start": 120.3,
+      "end": 193.84,
+      "transition": "slideleft",
+      "cue_phrase": "let us open",
+      "cue_time": 120.3
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s04_prep.mp4",
+      "start": 193.84,
+      "end": 292.1,
+      "transition": "smoothright",
+      "cue_phrase": "what when you",
+      "cue_time": 193.84
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s05_prep.mp4",
+      "start": 292.1,
+      "end": 401.22,
+      "transition": "wiperight",
+      "cue_phrase": "now let us",
+      "cue_time": 292.1
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s06_prep.mp4",
+      "start": 401.22,
+      "end": 465.28,
+      "transition": "circleopen",
+      "cue_phrase": "now try the",
+      "cue_time": 401.22
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s07_prep.mp4",
+      "start": 465.28,
+      "end": 517.34,
+      "transition": "slideup",
+      "cue_phrase": "lock in these",
+      "cue_time": 465.28
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/outro_4k.mp4",
+      "start": 517.34,
+      "end": 537.176,
+      "transition": "fadeblack",
+      "cue_phrase": "thank you for",
+      "cue_time": 517.34
+    }
+  ],
+  "audio_duration": 537.176
+}

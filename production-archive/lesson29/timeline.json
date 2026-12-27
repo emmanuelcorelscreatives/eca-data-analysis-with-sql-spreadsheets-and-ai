@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson29/audio/lesson29_master.wav",
+  "audio_dur": 537.1756,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson29/lesson29_4k.mp4",
+  "master": null,
+  "total_frames": 16115,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 537.1667,
+      "frames": 16115
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 56.16,
+      "frame_start": 0,
+      "frame_end": 1685,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to stage"
+    },
+    {
+      "idx": 1,
+      "start": 56.16,
+      "end": 120.3,
+      "frame_start": 1685,
+      "frame_end": 3609,
+      "placed_start": 56.1667,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "think about what"
+    },
+    {
+      "idx": 2,
+      "start": 120.3,
+      "end": 193.84,
+      "frame_start": 3609,
+      "frame_end": 5815,
+      "placed_start": 120.3,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us open"
+    },
+    {
+      "idx": 3,
+      "start": 193.84,
+      "end": 292.1,
+      "frame_start": 5815,
+      "frame_end": 8763,
+      "placed_start": 193.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "what when you"
+    },
+    {
+      "idx": 4,
+      "start": 292.1,
+      "end": 401.22,
+      "frame_start": 8763,
+      "frame_end": 12037,
+      "placed_start": 292.1,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 5,
+      "start": 401.22,
+      "end": 465.28,
+      "frame_start": 12037,
+      "frame_end": 13958,
+      "placed_start": 401.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "now try the"
+    },
+    {
+      "idx": 6,
+      "start": 465.28,
+      "end": 517.34,
+      "frame_start": 13958,
+      "frame_end": 15520,
+      "placed_start": 465.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "lock in these"
+    },
+    {
+      "idx": 7,
+      "start": 517.34,
+      "end": 537.176,
+      "frame_start": 15520,
+      "frame_end": 16115,
+      "placed_start": 517.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson29/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "thank you for"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 15772,
+    "copied_frames": 343
+  }
+}

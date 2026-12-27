@@ -1,0 +1,46 @@
+{
+  "lesson": 29,
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "Stage 8 Opener: Privacy-First Checked AI Workflows",
+      "text": "Welcome to Stage 8 of Data Analysis 2027: Checked AI-Assisted Analysis. I am Emmanuel Corels, and this is Lesson 29: Schema-Aware Prompting and Privacy-First Local AI Workflows. Across Stages 1 through 7, you built rock-solid foundations in spreadsheets, PostgreSQL 19, DuckDB 2.0 LTS, and exploratory judgment. Now we bring AI into our analytics workflow—without ever leaking a single customer email, phone number, or street address, and without ever trusting unverified AI-generated SQL. Every command, Python script, SQL file, and line-by-line explanation is ready to copy from the course repository, the Commands and Explanations Guide, and Lesson 29 Cheat Sheet PDF, so let us focus completely on how and why a privacy-first AI workflow works."
+    },
+    {
+      "id": "s02",
+      "title": "Why Raw CSV Pastes Leak PII & Why Schema-Only Context Wins",
+      "text": "Think about what happens when an analyst pastes fifty rows of a raw customer export into a cloud chatbot to ask for a SQL query. Two bad things happen at once. First, real personally identifiable information—names, emails, phone numbers, and home addresses—just left your company's boundary, violating customer trust and data-protection policies. Second, pasting a few sample rows does not even give the model reliable schema metadata: it still guesses wrong data types, invents column names, or uses floating-point math on money columns. Schema-only context solves both problems cleanly. Whether you work in Copilot Edit Mode inside your editor, run a local Ollama model like Qwen 2.5 Coder on localhost port eleven thousand four hundred thirty-four, or call a zero-retention OpenAI-compatible endpoint, the model only needs exact table names, column names, exact DECIMAL types, valid categorical values, and your target output grain—never raw customer rows."
+    },
+    {
+      "id": "s03",
+      "title": "Live Lab 1: Extracting Schema-Only DDL in DuckDB 2.0",
+      "text": "Let us open our HarborMart lab and run script one, zero one export schema only ddl dot sql, in DuckDB 2.0 LTS against two hundred fifty customer orders. Look line by line at the two statements. First, DESCRIBE SELECT star FROM read csv with explicit DECIMAL ten comma two types on net revenue and gross margin prints all thirteen columns and their exact data types—order id, order date, customer id, the four sensitive PII columns customer name, customer email, customer phone, and street address, plus region, channel, category, units, net revenue, and gross margin—with zero rows of customer data. Second, the summary query returns only aggregate metadata: two hundred fifty total rows, dates from October first to December twenty-fourth twenty twenty-six, and STRING AGG DISTINCT for valid regions, channels, and categories. Notice that not a single customer name, email, phone, or street address appears anywhere in that output, yet an AI assistant now knows every column name, exact type, and allowed filter value."
+    },
+    {
+      "id": "s04",
+      "title": "Live Lab 2: Deterministic PII Redaction & Pre-Flight Leak Gate",
+      "text": "What when you also need a safe local dataset for testing or sharing with a teammate? We redact and pseudonymize deterministically before anything touches a prompt. Let us run scripts slash redact harbormart pii dot py. Look at how the script works line by line. It reads the raw CSV, drops customer name, customer email, customer phone, and street address completely, and passes customer id through a salted SHA-256 hash, turning each customer into an irreversible ten-character token like ANON underscore followed by hex digits. Because the hash is deterministic with a local salt, all orders for the same customer still share the same token, so COUNT DISTINCT customer token still returns the exact same customer count! Next, we run our regex leak scanner, scripts slash scan pii leaks dot py. On the raw CSV, it immediately flags PII LEAK DETECTED: two hundred fifty emails, two hundred fifty phone numbers, and two hundred fifty street addresses. On both our redacted CSV and our schema-aware prompt file, it prints CLEAN: zero emails, zero phones, zero addresses. Finally, script two, zero two verify redaction parity dot sql, reconciles RAW WITH PII against REDACTED SAFE: both equal two hundred fifty orders, forty distinct customers, fifty-three thousand three hundred twenty-two dollars and twenty-five cents in revenue, and twenty-five thousand two hundred twenty-one dollars and eighty-four cents in gross margin—zero point zero zero variance."
+    },
+    {
+      "id": "s05",
+      "title": "Live Lab 3: Live Schema-Aware SQL AI & Golden-Answer Verification",
+      "text": "Now let us see why schema-aware prompting beats vague prompting—and how to verify AI SQL before you ever trust it. Compare prompts slash vague prompt dot txt, which never names a single column or file path, against prompts slash schema aware prompt dot txt, which lists the exact nine redacted columns, DECIMAL ten comma two types, valid region values, exact output grain of one row per region, and NULLIF safe division—with zero customer rows. Let us run scripts slash run schema aware prompt dot py. Look at how the script enforces privacy in code: step one runs scan pii leaks dot py as a hard gate and aborts immediately if any email, phone, or address appears. Step two uses the standard OpenAI-compatible chat completions format—automatically connecting to a local Ollama server on localhost port eleven thousand four hundred thirty-four if one is running, or falling back to a configured OpenAI-compatible endpoint when only schema DDL is sent. Watch the live result: the model returns a clean, runnable DuckDB query saved to sql slash ai generated region summary dot sql. We execute that AI query live in DuckDB 2.0 LTS and compare it row for row against our known-answer golden baseline in script three: East sixty-two orders and sixteen thousand three dollars and twenty-six cents, North sixty-three orders and five thousand four hundred eighty-one dollars and fifty-five cents, South sixty-three orders and ten thousand nine hundred twenty-one dollars and ninety-two cents, West sixty-two orders and twenty thousand nine hundred fifteen dollars and fifty-two cents—an exact zero-dollar match across every region."
+    },
+    {
+      "id": "s06",
+      "title": "Mini-Challenge & Automated Lab Verification",
+      "text": "Now try the mini-challenge in the challenge folder. First, test the PII leak scanner yourself on raw versus redacted files so you see the hard gate catch leaks automatically. Second, write a schema-aware DuckDB query on the redacted dataset grouping by category—Office, Apparel, Home, and Electronics—with exact DECIMAL ten comma two types and NULLIF margin percentages, then compare against solution slash challenge solution dot sql. Office leads with twenty thousand nine hundred fifteen dollars and fifty-two cents across sixty-two orders and ten distinct customers, at forty-seven point two two percent margin. Finally, running python three verify lesson twenty-nine dot py verifies all three pillars automatically: the PII gate blocks the raw file and clears the redacted CSV and prompt, redaction control totals match with zero variance, and the AI-generated SQL matches our golden baseline row for row—printing ALL CHECKS PASSED."
+    },
+    {
+      "id": "s07",
+      "title": "Four Rules for Privacy-First AI & Preview of Lesson 30",
+      "text": "Lock in these four privacy-first AI rules for the rest of Stage 8. First, never paste raw customer rows into a chatbot—export schema-only DESCRIBE metadata and safe categorical domains instead. Second, drop direct identifiers and pseudonymize keys with a salted SHA-256 hash while proving zero-dollar control-total parity. Third, wire an automated PII leak scanner in front of every model call—whether you run local Ollama, Copilot Edit Mode, or a zero-retention API. And fourth, never accept unexecuted AI SQL: run it locally and reconcile it against a known-answer golden check. In Lesson 30, we will apply this exact checked-AI mindset to spreadsheet formulas, Power Query, and Python-in-Excel snippets."
+    },
+    {
+      "id": "s08",
+      "title": "Standard Outro",
+      "text": "Thank you for watching this Stage 8 opener from the academy. If this privacy-first AI workflow gave you a safer, sharper way to write SQL, like the video, subscribe to the channel, and open the companion lab and cheat sheet to run the redaction and verification scripts yourself. I will see you in Lesson 30."
+    }
+  ]
+}
