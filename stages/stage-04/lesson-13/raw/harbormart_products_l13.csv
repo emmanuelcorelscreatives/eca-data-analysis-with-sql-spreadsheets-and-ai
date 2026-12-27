@@ -1,0 +1,17 @@
+sku_id,sku_name,category,unit_cost
+SKU-102,Mechanical Keyboard 75%,Electronics,54.0
+SKU-114,USB-C Dock Pro 11-in-1,Electronics,62.5
+SKU-127,Noise-Canceling Headset,Electronics,71.0
+SKU-205,Merino Travel Hoodie,Apparel,34.5
+SKU-209,Commuter Chino Pant,Apparel,28.0
+SKU-219,All-Weather Shell Jacket,Apparel,42.0
+SKU-301,Standing Desk Converter,Office,58.0
+SKU-308,ErgoMesh Task Chair,Office,48.0
+SKU-315,Monitor Arm Dual Clamp,Office,39.0
+SKU-403,Linen Throw Blanket,Home Goods,27.5
+SKU-412,Ceramic Pour-Over Set,Home Goods,31.0
+SKU-421,Smart LED Desk Lamp,Home Goods,29.5
+SKU-501,Matter Smart Thermostat,Smart Home,82.0
+SKU-502,Wi-Fi 7 Mesh Sensor Kit,Smart Home,96.0
+SKU-503,Smart Doorbell 4K Pro,Smart Home,79.0
+SKU-LEGACY-99,UNMAPPED_SKU,Office,0.0

@@ -33,6 +33,10 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 - [Stage 3, Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy](stages/stage-03/lesson-11/README.md) — HarborMart honest-chart audit (60.4x truncated-axis Lie Factor, 3D pie distortion, partial-month January cliff), 5-layer executive visual hierarchy, DuckDB 2.0.1 LTS parity, mini-challenge, and [Lesson 11 cheat sheet](stages/stage-03/lesson-11/Lesson_11_Cheat_Sheet.pdf)
 - [Stage 3, Lesson 12: Project 1 — Build & Present a HarborMart Retail Sales Snapshot](stages/stage-03/lesson-12/README.md) — Stage 3 finale: one-page HarborMart executive sales snapshot combining dynamic summaries, audited pivots, and honest charts, DuckDB 2.0.1 LTS parity, February refresh mini-challenge, and [Lesson 12 cheat sheet](stages/stage-03/lesson-12/Lesson_12_Cheat_Sheet.pdf)
 
+### Stage 4: PostgreSQL 19 Foundations — Reading & Cleaning Data
+
+- [Stage 4, Lesson 13: Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT)](stages/stage-04/lesson-13/README.md) — HarborMart PostgreSQL 19 schema with primary key, foreign key, and CHECK constraints, OR/AND precedence trap, deterministic ORDER BY + LIMIT, DuckDB 2.0.1 LTS parity, mini-challenge, and [Lesson 13 cheat sheet](stages/stage-04/lesson-13/Lesson_13_Cheat_Sheet.pdf)
+
 ## Start here
 
 Download the complete repository using GitHub's **Code → Download ZIP** and extract it, or clone it. Keep the folder structure intact so lesson links and relative file paths work. Run terminal commands from the extracted repository root unless a lesson says otherwise.
@@ -156,3 +160,4 @@ Each lesson states a learning objective and links its available resources. Some 
 - [108. Project 4: Present and Hand Over the Analysis](lessons/108-project-4-present-and-hand-over-the-analysis/README.md)
 
 Each lesson keeps its own source examples and resources. Follow the lesson instructions before running an example. Workflow results and commit identifiers are evidence only after their actual execution.
+
