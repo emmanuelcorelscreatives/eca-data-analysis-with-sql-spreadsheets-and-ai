@@ -1,0 +1,14 @@
+{
+  "title": "Why 3/4 = 0 in PostgreSQL & 0.75 in DuckDB! Debug AI SQL (2027)",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nNever debug AI-written SQL on a million-row table! Shrink it to 4 hand-calculated rows to catch join fan-out ($750 vs $450), NULL in NOT IN (0 rows), PostgreSQL integer division (3/4 = 0), and RANGE window clumping in seconds.\n\nFrom Stage 8, Lesson 31 of Data Analysis 2027.\n\n#dataanalysis #sql #postgresql #duckdb #ai #shorts",
+  "tags": [
+    "sql",
+    "postgresql",
+    "duckdb",
+    "sql debugging",
+    "data analysis 2027",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}

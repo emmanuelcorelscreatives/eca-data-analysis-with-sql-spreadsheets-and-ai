@@ -1,0 +1,316 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.260
+Welcome back to stage 8 of Data Analysis 2027.
+
+00:00:03.940 --> 00:00:05.320
+Checked AI Assisted Analysis.
+
+00:00:06.560 --> 00:00:09.260
+I am Emmanuel Corels and this is lesson 31,
+
+00:00:09.740 --> 00:00:16.400
+Generating, Reviewing and Debugging PostgreSQL and DuckDB SQL with minimal examples.
+
+00:00:17.500 --> 00:00:21.520
+In lesson 29, we locked down schema only prompting and PIA reduction.
+
+00:00:22.460 --> 00:00:26.000
+In lesson 30, we audited AI generated spreadsheet formulas,
+
+00:00:26.700 --> 00:00:29.060
+Power Query and Python in Excel snippets.
+
+00:00:30.000 --> 00:00:34.180
+Today, we tackle the single highest leverage SQL debugging skill you will ever learn.
+
+00:00:34.600 --> 00:00:40.340
+Building Tiny Minimal Reproducible Examples or MREs with hand calculated known answers.
+
+00:00:41.100 --> 00:00:42.520
+Here is why this matters so much.
+
+00:00:43.220 --> 00:00:48.500
+When an AI writes a 60-line SQL query against a real warehouse table with 2 million rows,
+
+00:00:49.020 --> 00:00:55.960
+you cannot look at a summary number like $4.8 million and tell whether it is right or silently inflated by 30%.
+
+00:00:55.960 --> 00:01:00.620
+Instead, you shrink the problem to 3, 4 or 5 inline CTE rows,
+
+00:01:01.200 --> 00:01:04.100
+whose exact answer you can calculate in your head in 10 seconds.
+
+00:01:04.920 --> 00:01:09.400
+The moment you run the AI query on those four rows, every hidden box screams out loud.
+
+00:01:10.140 --> 00:01:15.340
+And today, we are going to run every single MRE and fix live on both PostgreSQL 19
+
+00:01:15.960 --> 00:01:18.660
+and DuckDB 2.0 right here on our lab machine.
+
+00:01:19.260 --> 00:01:25.240
+Let us map out the six classic box that AI models routinely write into plausible looking SQL queries.
+
+00:01:25.960 --> 00:01:29.360
+Trap 1 is joint fanout and grain mismatch.
+
+00:01:30.120 --> 00:01:35.120
+Joining a one row per order table directly to a multi-row payments or shipments table
+
+00:01:35.720 --> 00:01:38.680
+multiplies every parent order total before some runs.
+
+00:01:39.480 --> 00:01:41.520
+Trap 2 is null inside in.
+
+00:01:42.160 --> 00:01:47.700
+Under SQL 3 valued logic, a single null value inside a subquery causes not in
+
+00:01:47.700 --> 00:01:52.380
+to evaluate every comparison to unknown and silently return zero rows.
+
+00:01:53.100 --> 00:01:57.280
+Trap 3 is integer division and this is also a sneaky dialect difference.
+
+00:01:58.100 --> 00:02:04.240
+In PostgreSQL 19, dividing integer 3 by integer 4 silently truncates to zero,
+
+00:02:04.700 --> 00:02:07.700
+whereas DuckDB 2.0 returns 0.75.
+
+00:02:08.640 --> 00:02:14.640
+Trap 4 is window frame defaults, writing some over order by sale date without an explicit frame
+
+00:02:14.640 --> 00:02:20.280
+silently uses range, which lumps tight dates together instead of computing a row by row running
+
+00:02:20.280 --> 00:02:23.500
+total. Trap 5 is time zone and date strong.
+
+00:02:24.060 --> 00:02:29.140
+Trunkating a UTC timestamp without converting to the business time zone puts late night orders
+
+00:02:29.140 --> 00:02:34.740
+into the wrong reporting month and Trap 6 is dialect drift, like DuckDB's group by all
+
+00:02:34.740 --> 00:02:39.160
+shorthand failing in PostgreSQL. Let us debug all six live.
+
+00:02:39.960 --> 00:02:47.480
+Let us open SQL slash 01 slash MRE slash join slash fan out slash and .sql
+
+00:02:48.280 --> 00:02:53.980
+and run it live against both PostgreSQL 19 and DuckDB 2.0 LTS.
+
+00:02:54.700 --> 00:02:59.160
+Look at how tiny and transparent our inline CTE dataset is.
+
+00:02:59.800 --> 00:03:09.680
+Order slash MRE has just three orders. Order 101 for $100, order 102 for $200 and order 103
+
+00:03:09.680 --> 00:03:16.160
+for $150. You do not even need a calculator to know the true total revenue is exactly $450.
+
+00:03:17.280 --> 00:03:24.880
+Now look at payment slash MRE. Order 101 was split into two partial payments of 60 and 40 dollars.
+
+00:03:24.880 --> 00:03:32.280
+Order 102 was split into 120 and 80 dollars. Order 103 was paid in one chunk of 150.
+
+00:03:33.500 --> 00:03:38.900
+When the AI joins order slash MRE directly to payment slash MRE and runs
+
+00:03:38.900 --> 00:03:45.460
+SUM of order slash total, look at the live output. Row slash count jumps from three to five
+
+00:03:45.460 --> 00:03:52.460
+and reported revenue explodes from $450 to $750. $300 of phantom revenue.
+
+00:03:53.260 --> 00:03:58.680
+Now look at the PostgreSQL 19 explain plan right below it. You can literally see the join
+
+00:03:58.680 --> 00:04:03.680
+happening before the aggregate on a one to many child table. The fix is clean and universal.
+
+00:04:04.460 --> 00:04:10.680
+Pre aggregate payment slash MRE to order slash ID grain inside a CTE called pay slash by order
+
+00:04:10.680 --> 00:04:17.900
+first then join one to one. Instantly both PostgreSQL and DuckDB return three rows and exactly $450.
+
+00:04:18.700 --> 00:04:27.520
+Now let us look at MRE 2 in SQL slash 0 2 underscore MRE underscore null underscore not underscore
+
+00:04:27.520 --> 00:04:35.160
+in underscore and underscore in .sql which exposes two of the nastiest silent bugs in SQL.
+
+00:04:35.900 --> 00:04:46.460
+First we have four customers C1 C2 C3 and C4 and a refund stable containing customer C2 plus one
+
+00:04:46.490 --> 00:04:53.130
+orphaned guess refund where customer ID is null. Ask an AI for customers who never requested a
+
+00:04:53.130 --> 00:04:59.830
+refund and it almost always writes where customer ID not in select customer ID from refunds underscore
+
+00:04:59.830 --> 00:05:08.710
+MRE. Look at the live result on both PostgreSQL 19 and DuckDB 2.0. AI underscore broken underscore
+
+00:05:08.710 --> 00:05:16.790
+not underscore in return zero customers not three zero because SQL expands not in into C1
+
+00:05:16.790 --> 00:05:23.850
+not equal to C2 and C1 not equal to null and anything compared to null is unknown filtering out
+
+00:05:23.850 --> 00:05:31.030
+every single row. Replace not in with not exists correlating r dot customer ID equals C dot customer
+
+00:05:31.030 --> 00:05:36.890
+ID and both engines immediately return all three clean customers. Now look at the second line
+
+00:05:36.890 --> 00:05:44.190
+right underneath we run select three divided by four on both engines DuckDB 2.0 prints 0.75
+
+00:05:44.970 --> 00:05:51.930
+while PostgreSQL 19 print 0 if you prototype an AI query in DuckDB and deploy it to Postgres
+
+00:05:51.930 --> 00:05:59.190
+SQL without casting every conversion rate under 100% silently becomes zero casting to decimal and
+
+00:05:59.190 --> 00:06:06.910
+wrapping the denominator in NOLIF produces 0.7500 identically on both engines. Trap 4 is one of
+
+00:06:06.910 --> 00:06:13.730
+the subtlest bugs you will ever see in an AI written run in total. Window frame defaults. Open SQL
+
+00:06:13.730 --> 00:06:21.950
+slash 0 3 underscore MRE underscore window underscore frame underscore and underscore time zone dot
+
+00:06:21.950 --> 00:06:28.890
+SQL. We built a four row sales table where two separate sales of 50 each occurred on the same date
+
+00:06:29.450 --> 00:06:39.230
+January 2nd, 2027 hand calculate the row by row running total. Row 1 is 100, row 2 is 100 plus 50
+
+00:06:39.230 --> 00:06:49.510
+equals 150. Row 3 is 150 plus 50 equals 200. Row 4 is 400. Now watch what happens when you run the
+
+00:06:49.510 --> 00:06:55.970
+typical AI formula some of amount over order by sale date because the SQL standard defaults
+
+00:06:55.970 --> 00:07:02.190
+any order by window without a frame clause to range between unbounded preceding and current row.
+
+00:07:02.690 --> 00:07:08.750
+Both tied rows on January 2nd get lumped into the same peer group so row 2 prints 200 instead
+
+00:07:08.750 --> 00:07:15.690
+of 150. Even worse if an AI writes last over order by sale date without an explicit frame
+
+00:07:15.690 --> 00:07:21.810
+it returns the current row instead of the partitions true last row. Our audited fix adds a deterministic
+
+00:07:21.810 --> 00:07:28.730
+tiebreaker order by sale date comma sale ID and spells out rows between unbounded preceding and
+
+00:07:28.730 --> 00:07:39.090
+current row both PostgreSQL 19 and DuckDB 2.0 now return the exact sequence 100 150 200 400.
+
+00:07:40.050 --> 00:07:52.430
+Next let us inspect mr4 in SQL slash 04 underscore mr underscore time zone underscore and underscore
+
+00:07:53.010 --> 00:08:00.910
+ratio .sql to catch time zone month hyphen boundary bugs before they distort executive
+
+00:08:00.910 --> 00:08:10.710
+dashboards imagine an order ord hyphen 901 placed at 7 30 pm on January 31st in Chicago
+
+00:08:11.310 --> 00:08:18.290
+which is america slash Chicago UTC minus 6. In your database that timestamp is stored in UTC
+
+00:08:18.910 --> 00:08:29.390
+as February 1st 2027 at 0130 am plus 00 if an AI writes date underscore month on the row UTC
+
+00:08:29.390 --> 00:08:39.510
+timestamp look at the live output AI underscore UTC underscore month assigns ORD hyphen 901 to
+
+00:08:39.510 --> 00:08:46.130
+February 2027 when finance compares that dashboard to the local store register January is short
+
+00:08:46.130 --> 00:08:54.110
+and February is inflated by converting explicitly with created underscore UTC 80 time zone america
+
+00:08:54.110 --> 00:09:02.810
+slash Chicago before calling date underscore UTC 80 time zone tornado place ORD hyphen 901
+
+00:09:02.810 --> 00:09:09.650
+to February 2027 and remember our cross-engine dialect rules avoid engine specific shortcuts
+
+00:09:09.650 --> 00:09:16.770
+like dog DBs grouped by all when your query needs to run in post gray SQL always cast numerators
+
+00:09:16.770 --> 00:09:23.450
+to decimal before dividing and always wrap denominators in knowledge so a zero order slice never crashes
+
+00:09:23.450 --> 00:09:30.330
+a scheduled refresh now let us watch the entire lesson 31 verification suite run end to end with
+
+00:09:30.330 --> 00:09:40.870
+python 3 verify lesson 31.py first scripts slash run dual engine audit.py executes all four
+
+00:09:40.870 --> 00:09:48.070
+minimal reproducible examples plus the live post-crest QQL 19 explained plan across both post-crest
+
+00:09:48.070 --> 00:09:55.750
+QQL 19 and DuckDB 2.0 LTS asserting every broken trap and every audited fix automatically
+
+00:09:56.790 --> 00:10:03.330
+second it runs your hands-on challenge solution in solution slash challenge dot solution .sql
+
+00:10:04.070 --> 00:10:10.690
+against both engines in this challenge you debug a three-bug AI return rate query over three orders
+
+00:10:10.690 --> 00:10:17.370
+totaling 600 dollars five multi leg shipments that trigger joint fan out and a returns table with
+
+00:10:17.370 --> 00:10:24.750
+one returned order plus one null row by pre-aggregating shipments in a CTE switching from not in to not
+
+00:10:24.750 --> 00:10:39.710
+exists and multiplying by 100.0 with NULLIF on the denominator look at the bottom lines of the
+
+00:10:39.710 --> 00:10:46.290
+2019 prints the exact same four numbers three orders 600 dollars revenue two clean orders and a
+
+00:10:46.290 --> 00:10:54.110
+33.3 prefix return rate all lesson 31 checks passed take this four step mr.e habit into every
+
+00:10:54.110 --> 00:11:00.530
+SQL review for the rest of your career step one whenever an AI drafts a non-trivial join
+
+00:11:01.150 --> 00:11:07.710
+filter window function or date roll-up shrink the inputs to three to five inline CTE rows
+
+00:11:07.710 --> 00:11:15.670
+whose exact answer you know by hand step two run the AI SQL on that tiny example and look for fan
+
+00:11:15.670 --> 00:11:23.570
+out null collapse integer division range clumping or time zone shifts step three read explain to
+
+00:11:23.570 --> 00:11:29.850
+confirm child tables are aggregated before joining to parents step four verify your fixed query on
+
+00:11:29.850 --> 00:11:36.870
+both post-grade SQL and DuckDB whenever your team spans both engines in lesson 32 our stage eight
+
+00:11:36.870 --> 00:11:42.830
+finale we scaled this exact verification mindset up to full golden answer regression suites catching
+
+00:11:42.830 --> 00:11:48.590
+fabricated columns and auditing AI written executive narratives before any stakeholder sees them
+
+00:11:49.190 --> 00:11:50.330
+see you in lesson 32

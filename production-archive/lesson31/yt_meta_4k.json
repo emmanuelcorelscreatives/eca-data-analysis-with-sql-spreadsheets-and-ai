@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 31: Debugging PostgreSQL & DuckDB SQL with MREs",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nAI assistants can write 60-line SQL queries in seconds — and silently double-count revenue, wipe out rows with NULL in NOT IN, truncate integer ratios to zero in PostgreSQL, clump tied window frames, or put orders in the wrong month.\n\nIn Lesson 31 of Data Analysis 2027 (Stage 8: Checked AI-Assisted Analysis in 2027), we debug AI-written SQL live on BOTH PostgreSQL 19 and DuckDB 2.0 LTS using tiny Minimal Reproducible Examples (MREs) with hand-calculated known answers:\n- Trap 1: 1-to-many join fan-out inflating $450.00 to $750.00 (+$300 phantom revenue) and reading EXPLAIN\n- Trap 2: NULL in NOT IN returning 0 rows instead of 3 (fixed with NOT EXISTS)\n- Trap 3: Dialect integer division (3 / 4 returns 0 in PostgreSQL 19 vs 0.75 in DuckDB 2.0)\n- Trap 4: Default RANGE window frames clumping tied dates vs explicit ROWS frames\n- Trap 5: Timezone DATE_TRUNC shifting '2027-02-01 01:30+00' from January to February\n- Full dual-engine challenge proving 3 orders, $600.00 revenue, 2 clean orders, and 33.33% return rate on both engines\n\nTimestamps:\n00:00 Why Minimal Examples Beat Debugging 10-Million-Row Tables\n01:19 The 6 Silent AI SQL Traps Across PostgreSQL & DuckDB\n02:40 MRE 1 Live: Join Fan-Out ($750 vs $450) & Reading EXPLAIN\n04:19 MRE 2 Live: NULL in NOT IN & PostgreSQL vs DuckDB Division\n06:06 MRE 3 Live: Window Frame Defaults (RANGE vs ROWS)\n07:40 MRE 4 Live: Timezone DATE_TRUNC & Dialect Safety Rules\n09:25 Dual-Engine Challenge & verify_lesson31.py Parity Check\n10:51 Stage 8 SQL Debugging Habit & Lesson 32 Preview\n\n#dataanalysis #sql #postgresql #duckdb #ai #debugging #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "postgresql 19",
+    "duckdb 2.0",
+    "sql debugging",
+    "minimal reproducible example",
+    "join fan out",
+    "sql explain",
+    "ai sql audit",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "pinned_comment": "Which AI-generated SQL bug has tripped you up the most—join fan-out double counting, NULL inside NOT IN, PostgreSQL integer division, or timezone DATE_TRUNC? Share your story or Lesson 31 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, SQL script, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

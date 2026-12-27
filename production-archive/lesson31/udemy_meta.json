@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 31: Debugging PostgreSQL & DuckDB SQL with Minimal Examples (2027)",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "description": "Master the Minimal Reproducible Example (MRE) workflow for reviewing and debugging AI-generated SQL across both PostgreSQL 19 and DuckDB 2.0 LTS. Catch join fan-out double counting, read EXPLAIN plans, fix NULL collapse in NOT IN, prevent PostgreSQL integer division truncation, replace implicit RANGE window frames with deterministic ROWS frames, handle AT TIME ZONE DATE_TRUNC boundaries, and verify every fix on both engines."
+}

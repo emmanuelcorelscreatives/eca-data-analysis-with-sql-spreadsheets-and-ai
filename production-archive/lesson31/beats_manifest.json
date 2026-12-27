@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 79.26,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back to",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s02_prep.mp4",
+      "start": 79.26,
+      "end": 159.78,
+      "transition": "wipeleft",
+      "cue_phrase": "let us map",
+      "cue_time": 79.26
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s03_prep.mp4",
+      "start": 159.78,
+      "end": 259.38,
+      "transition": "slideleft",
+      "cue_phrase": "let us open",
+      "cue_time": 159.78
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s04_prep.mp4",
+      "start": 259.38,
+      "end": 365.67,
+      "transition": "smoothright",
+      "cue_phrase": "let us look",
+      "cue_time": 259.38
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s05_prep.mp4",
+      "start": 365.67,
+      "end": 460.41,
+      "transition": "wiperight",
+      "cue_phrase": "trap 4 is",
+      "cue_time": 365.67
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s06_prep.mp4",
+      "start": 460.41,
+      "end": 565.53,
+      "transition": "circleopen",
+      "cue_phrase": "let us inspect",
+      "cue_time": 460.41
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/s07_prep.mp4",
+      "start": 565.53,
+      "end": 651.57,
+      "transition": "slideup",
+      "cue_phrase": "let us watch",
+      "cue_time": 565.53
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson31/scenes/prepped/outro_4k.mp4",
+      "start": 651.57,
+      "end": 710.942,
+      "transition": "fadeblack",
+      "cue_phrase": "this four step",
+      "cue_time": 651.57
+    }
+  ],
+  "audio_duration": 710.942
+}
