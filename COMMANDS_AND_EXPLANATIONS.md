@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-24 (Stages 1-6 complete). Lessons 25-40 (Stages 7-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-25 (Stages 1-6 + Stage 7 Lesson 25). Lessons 26-40 (Stages 7-10) will be appended as they are built.
 
 ## Contents
 
@@ -42,7 +42,9 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
   - Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth
   - Lesson 24: Project 2: Deliver a Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
-- [Lessons 25-40 (coming as they are built)](#lessons-25-40-coming-as-they-are-built)
+- Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment (Lessons 25-28)
+  - Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS
+- [Lessons 26-40 (coming as they are built)](#lessons-26-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -138,7 +140,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-24 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-25 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -4783,9 +4785,176 @@ SELECT 'Complete the CTEs above and compare against solution/project2_solution.s
 
 Project 2 solution splits profitability by segment: Consumer (165 orders, 73 customers, 28,060.60 rev, 15,180.10 margin / 54.10%) and B2B (84 orders, 37 customers, 17,034.64 rev, 9,956.14 margin / 58.45%), reconciling via `SUM(...) OVER ()` to 45,095.24 revenue and 25,136.24 margin.
 
-## Lessons 25-40 (coming as they are built)
+# Stage 7: Fast Local Analytics with DuckDB 2.0 & Exploratory Judgment
 
-This guide grows with the course. Lessons 25-40 (Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+## Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS
+
+Folder: `stages/stage-07/lesson-25/`
+
+### Commands
+
+```bash
+cd stages/stage-07/lesson-25
+psql -d harbormart -f sql/01_setup_pg19_control.sql
+duckdb -no-agent -c ".read sql/02_query_csv_json_parquet.sql"
+duckdb -no-agent -c ".read sql/03_parquet_columnar_benchmark.sql"
+duckdb -no-agent -c ".read solution/challenge_solution.sql"
+python3 verify_lesson25.py
+```
+
+Expected: 249 orders, **45,095.24** net revenue, **25,136.24** gross margin across CSV, JSON, Parquet and PostgreSQL 19 (variance **0.00**); 50,000-row ZSTD Parquet **94.1 KB** vs CSV **4.99 MB** (53x smaller).
+
+### Querying CSV, JSON and Parquet in DuckDB 2.0 LTS (`sql/02_query_csv_json_parquet.sql`)
+
+```sql
+-- Stage 7, Lesson 25: Querying CSV, JSON & Parquet Directly in DuckDB 2.0.1 LTS
+
+-- 1. TYPE INFERENCE CHECK: read_csv guesses DOUBLE vs Parquet's embedded DECIMAL(10,2)
+DESCRIBE SELECT order_id, order_date, units, net_amount, gross_margin
+FROM read_csv('raw/harbormart_orders_l25.csv');
+
+DESCRIBE SELECT order_id, order_date, units, net_amount, gross_margin
+FROM read_parquet('raw/harbormart_orders_l25.parquet');
+
+-- 2. EXPLICIT DECIMAL OVERRIDE + 3-FORMAT CONTROL-TOTAL PARITY
+WITH three_formats AS (
+    SELECT 'CSV' AS fmt, COUNT(*) AS orders,
+           SUM(net_amount) AS net_rev,
+           SUM(gross_margin) AS gross_margin
+    FROM read_csv(
+        'raw/harbormart_orders_l25.csv',
+        header = true,
+        types = {'net_amount': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}
+    )
+    UNION ALL
+    SELECT 'JSON', COUNT(*),
+           ROUND(SUM(CAST(net_amount AS DECIMAL(10,2))), 2),
+           ROUND(SUM(CAST(gross_margin AS DECIMAL(10,2))), 2)
+    FROM read_json('raw/harbormart_orders_l25.json')
+    UNION ALL
+    SELECT 'PARQUET', COUNT(*),
+           SUM(net_amount),
+           SUM(gross_margin)
+    FROM read_parquet('raw/harbormart_orders_l25.parquet')
+)
+SELECT
+    fmt,
+    orders,
+    net_rev,
+    gross_margin,
+    ROUND(net_rev - 45095.24, 2) AS rev_variance,
+    ROUND(gross_margin - 25136.24, 2) AS margin_variance
+FROM three_formats;
+
+-- 3. QUERYING NESTED JSON STRUCTS DIRECTLY (shipping_meta.carrier & shipping_meta.expedited)
+SELECT
+    shipping_meta.carrier AS carrier,
+    shipping_meta.expedited AS expedited,
+    COUNT(*) AS orders,
+    ROUND(SUM(CAST(net_amount AS DECIMAL(10,2))), 2) AS net_rev
+FROM read_json('raw/harbormart_orders_l25.json')
+GROUP BY 1, 2
+ORDER BY 1, 2;
+```
+
+### Columnar Parquet benchmark (`sql/03_parquet_columnar_benchmark.sql`)
+
+```sql
+-- Stage 7, Lesson 25: Why Columnar Parquet (ZSTD) Beats Row-Oriented CSV
+-- Builds 50,000 synthetic HarborMart event rows into bench/ as CSV (4.8 MB) vs ZSTD Parquet (92 KB)
+
+CREATE OR REPLACE TEMP TABLE bench_50k AS
+SELECT
+    i AS event_id,
+    DATE '2026-10-01' + CAST(i % 180 AS INT) AS event_date,
+    CASE i % 5 WHEN 0 THEN 'Electronics' WHEN 1 THEN 'Office' WHEN 2 THEN 'Home Goods' WHEN 3 THEN 'Apparel' ELSE 'Smart Home' END AS category,
+    CASE i % 3 WHEN 0 THEN 'Online' WHEN 1 THEN 'Store' ELSE 'Wholesale' END AS channel,
+    ROUND(25.0 + (i % 200) * 1.35, 2) AS net_amount,
+    'payload_metadata_padding_for_row_width_' || CAST(i % 1000 AS VARCHAR) || '_harbormart_2027' AS extra_payload
+FROM range(50000) t(i);
+
+COPY bench_50k TO 'bench/harbormart_events_50k.csv' (HEADER, DELIMITER ',');
+COPY bench_50k TO 'bench/harbormart_events_50k.parquet' (FORMAT PARQUET, COMPRESSION ZSTD);
+
+-- Columnar projection pushdown: reads ONLY category and net_amount, skipping extra_payload completely!
+SELECT
+    category,
+    COUNT(*) AS events,
+    ROUND(SUM(net_amount), 2) AS total_amount
+FROM read_parquet('bench/harbormart_events_50k.parquet')
+GROUP BY category
+ORDER BY total_amount DESC;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Stage 7, Lesson 25 Mini-Challenge Solution (DuckDB 2.0.1 LTS)
+WITH exp_by_carrier AS (
+    SELECT
+        shipping_meta.carrier AS carrier,
+        COUNT(*) AS exp_orders,
+        ROUND(SUM(CAST(net_amount AS DECIMAL(10,2))), 2) AS exp_rev,
+        ROUND(SUM(CAST(gross_margin AS DECIMAL(10,2))), 2) AS exp_margin
+    FROM read_json('raw/harbormart_orders_l25.json')
+    WHERE shipping_meta.expedited = true
+    GROUP BY shipping_meta.carrier
+)
+SELECT
+    carrier,
+    exp_orders,
+    exp_rev,
+    exp_margin,
+    SUM(exp_orders) OVER () AS total_exp_orders,
+    ROUND(SUM(exp_rev) OVER (), 2) AS total_exp_rev
+FROM exp_by_carrier
+ORDER BY exp_rev DESC;
+```
+
+### Script (`sql/01_setup_pg19_control.sql`)
+
+```sql
+-- Stage 7, Lesson 25: PostgreSQL 19 Control-Total Reference Schema
+CREATE SCHEMA IF NOT EXISTS lesson25;
+SET search_path TO lesson25, public;
+
+DROP TABLE IF EXISTS orders CASCADE;
+CREATE TABLE orders (
+    order_id TEXT PRIMARY KEY,
+    order_date DATE NOT NULL,
+    order_month TEXT NOT NULL,
+    region TEXT,
+    channel TEXT NOT NULL,
+    category TEXT NOT NULL,
+    sku_id TEXT NOT NULL,
+    sku_name TEXT NOT NULL,
+    units INT NOT NULL,
+    net_amount NUMERIC(10,2) NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL,
+    cogs NUMERIC(10,2) NOT NULL,
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy orders FROM 'raw/harbormart_orders_l25.csv' CSV HEADER
+
+SELECT 'PG19_CONTROL' AS source,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS net_rev,
+       ROUND(SUM(gross_margin), 2) AS gross_margin
+FROM orders;
+```
+
+### How it works, line by line
+
+- **Zero-ETL in-place readers:** DuckDB streams directly from disk via `read_csv`, `read_json`, and `read_parquet` without `CREATE TABLE` or server ingestion.
+- **Type inference check (`DESCRIBE`):** because CSV stores no schema metadata, `read_csv('raw/harbormart_orders_l25.csv')` infers `net_amount` and `gross_margin` as binary floating-point `DOUBLE`. Passing `types={'net_amount': 'DECIMAL(10,2)', 'gross_margin': 'DECIMAL(10,2)'}` overrides that guess with exact fixed-point decimals — while `read_parquet` reads the exact `DECIMAL(10,2)` schema straight from the Parquet footer.
+- **3-format control-total parity:** `UNION ALL` across CSV, JSON, and Parquet proves all three match PostgreSQL 19's `lesson25.orders` baseline: **249** orders, **45,095.24** net revenue, **25,136.24** gross margin, **0.00** variance.
+- **Nested JSON structs:** `read_json` automatically infers `shipping_meta` as `STRUCT(carrier VARCHAR, expedited BOOLEAN)`, letting SQL filter `WHERE shipping_meta.expedited = true` and group by `shipping_meta.carrier` with dot notation (**63** orders, **9,013.82** revenue, **4,580.82** margin).
+- **Why columnar Parquet beats CSV:** exporting 50,000 event rows with `COPY ... (FORMAT PARQUET, COMPRESSION ZSTD)` shrinks **4.99 MB** CSV down to **94.1 KB** (53x smaller), and projection pushdown reads only `category` and `net_amount`, skipping `extra_payload` completely.
+
+## Lessons 26-40 (coming as they are built)
+
+This guide grows with the course. Lessons 26-40 (Stage 7 Lessons 26-28, and Stages 8-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
