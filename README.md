@@ -37,6 +37,7 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 
 - [Stage 4, Lesson 13: Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT)](stages/stage-04/lesson-13/README.md) — HarborMart PostgreSQL 19 schema with primary key, foreign key, and CHECK constraints, OR/AND precedence trap, deterministic ORDER BY + LIMIT, DuckDB 2.0.1 LTS parity, mini-challenge, and [Lesson 13 cheat sheet](stages/stage-04/lesson-13/Lesson_13_Cheat_Sheet.pdf)
 - [Stage 4, Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows)](stages/stage-04/lesson-14/README.md) — HarborMart PostgreSQL 19 NULL audit (246 orders, 9 NULL regions = $796.73), three-valued logic traps (= NULL, != 'West', NOT IN with NULL) vs. IS NULL, IS DISTINCT FROM, NOT EXISTS, and NULLS LAST, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 14 cheat sheet](stages/stage-04/lesson-14/Lesson_14_Cheat_Sheet.pdf)
+- [Stage 4, Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting](stages/stage-04/lesson-15/README.md) — HarborMart PostgreSQL 19 CASE order tiers (249 orders, $45,095.24), division-by-zero crash vs. NULLIF + COALESCE safe margin, integer division trap vs. ::NUMERIC casting, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 15 cheat sheet](stages/stage-04/lesson-15/Lesson_15_Cheat_Sheet.pdf)
 
 ## Start here
 
