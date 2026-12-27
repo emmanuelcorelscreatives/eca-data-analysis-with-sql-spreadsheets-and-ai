@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 61.14,
+      "transition": "smoothleft",
+      "cue_phrase": "the may refresh",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s02_prep.mp4",
+      "start": 61.14,
+      "end": 138.9,
+      "transition": "wipeleft",
+      "cue_phrase": "before we open",
+      "cue_time": 61.14
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s03_prep.mp4",
+      "start": 138.9,
+      "end": 258.82,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 138.9
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s04_prep.mp4",
+      "start": 258.82,
+      "end": 378.08,
+      "transition": "smoothright",
+      "cue_phrase": "stage the raw",
+      "cue_time": 258.82
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s05_prep.mp4",
+      "start": 378.08,
+      "end": 482.56,
+      "transition": "wiperight",
+      "cue_phrase": "apply the fix",
+      "cue_time": 378.08
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s06_prep.mp4",
+      "start": 482.56,
+      "end": 575.38,
+      "transition": "circleopen",
+      "cue_phrase": "the sql side",
+      "cue_time": 482.56
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s07_prep.mp4",
+      "start": 575.38,
+      "end": 685.54,
+      "transition": "slideup",
+      "cue_phrase": "the written control",
+      "cue_time": 575.38
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/outro_4k.mp4",
+      "start": 685.54,
+      "end": 705.221,
+      "transition": "fadeblack",
+      "cue_phrase": "have just stress",
+      "cue_time": 685.54
+    }
+  ],
+  "audio_duration": 705.221
+}

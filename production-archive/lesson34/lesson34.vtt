@@ -1,0 +1,526 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.920
+The May Refresh file arrives with 26 rows, and a careless load would either crash or quietly
+
+00:00:05.920 --> 00:00:07.120
+count the wrong money.
+
+00:00:08.000 --> 00:00:16.700
+Lesson 33 left us with 204 clean orders and $74,830.05 through the 30th of April.
+
+00:00:17.680 --> 00:00:19.320
+Month 2 is supposed to add May.
+
+00:00:20.140 --> 00:00:25.340
+Instead, the file renames a column, writes money with a dollar sign and commas, repeats
+
+00:00:25.340 --> 00:00:29.200
+orders, leaves blanks, and slips in three late April rows.
+
+00:00:30.380 --> 00:00:33.360
+Welcome to Lesson 34 of Data Analysis 2027.
+
+00:00:33.940 --> 00:00:39.340
+Automated control totals, exception tables, and the month 2 data refresh stress test.
+
+00:00:40.040 --> 00:00:41.400
+I am Emmanuel Corels.
+
+00:00:41.840 --> 00:00:46.600
+This lesson builds directly on the clean exports, the refreshable workbook, and the refresh
+
+00:00:46.600 --> 00:00:48.000
+runbook from Lesson 33.
+
+00:00:48.940 --> 00:00:53.980
+We will automate four control totals, keep every rejected row in an exception table with
+
+00:00:53.980 --> 00:00:58.960
+the reason it failed, watch the control sketch each problem in the May file, then fix the
+
+00:00:58.960 --> 00:01:00.480
+file and rerun the same checks.
+
+00:01:01.140 --> 00:01:05.300
+Before we open the May file, let us agree on what a control total is.
+
+00:01:05.860 --> 00:01:08.080
+Think of a cash drawer at the end of a shift.
+
+00:01:08.840 --> 00:01:13.080
+Counting the notes tells you how much money is there, but it does not tell you whether
+
+00:01:13.080 --> 00:01:17.280
+a receipt was counted twice, or whether yesterday's late receipt was mixed in.
+
+00:01:18.000 --> 00:01:20.600
+One number can look right while the drawer is wrong.
+
+00:01:21.180 --> 00:01:22.800
+So we check four controls together.
+
+00:01:23.440 --> 00:01:24.760
+First, the row count.
+
+00:01:25.360 --> 00:01:26.800
+How many orders the table holds?
+
+00:01:27.500 --> 00:01:29.460
+Second, the distinct key count.
+
+00:01:30.000 --> 00:01:31.940
+How many different order IDs there are?
+
+00:01:32.600 --> 00:01:36.800
+If the distinct count is smaller than the row count, the same order was stored twice.
+
+00:01:37.900 --> 00:01:39.340
+Third, the sum of net revenue.
+
+00:01:40.120 --> 00:01:43.660
+Fourth, the date range, the earliest and the latest order date.
+
+00:01:44.400 --> 00:01:47.760
+A late April row changes the range even when the money looks plausible.
+
+00:01:47.760 --> 00:01:53.520
+We compute this four on the SQL side, and we compute the same four inside the workbook
+
+00:01:53.520 --> 00:01:54.020
+with formulas.
+
+00:01:54.800 --> 00:01:57.400
+The refresh is trusted only when both sides agree.
+
+00:01:58.160 --> 00:02:00.240
+An exception table is the other half of the idea.
+
+00:02:00.900 --> 00:02:03.900
+When a row fills a rule, we do not delete it and move on.
+
+00:02:04.400 --> 00:02:08.840
+We copy it into an exception table, write the rule it broke, and write a plain sentence
+
+00:02:08.840 --> 00:02:09.720
+explaining why.
+
+00:02:10.460 --> 00:02:11.620
+Rejected rows stay visible.
+
+00:02:12.520 --> 00:02:17.220
+Late rows that are still real orders are accepted, and they are still recorded, so nobody has
+
+00:02:17.220 --> 00:02:18.380
+to guess where they came from.
+
+00:02:18.900 --> 00:02:19.960
+Let us run this live.
+
+00:02:20.780 --> 00:02:25.400
+All of the lab files for this lesson leave in the lesson 34 lab folder of the course
+
+00:02:25.400 --> 00:02:28.260
+resources, so you can run every command yourself.
+
+00:02:29.280 --> 00:02:32.940
+First, we reset the lab with bash scripts/reset_lab.sh.
+
+00:02:33.480 --> 00:02:37.620
+That reveals the lesson 33 ending point in PostgreSQL 19.
+
+00:02:38.560 --> 00:02:41.940
+The 180Q1 orders plus the 24 April orders.
+
+00:02:42.780 --> 00:02:50.940
+Now read the baseline controls with psql -d harbormart_l34 -f sql/01_control_totals
+
+00:02:50.940 --> 00:02:52.380
+postgres.sql.
+
+00:02:53.240 --> 00:02:55.400
+Count star returns the row count 204.
+
+00:02:56.540 --> 00:03:01.480
+Count distinct order ID also returns 204, so no key is duplicated.
+
+00:03:02.220 --> 00:03:06.760
+The rounded sum of net revenue is $74,830.05.
+
+00:03:07.420 --> 00:03:12.840
+The earliest date is the 1st of January, 2027, and the latest is the 30th of April.
+
+00:03:13.620 --> 00:03:14.920
+Those four numbers are the baseline.
+
+00:03:15.780 --> 00:03:17.800
+Now look at the May file before loading it.
+
+00:03:18.360 --> 00:03:20.740
+Its header says net sales, not net revenue.
+
+00:03:21.520 --> 00:03:24.860
+Its money values look like $1,328.42.
+
+00:03:25.560 --> 00:03:29.220
+Before we run the naive load, pause the video for a moment and predict.
+
+00:03:29.860 --> 00:03:34.080
+Will PostgreSQL complain about the renamed column or about the currency text?
+
+00:03:34.760 --> 00:03:35.320
+Let us see.
+
+00:03:35.880 --> 00:03:42.100
+python3 scripts/show_naive_month2_failure.py asks pandas for net revenue by header name.
+
+00:03:42.640 --> 00:03:46.400
+Pandas raises a key arrow because the header was renamed to net sales.
+
+00:03:47.000 --> 00:03:49.880
+Then it asks PostgreSQL to append the same file.
+
+00:03:50.540 --> 00:03:55.940
+PostgreSQL copy maps columns by position and skips the header, so the rename does not
+
+00:03:55.940 --> 00:03:56.360
+stop it.
+
+00:03:56.940 --> 00:03:57.960
+The currency text does.
+
+00:03:58.600 --> 00:04:04.080
+The arrow says invalid input syntax for type numeric $1,328.42.
+
+00:04:04.080 --> 00:04:06.860
+The baseline is still 204 orders.
+
+00:04:07.520 --> 00:04:12.180
+The naive load failed loudly, which is better than a silent wrong total, but it did not
+
+00:04:12.180 --> 00:04:14.820
+explain the duplicates, the blanks or the late rows.
+
+00:04:15.480 --> 00:04:18.280
+That is why we staged the file and build an exception table.
+
+00:04:18.820 --> 00:04:31.920
+Stage the raw month-2 file with psql -d harbormart_l34 -f sql/02_stage_month2_raw_postgres.sql.
+
+00:04:32.920 --> 00:04:38.640
+Every column is stored as text, so the dollar signs, the commas and the blank cells are
+
+00:04:38.640 --> 00:04:40.160
+preserved exactly as they arrived.
+
+00:04:41.120 --> 00:04:42.840
+The raw table holds 26 rows.
+
+00:04:43.640 --> 00:04:52.880
+Now build the exception table with psql -d harbormart_l34 -f sql/04 build exception
+
+00:04:52.880 --> 00:04:54.920
+table postgres.sql.
+
+00:04:55.820 --> 00:04:57.620
+Read the rules in the order they are written.
+
+00:04:58.360 --> 00:05:00.580
+The first insert records a file-level problem.
+
+00:05:00.580 --> 00:05:04.840
+The header says net sales and the contract requires net revenue.
+
+00:05:05.660 --> 00:05:10.240
+Its disposition is file-fixed because the fix maps the name rather than rejecting the
+
+00:05:10.240 --> 00:05:10.420
+rows.
+
+00:05:11.180 --> 00:05:13.280
+The second insert records the currency format.
+
+00:05:13.900 --> 00:05:17.000
+Money arrived with the currency symbol and thousands separators.
+
+00:05:17.600 --> 00:05:18.700
+That is also file-fixed.
+
+00:05:19.500 --> 00:05:21.540
+The third insert finds blank required fields.
+
+00:05:22.360 --> 00:05:26.620
+One row has a blank net sales, so the order has no revenue and cannot be totalled.
+
+00:05:27.260 --> 00:05:30.800
+Another row has a blank region, so it cannot be placed in a regional total.
+
+00:05:31.480 --> 00:05:34.340
+Both are rejected and both stay in the exception table.
+
+00:05:35.120 --> 00:05:39.100
+The fourth insert finds order IDs that appear more than once inside the May file.
+
+00:05:39.900 --> 00:05:40.840
+The first copy is kept.
+
+00:05:41.520 --> 00:05:44.600
+The later copy is rejected, so revenue is not counted twice.
+
+00:05:45.420 --> 00:05:46.340
+There are two of those repeats.
+
+00:05:47.140 --> 00:05:51.000
+The fifth insert finds an order ID that is already in the accepted table from April.
+
+00:05:51.820 --> 00:05:54.280
+Loading it again would double-counted, so it is rejected.
+
+00:05:54.280 --> 00:05:56.720
+The sixth insert finds late rows.
+
+00:05:57.300 --> 00:06:00.380
+The order date is before May, but the row arrived in the May file.
+
+00:06:00.940 --> 00:06:03.740
+These are real orders, so the disposition is accepted late.
+
+00:06:04.400 --> 00:06:05.100
+There are three of them.
+
+00:06:05.700 --> 00:06:06.840
+The summary shows six rules.
+
+00:06:07.580 --> 00:06:13.100
+Renamed column, currency format, two nulls, two in-file duplicates, one already loaded
+
+00:06:13.100 --> 00:06:14.940
+duplicate and three late arrivals.
+
+00:06:15.600 --> 00:06:17.040
+Nothing was dropped without a reason.
+
+00:06:17.040 --> 00:06:28.460
+Now apply the fix with psql -d harbormart_l34 -f sql/05_apply_month2_fix_postgres.sql.
+
+00:06:29.480 --> 00:06:31.280
+Read the select list line by line.
+
+00:06:31.940 --> 00:06:38.440
+Order ID, order date, region, channel, category and units sold are copied as they are.
+
+00:06:39.080 --> 00:06:41.360
+With the date and the units cast to their real types.
+
+00:06:42.140 --> 00:06:45.880
+Net sales is read from the renamed column and written into net revenue.
+
+00:06:46.480 --> 00:06:50.400
+Replace removes the dollar sign and the second replace removes the comma.
+
+00:06:51.080 --> 00:06:59.460
+So dollar 1, comma 328.42 becomes 1328.42, which casts clean lead to numeric 12, comma 2.
+
+00:07:00.080 --> 00:07:01.820
+Gross margin is cleaned the same way.
+
+00:07:02.540 --> 00:07:06.220
+The where clause skips any source row whose exception disposition is rejected.
+
+00:07:07.120 --> 00:07:09.440
+Late rows are not rejected, so they are loaded.
+
+00:07:10.280 --> 00:07:11.720
+The inset adds 21 rows.
+
+00:07:12.360 --> 00:07:20.760
+The controls after the fix are 225 rows, 225 distinct keys, $90,340 and 27 cents.
+
+00:07:21.420 --> 00:07:24.560
+And a date range from the 1st of January through the 31st of May.
+
+00:07:25.240 --> 00:07:29.180
+The distinct keys still equal the row count, so the duplicates did not get in.
+
+00:07:29.660 --> 00:07:38.340
+Now reconcile with psql -d harbormart_l34 -f sql/06_reconciliation_postgres.sql.
+
+00:07:38.340 --> 00:07:47.460
+26 raw rows, 21 accepted, 5 rejected, 21 plus 5 equals 26 and the result says reconciled.
+
+00:07:48.000 --> 00:07:51.800
+The 3 late rows are inside the 21 accepted rows, not added again.
+
+00:07:52.620 --> 00:07:58.940
+Then export the accepted orders and the exception table with sql/07_export_clean_postgres.sql
+
+00:07:59.740 --> 00:08:01.840
+using the same clean contract as lesson 33.
+
+00:08:02.560 --> 00:08:04.700
+The SQL side now agrees with itself.
+
+00:08:05.420 --> 00:08:07.100
+The workbook must agree with SQL.
+
+00:08:08.080 --> 00:08:13.840
+Build the controls workbook with python3 scripts/build_controls_workbook.py.
+
+00:08:14.620 --> 00:08:20.560
+It keeps the lesson 33 order sheet and summary formulas and it adds a control sheet.
+
+00:08:21.100 --> 00:08:24.640
+On that sheet, the SQL side is written into column B.
+
+00:08:25.380 --> 00:08:27.600
+The workbook side is a formula in column C.
+
+00:08:28.580 --> 00:08:30.220
+Count A counts the order IDs.
+
+00:08:30.940 --> 00:08:37.280
+A sum product formula counts distinct order IDs and it ignores blank cells so it does not divide by 0.
+
+00:08:38.000 --> 00:08:39.400
+Sum adds net revenue.
+
+00:08:40.120 --> 00:08:42.760
+Mean and max read the first and last order date.
+
+00:08:43.560 --> 00:08:46.500
+A sixth line checks that distinct keys equal the row count.
+
+00:08:47.240 --> 00:08:50.360
+Each status formula says pass only when the two sides match.
+
+00:08:51.280 --> 00:08:55.560
+Then refresh with python3 scripts/refresh_controls_workbook.py.
+
+00:08:55.560 --> 00:09:00.300
+Passing the clean export, the workbook and the label month-2o fixed.
+
+00:09:00.940 --> 00:09:03.820
+LibreOffice headless recalculates the formulas for real.
+
+00:09:04.500 --> 00:09:09.080
+The printed controls are row count 225 against 225.
+
+00:09:09.820 --> 00:09:13.340
+Distinct keys 225 against 225.
+
+00:09:14.040 --> 00:09:18.800
+Net revenue $90,340 and 27 cents on both sides.
+
+00:09:19.500 --> 00:09:24.420
+First date the first of January, last date the 31st of May and keys equal rows.
+
+00:09:25.060 --> 00:09:26.360
+The overall check says pass.
+
+00:09:26.940 --> 00:09:28.180
+All control totals match.
+
+00:09:28.800 --> 00:09:31.500
+That is the total check from the lesson 33 runbook.
+
+00:09:31.940 --> 00:09:34.380
+Extended from two numbers to the full set of controls.
+
+00:09:35.380 --> 00:09:38.900
+The written control totals runbook lists these steps in order.
+
+00:09:39.720 --> 00:09:42.000
+Reset to the lesson 33 ending point.
+
+00:09:42.980 --> 00:09:44.100
+Read the baseline controls.
+
+00:09:45.160 --> 00:09:46.240
+Show the naive load failing.
+
+00:09:47.140 --> 00:09:47.960
+Stage the raw file.
+
+00:09:48.860 --> 00:09:49.800
+Build the exception table.
+
+00:09:50.800 --> 00:09:51.200
+Apply the fix.
+
+00:09:51.860 --> 00:09:52.460
+Reconcile.
+
+00:09:52.960 --> 00:09:54.980
+Export and refresh the workbook.
+
+00:09:55.600 --> 00:10:00.380
+Run Python 3 verified lesson 34.py to repeat the whole path.
+
+00:10:01.100 --> 00:10:07.040
+It checks the baseline, the naive failure, every exception rule, the fix controls, the
+
+00:10:07.040 --> 00:10:12.860
+reconciliation, the DuckDB controls on the clean export, the workbook control check and
+
+00:10:12.860 --> 00:10:13.240
+the challenge.
+
+00:10:13.980 --> 00:10:16.320
+It ends with all lesson 34 checks passed.
+
+00:10:16.980 --> 00:10:18.220
+The challenge is the June file.
+
+00:10:18.220 --> 00:10:25.880
+It renames revenue to net amount and it writes money with a decimal comma such as 1.168,82.
+
+00:10:26.620 --> 00:10:31.680
+It also has two late May rows, two duplicates inside the file and one blank amount.
+
+00:10:32.380 --> 00:10:38.220
+The solution records those problems, rejects three rows, accepts 14, flags two late rows
+
+00:10:38.740 --> 00:10:41.600
+and reconciles 14 plus 3 to 17 raw rows.
+
+00:10:42.140 --> 00:10:46.280
+Accepted June net revenue is $8417.43.
+
+00:10:46.280 --> 00:10:52.300
+A production reality check, a monthly file can change in more than one way at once and
+
+00:10:52.300 --> 00:10:56.220
+a pipeline that only checks the grand total can miss a duplicate that is cancelled out
+
+00:10:56.220 --> 00:10:57.040
+by a missing row.
+
+00:10:57.700 --> 00:11:03.400
+That is why row count, distinct keys, revenue and the date range are checked together and
+
+00:11:03.400 --> 00:11:05.420
+why rejected rows are kept with their reasons.
+
+00:11:06.100 --> 00:11:11.660
+To recap, four control totals, an exception table that explains every failed row, a May
+
+00:11:11.660 --> 00:11:16.520
+stress test that caught the renamed column, the currency format, the duplicates, the
+
+00:11:16.520 --> 00:11:24.240
+nulls and the late rows and a fix that rerun cleanly to 225 orders and $90,340.27.
+
+00:11:24.880 --> 00:11:29.020
+You have just stress tested the month-2 refresh and prove the controls.
+
+00:11:30.060 --> 00:11:36.120
+Next, lesson 35 designs focused executive dashboards and evidence backed business memos
+
+00:11:36.660 --> 00:11:38.120
+on top of this checked pipeline.
+
+00:11:38.740 --> 00:11:43.580
+Keep the control totals and the exception table beside every refresh and I will see
+
+00:11:43.580 --> 00:11:44.520
+you in the next lesson.

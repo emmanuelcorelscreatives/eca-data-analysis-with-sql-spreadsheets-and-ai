@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 34: Control Totals, Exception Tables & Month-2 Refresh (2027)",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "description": "Continue Lesson 33 by automating control totals for row counts, distinct keys, sums, and date ranges, checked SQL-side against the workbook. Build an exception table that captures and explains rows that fail rules, then stress-test a month-2 refresh that arrives with late rows, duplicates, a renamed column, nulls, and a currency format change. Watch the controls catch each problem, apply the fix, re-run, and confirm the workbook matches SQL."
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Data Analysis 2027 — Lesson 34: Control Totals, Exception Tables & Month-2 Refresh",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nThe May refresh file looked ordinary, but it renamed a column, wrote money as currency text, repeated orders, left blanks, and included late April rows.\n\nIn Lesson 34 of Data Analysis 2027 (Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards), we continue the Lesson 33 exports, workbook, and refresh runbook:\n- Automated control totals: row count, distinct keys, net revenue, and date range, checked SQL-side against the workbook\n- An exception table that captures and explains rows that fail rules, instead of silently dropping them\n- A month-2 stress test: renamed column, currency format, duplicates, nulls, and late rows\n- The fix and re-run: 204 orders / 74,830.05 becomes 225 orders / 90,340.27, reconciled 21 accepted + 5 rejected = 26 raw rows\n- LibreOffice recalculates the workbook controls sheet for real\n\nTimestamps:\n00:00 The May File That Looked Like a Normal Refresh\n01:01 Four Control Totals, and Why One Number Is Not Enough\n02:19 Live: Baseline Controls and the Naive Month-2 Load\n04:19 Live: Stage the Raw File and Build the Exception Table\n06:18 Live: Fix the Month-2 File, Re-run, and Reconcile\n08:03 Live: Workbook Controls Recalculated by LibreOffice\n09:35 Runbook, Verification, Challenge, and Production Reality\n11:25 Stage 9 Continues: Lesson 35 Dashboards and Memos\n\n#dataanalysis #sql #postgresql #spreadsheets #controltotals #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "control totals",
+    "exception tables",
+    "data refresh",
+    "postgresql 19",
+    "spreadsheets",
+    "duckdb",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "pinned_comment": "Has a monthly refresh ever arrived with a renamed column, duplicate orders, blank values, or late rows? Share what your controls caught, or ask your Lesson 34 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

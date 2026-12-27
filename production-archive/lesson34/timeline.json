@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson34/audio/lesson34_master.wav",
+  "audio_dur": 705.2213,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson34/lesson34_4k.mp4",
+  "master": null,
+  "total_frames": 21157,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 705.2333,
+      "frames": 21157
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 61.14,
+      "frame_start": 0,
+      "frame_end": 1834,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "the may refresh"
+    },
+    {
+      "idx": 1,
+      "start": 61.14,
+      "end": 138.9,
+      "frame_start": 1834,
+      "frame_end": 4167,
+      "placed_start": 61.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "before we open"
+    },
+    {
+      "idx": 2,
+      "start": 138.9,
+      "end": 258.82,
+      "frame_start": 4167,
+      "frame_end": 7765,
+      "placed_start": 138.9,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 258.82,
+      "end": 378.08,
+      "frame_start": 7765,
+      "frame_end": 11342,
+      "placed_start": 258.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "stage the raw"
+    },
+    {
+      "idx": 4,
+      "start": 378.08,
+      "end": 482.56,
+      "frame_start": 11342,
+      "frame_end": 14477,
+      "placed_start": 378.0667,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "apply the fix"
+    },
+    {
+      "idx": 5,
+      "start": 482.56,
+      "end": 575.38,
+      "frame_start": 14477,
+      "frame_end": 17261,
+      "placed_start": 482.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "the sql side"
+    },
+    {
+      "idx": 6,
+      "start": 575.38,
+      "end": 685.54,
+      "frame_start": 17261,
+      "frame_end": 20566,
+      "placed_start": 575.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "the written control"
+    },
+    {
+      "idx": 7,
+      "start": 685.54,
+      "end": 705.221,
+      "frame_start": 20566,
+      "frame_end": 21157,
+      "placed_start": 685.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson34/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "have just stress"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 20818,
+    "copied_frames": 339
+  }
+}
