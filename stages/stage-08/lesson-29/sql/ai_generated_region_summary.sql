@@ -1,0 +1,3 @@
+-- Generated live by schema-aware prompt (ZERO PII sent)
+.mode box
+SELECT region, COUNT(*) AS order_count, COUNT(DISTINCT customer_token) AS distinct_customers, ROUND(SUM(net_revenue), 2) AS total_revenue, ROUND(SUM(gross_margin), 2) AS total_margin, ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2) AS margin_pct FROM read_csv('redacted/harbormart_orders_redacted_l29.csv', header=true, columns={'order_id':'VARCHAR','order_date':'DATE','customer_token':'VARCHAR','region':'VARCHAR','channel':'VARCHAR','category':'VARCHAR','units':'BIGINT','net_revenue':'DECIMAL(10,2)','gross_margin':'DECIMAL(10,2)'}) GROUP BY region ORDER BY region ASC;

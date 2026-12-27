@@ -1,0 +1,1 @@
+Write a DuckDB SQL query to get total revenue, margin percentage, and unique customers by region and channel from our HarborMart orders file.

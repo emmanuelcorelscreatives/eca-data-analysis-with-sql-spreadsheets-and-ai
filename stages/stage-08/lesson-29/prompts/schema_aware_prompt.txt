@@ -1,0 +1,24 @@
+You are a careful SQL analyst using DuckDB 2.0 LTS.
+Return ONLY a single runnable DuckDB SQL query (no markdown fences, no commentary).
+
+Schema-only context for file 'redacted/harbormart_orders_redacted_l29.csv' (ZERO customer rows):
+- order_id VARCHAR
+- order_date DATE
+- customer_token VARCHAR (pseudonymized unique customer key)
+- region VARCHAR (valid values: East, North, South, West)
+- channel VARCHAR (valid values: Mobile, Store, Web)
+- category VARCHAR (valid values: Apparel, Electronics, Home, Office)
+- units BIGINT
+- net_revenue DECIMAL(10,2)
+- gross_margin DECIMAL(10,2)
+
+Task:
+Read 'redacted/harbormart_orders_redacted_l29.csv' with header = true and explicit DECIMAL(10,2) types for net_revenue and gross_margin.
+Return one row per region with columns:
+- region
+- order_count: COUNT(*)
+- distinct_customers: COUNT(DISTINCT customer_token)
+- total_revenue: ROUND(SUM(net_revenue), 2)
+- total_margin: ROUND(SUM(gross_margin), 2)
+- margin_pct: ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2)
+Order by region ASC.
