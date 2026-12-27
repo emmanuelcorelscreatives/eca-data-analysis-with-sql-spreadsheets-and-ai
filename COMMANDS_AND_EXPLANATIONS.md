@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 32-40 (Stages 8-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 33-40 (Stages 8-10) will be appended as they are built.
 
 ## Contents
 
@@ -51,7 +51,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction)
   - Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query (@get-data) & =PY() Snippets
   - Lesson 31: Generating, Reviewing & Debugging PostgreSQL/DuckDB SQL with Minimal Examples
-- [Lessons 32-40 (coming as they are built)](#lessons-32-40-coming-as-they-are-built)
+  - Lesson 32: Catching AI Hallucinations: Golden Tests, Fabricated Columns & Narrative Audits
+- [Lessons 33-40 (coming as they are built)](#lessons-33-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -6153,9 +6154,263 @@ JOIN ship_by_order s ON o.order_id = s.order_id;
 - **Trap 3 — PostgreSQL vs DuckDB integer division:** `SELECT 3 / 4` silently truncates to **`0`** in PostgreSQL 19 while returning **`0.75`** in DuckDB 2.0 LTS. Casting to `DECIMAL(10,4)` and wrapping denominators in `NULLIF(den, 0)` returns **`0.7500`** identically on both engines.
 - **Trap 4 & 5 — Window frames & timezone `DATE_TRUNC`:** Default `RANGE` frames clump tied `2027-01-02` sales (`100, 200, 200, 400`), while `ORDER BY sale_date, sale_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` gives exact `100, 150, 200, 400`. Converting UTC timestamps with `AT TIME ZONE 'America/Chicago'` before `DATE_TRUNC('month', ...)` prevents late-night Jan 31 orders from leaking into February.
 
-## Lessons 32-40 (coming as they are built)
+## Lesson 32: Catching AI Hallucinations: Golden Tests, Fabricated Columns & Narrative Audits
 
-This guide grows with the course. Lessons 32-40 (Stage 8 Lesson 32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Closing out Stage 8 with a repeatable **3-Gate AI Hallucination Audit Suite** in Python, DuckDB 2.0 LTS, and PostgreSQL 19—blocking fabricated tables and columns before execution, verifying golden answers with unit-consistency and time-period bounds, and reconciling every figure and ranking claim in AI-written executive narratives.
+
+### Commands
+
+```bash
+cd stages/stage-08/lesson-32
+python3 scripts/validate_sql_catalog.py
+python3 scripts/run_golden_tests.py
+python3 scripts/audit_narrative_claims.py
+python3 scripts/hallucination_audit.py
+python3 solution/challenge_solution.py
+python3 verify_lesson32.py
+```
+
+Expected: Gate 1 blocks **3** fabricated identifiers in seeded `ai_hallucinated_query.sql` and clears `audited_q1_region_query.sql`; Gate 2 verifies **180** Q1 2027 orders (**$59,750.85** revenue, **$28,227.75** gross margin, **47.24%** margin, **West** leader); Gate 3 catches all **4** seeded narrative hallucinations in `ai_hallucinated_memo.md` and clears `audited_verified_memo.md`; challenge catches **2** channel hallucinations and verifies the corrected brief.
+
+### Seeded hallucinated SQL vs audited SQL (`sql/audited_q1_region_query.sql`)
+
+```sql
+-- AUDITED PRODUCTION SQL (Verified against DuckDB DESCRIBE & PostgreSQL information_schema)
+SELECT
+    region,
+    COUNT(*) AS order_count,
+    ROUND(SUM(net_revenue), 2) AS net_revenue,
+    ROUND(SUM(gross_margin), 2) AS gross_margin,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_revenue), 0), 2) AS margin_pct,
+    CAST(MIN(order_date) AS VARCHAR) AS date_min,
+    CAST(MAX(order_date) AS VARCHAR) AS date_max
+FROM harbormart_orders
+WHERE order_date >= DATE '2027-01-01' AND order_date < DATE '2027-04-01'
+GROUP BY region
+ORDER BY net_revenue DESC;
+```
+
+### Gate 1: Schema catalog validator (`scripts/validate_sql_catalog.py`)
+
+```python
+#!/usr/bin/env python3
+"""Gate 1: Validate AI SQL identifiers against real DuckDB DESCRIBE & PostgreSQL information_schema BEFORE execution."""
+import re, subprocess, sys
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent.parent
+CSV_PATH = LAB / "data/harbormart_q1_2027_l32.csv"
+
+SQL_KEYWORDS = {
+    "select", "from", "where", "group", "by", "order", "desc", "asc", "as", "and", "or",
+    "count", "sum", "avg", "min", "max", "round", "cast", "varchar", "decimal", "date",
+    "nullif", "case", "when", "then", "else", "end", "distinct", "having", "limit",
+    "order_count", "total_revenue", "margin_pct", "date_min", "date_max"
+}
+
+def get_real_catalog() -> tuple[set[str], set[str]]:
+    # 1) DuckDB DESCRIBE live against the real CSV
+    dk_cols_raw = subprocess.check_output(
+        ["duckdb", "-no-agent", "-csv", "-noheader", "-c",
+         f"SELECT column_name FROM (DESCRIBE SELECT * FROM read_csv('{CSV_PATH}'));"],
+        text=True
+    ).strip().splitlines()
+    dk_cols = {c.strip().lower() for c in dk_cols_raw if c.strip()}
+
+    # 2) Cross-verify PostgreSQL 19 information_schema.columns live in a temp table
+    pg_sql = (
+        "CREATE TEMP TABLE harbormart_orders ("
+        "order_id TEXT, order_date DATE, region TEXT, channel TEXT, category TEXT, "
+        "units_sold INT, net_revenue NUMERIC(10,2), gross_margin NUMERIC(10,2)); "
+        "SELECT column_name FROM information_schema.columns WHERE table_name = 'harbormart_orders';"
+    )
+    pg_cols_raw = subprocess.check_output(
+        ["psql", "-d", "postgres", "-A", "-t", "-c", pg_sql], text=True
+    ).strip().splitlines()
+    pg_cols = {c.strip().lower() for c in pg_cols_raw if c.strip() and not c.startswith("CREATE")}
+    assert dk_cols == pg_cols, f"Catalog mismatch DuckDB={dk_cols} vs PG={pg_cols}"
+    return {"harbormart_orders"}, dk_cols
+
+def validate_sql_file(sql_path: Path, valid_tables: set[str], valid_cols: set[str]) -> list[str]:
+    text = re.sub(r"--.*", "", sql_path.read_text())
+    text = re.sub(r"'[^']*'", "", text)
+    errors = []
+
+    # Check FROM table names
+    for tbl in re.findall(r"\bFROM\s+([a-zA-Z_][a-zA-Z0-9_]*)", text, flags=re.IGNORECASE):
+        if tbl.lower() not in valid_tables:
+            errors.append(f"FABRICATED TABLE: '{tbl}' (allowed: {sorted(valid_tables)})")
+
+    # Check identifier tokens in SELECT / WHERE / GROUP BY / ORDER BY
+    aliases = {a.lower() for a in re.findall(r"\bAS\s+([a-zA-Z_][a-zA-Z0-9_]*)", text, flags=re.IGNORECASE)}
+    tables_mentioned = {t.lower() for t in re.findall(r"\bFROM\s+([a-zA-Z_][a-zA-Z0-9_]*)", text, flags=re.IGNORECASE)}
+    for tok in sorted(set(re.findall(r"\b[a-zA-Z_][a-zA-Z0-9_]*\b", text))):
+        tl = tok.lower()
+        if tl in SQL_KEYWORDS or tl in valid_cols or tl in valid_tables or tl in aliases or tl in tables_mentioned:
+            continue
+        errors.append(f"FABRICATED COLUMN: '{tok}' (not in DuckDB DESCRIBE / PG information_schema)")
+    return errors
+
+if __name__ == "__main__":
+    valid_tables, valid_cols = get_real_catalog()
+    print(f"Real Catalog Verified (DuckDB DESCRIBE == PG19 information_schema): {sorted(valid_cols)}")
+    targets = [Path(p) for p in sys.argv[1:]] or [
+        LAB / "sql/ai_hallucinated_query.sql",
+        LAB / "sql/audited_q1_region_query.sql",
+    ]
+    any_fail = False
+    for p in targets:
+        errs = validate_sql_file(p, valid_tables, valid_cols)
+        if errs:
+            print(f"\n[BLOCKED] {p.name} ({len(errs)} fabricated identifiers):")
+            for e in errs:
+                print(f"  - {e}")
+            any_fail = True
+        else:
+            print(f"\n[PASSED]  {p.name} (0 fabricated tables or columns)")
+    sys.exit(1 if any_fail and len(sys.argv) > 1 else 0)
+```
+
+### Gate 3: AI narrative claim auditor (`scripts/audit_narrative_claims.py`)
+
+```python
+#!/usr/bin/env python3
+"""Gate 3: Extract every dollar figure, percentage, period & ranking claim from an AI memo and reconcile against golden truth."""
+import json, re, sys
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent.parent
+GOLDEN = json.loads((LAB / "golden/expected_q1_2027.json").read_text())
+
+def build_allowed_numbers(g: dict) -> tuple[set[float], set[float]]:
+    dollars = {round(g["total_revenue"], 2), round(g["total_margin"], 2)}
+    pcts = {round(g["overall_margin_pct"], 2)}
+    for v in g["by_region"].values():
+        dollars.add(round(v["net_revenue"], 2))
+        dollars.add(round(v["gross_margin"], 2))
+        pcts.add(round(v["margin_pct"], 2))
+    for v in g["by_channel"].values():
+        dollars.add(round(v["net_revenue"], 2))
+        pcts.add(round(v["margin_pct"], 2))
+    return dollars, pcts
+
+def audit_memo(memo_path: Path) -> list[str]:
+    text = memo_path.read_text()
+    allowed_dollars, allowed_pcts = build_allowed_numbers(GOLDEN)
+    issues = []
+
+    # 1) Check every dollar figure in the memo
+    for raw in re.findall(r"\$([0-9,]+(?:\.[0-9]{1,2})?)", text):
+        val = round(float(raw.replace(",", "")), 2)
+        if not any(abs(val - a) < 0.01 for a in allowed_dollars):
+            issues.append(f"HALLUCINATED DOLLAR FIGURE: '${raw}' does not match any verified query output")
+
+    # 2) Check every percentage figure & flag 100x decimal-vs-percent unit errors (< 1.0%)
+    for raw in re.findall(r"([0-9]+(?:\.[0-9]+)?)%", text):
+        val = round(float(raw), 2)
+        if val < 1.0:
+            issues.append(f"UNIT-CONSISTENCY ERROR (100x): '{raw}%' looks like a raw decimal labeled as % (true margin ~47%)")
+        elif not any(abs(val - a) < 0.02 for a in allowed_pcts):
+            issues.append(f"HALLUCINATED PERCENTAGE: '{raw}%' does not match any verified query output")
+
+    # 3) Check reporting period claims (must match Q1 2027, flag Q4 2026 / wrong quarter)
+    for q in re.findall(r"\bQ[1-4]\s+202[0-9]\b", text):
+        if q != GOLDEN["period_label"]:
+            issues.append(f"WRONG TIME PERIOD: memo claims '{q}', but query covers '{GOLDEN['period_label']}' ({GOLDEN['date_min']}..{GOLDEN['date_max']})")
+
+    # 4) Check top-region ranking claims ("<Region> led all regions")
+    m = re.search(r"\b(East|North|South|West)\s+led\s+all\s+regions\b", text)
+    if m and m.group(1) != GOLDEN["top_region"]:
+        issues.append(f"WRONG RANKING CLAIM: memo says '{m.group(1)} led all regions', but verified leader is '{GOLDEN['top_region']}'")
+
+    return issues
+
+if __name__ == "__main__":
+    targets = [Path(p) for p in sys.argv[1:]] or [
+        LAB / "narratives/ai_hallucinated_memo.md",
+        LAB / "narratives/audited_verified_memo.md",
+    ]
+    any_fail = False
+    for p in targets:
+        errs = audit_memo(p)
+        if errs:
+            print(f"\n[REJECTED] {p.name} ({len(errs)} narrative hallucinations caught):")
+            for e in errs:
+                print(f"  - {e}")
+            any_fail = True
+        else:
+            print(f"\n[VERIFIED] {p.name} (0 hallucinations — all figures, units, period & rankings reconciled!)")
+    sys.exit(1 if any_fail and len(sys.argv) > 1 else 0)
+```
+
+### Mini-challenge solution (`solution/challenge_solution.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 32 Challenge Solution: Catch 2 channel hallucinations & verify corrected brief."""
+import json, sys, tempfile
+from pathlib import Path
+
+LAB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAB / "scripts"))
+from audit_narrative_claims import audit_memo
+
+bad_memo = LAB / "narratives/challenge_ai_channel_memo.md"
+bad_errs = audit_memo(bad_memo)
+print(f"Seeded AI channel memo errors caught ({len(bad_errs)}):")
+for e in bad_errs:
+    print(f"  - {e}")
+assert len(bad_errs) == 2, f"Expected 2 hallucinations, got {len(bad_errs)}"
+
+g = json.loads((LAB / "golden/expected_q1_2027.json").read_text())
+ch = g["by_channel"]
+fixed_text = (
+    f"# Channel Brief — HarborMart {g['period_label']} (Audited)\n\n"
+    f"In {g['period_label']}, Store led all channels with **${ch['Store']['net_revenue']:,.2f}** in revenue "
+    f"and a **{ch['Store']['margin_pct']:.2f}%** gross margin, followed by Web (**${ch['Web']['net_revenue']:,.2f}**) "
+    f"and Mobile (**${ch['Mobile']['net_revenue']:,.2f}**).\n"
+)
+with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as tf:
+    tf.write(fixed_text)
+    tmp_p = Path(tf.name)
+try:
+    good_errs = audit_memo(tmp_p)
+    assert len(good_errs) == 0, f"Unexpected errors on corrected memo: {good_errs}"
+    print("Corrected channel brief verified: 0 hallucinations!")
+finally:
+    tmp_p.unlink(missing_ok=True)
+print("CHALLENGE PASSED!")
+```
+
+### Script (`sql/ai_hallucinated_query.sql`)
+
+```sql
+-- DELIBERATELY SEEDED AI HALLUCINATION EXAMPLE (Lesson 32 Lab)
+-- Contains 3 fabricated identifiers that do NOT exist in the real HarborMart catalog:
+--   1) Fabricated table:  harbormart_q1_summary
+--   2) Fabricated column: net_sales_usd       (real column: net_revenue)
+--   3) Fabricated column: profit_margin_pct   (must be computed from gross_margin / net_revenue)
+SELECT
+    region,
+    COUNT(*) AS order_count,
+    ROUND(SUM(net_sales_usd), 2) AS total_revenue,
+    ROUND(AVG(profit_margin_pct), 2) AS margin_pct
+FROM harbormart_q1_summary
+WHERE order_date >= DATE '2027-01-01' AND order_date < DATE '2027-04-01'
+GROUP BY region
+ORDER BY total_revenue DESC;
+```
+
+### How it works, line by line
+
+- **Gate 1 — Schema catalog validation (`scripts/validate_sql_catalog.py`):** Queries real column catalogs from both DuckDB 2.0 LTS (`DESCRIBE`) and PostgreSQL 19 (`information_schema.columns`) before executing any AI SQL—blocking `ai_hallucinated_query.sql` (`harbormart_q1_summary`, `net_sales_usd`, `profit_margin_pct`) with exit code 1 and clearing `audited_q1_region_query.sql`.
+- **Gate 2 — Golden-answer, unit & period regression (`scripts/run_golden_tests.py`):** Runs `audited_q1_region_query.sql` in DuckDB 2.0 LTS and verifies all 4 regions against `golden/expected_q1_2027.json` (**180** orders, **$59,750.85** revenue, **$28,227.75** gross margin, **47.24%** margin, **West** leader), while enforcing percentage-point unit bounds (`1.0 < margin_pct <= 100.0`) and strict Q1 2027 date boundaries (`2027-01-01..2027-03-31`).
+- **Gate 3 — AI narrative claim auditor (`scripts/audit_narrative_claims.py`):** Extracts every dollar figure, percentage, quarter label (`Q[1-4] 202x`), and top-region ranking phrase from executive memos—rejecting all **4** seeded hallucinations in `ai_hallucinated_memo.md` (`$68,420.00`, `0.47%` 100x unit bug, `Q4 2026`, `North led all regions`) and clearing `audited_verified_memo.md`.
+- **One-command repeatable audit (`scripts/hallucination_audit.py`):** Chains all 3 gates into a reusable CLI pre-flight check so no fabricated column, broken metric, or hallucinated executive summary ships to stakeholders.
+
+## Lessons 33-40 (coming as they are built)
+
+This guide grows with the course. Lessons 33-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
