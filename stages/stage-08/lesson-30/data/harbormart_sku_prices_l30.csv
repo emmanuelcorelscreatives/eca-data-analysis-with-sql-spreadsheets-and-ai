@@ -1,0 +1,16 @@
+sku_id,category,product_name,list_price,unit_cost
+SKU-101,Electronics,USB-C Dock 4K,79.00,41.00
+SKU-102,Electronics,Mechanical Keyboard,119.50,62.00
+SKU-103,Electronics,Noise-Canceling Headset,149.00,78.50
+SKU-104,Electronics,27in Monitor Stand,54.00,24.00
+SKU-201,Office,Ergonomic Mouse,45.00,19.50
+SKU-202,Office,LED Desk Lamp,38.50,16.00
+SKU-203,Office,Laptop Riser Pro,49.00,21.00
+SKU-204,Office,Cable Tray Kit,29.00,11.50
+SKU-301,Home,Smart Air Purifier,189.00,98.00
+SKU-302,Home,Insulated Carafe,34.00,13.50
+SKU-303,Home,Desk Organizer Bamboo,27.50,10.50
+SKU-401,Apparel,Merino Zip Hoodie,92.00,44.00
+SKU-402,Apparel,Tech Chino Pants,74.00,33.00
+SKU-403,Apparel,Waterproof Commuter Pack,115.00,56.00
+SKU-404,Apparel,Quarter-Zip Pullover,68.00,30.00
