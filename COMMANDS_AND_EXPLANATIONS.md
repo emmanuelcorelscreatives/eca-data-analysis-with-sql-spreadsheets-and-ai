@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-23 (Stages 1-6). Lessons 24-40 will be appended as they are built.
+**Covered in this edition:** Lessons 1-24 (Stages 1-6 complete). Lessons 25-40 (Stages 7-10) will be appended as they are built.
 
 ## Contents
 
@@ -41,7 +41,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 21: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views
   - Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
   - Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth
-- [Lessons 24-40 (coming as they are built)](#lessons-24-40-coming-as-they-are-built)
+  - Lesson 24: Project 2: Deliver a Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
+- [Lessons 25-40 (coming as they are built)](#lessons-25-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -137,7 +138,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-23 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-24 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -4456,9 +4457,335 @@ SELECT
 
 Challenge: `PARTITION BY channel ORDER BY order_month` resets both the running total and `LAG()` independently per sales channel; filtering to `Online` reconciles its final `channel_running_total` to **17,823.76**.
 
-## Lessons 24-40 (coming as they are built)
+## Lesson 24: Project 2: Deliver a Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
 
-This guide grows with the course. Lessons 24-40 (Stage 6 Lesson 24, and Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Folder: `stages/stage-06/lesson-24/`
+
+### Commands
+
+```bash
+cd stages/stage-06/lesson-24
+psql -d harbormart -f sql/01_setup_project2_schema.sql
+psql -d harbormart -f sql/02_executive_analysis_pack.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson24.py
+```
+
+Expected: 249 orders, **110** distinct customers, **45,095.24** net revenue, **19,959.00** COGS, **25,136.24** gross margin (**55.74%**), variance **0.00**.
+
+### Executive analysis pack (`sql/02_executive_analysis_pack.sql`)
+
+```sql
+-- Stage 6, Lesson 24 (Project 2): Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
+SET search_path TO lesson24, public;
+
+-- 1. FAILURE-FIRST: Why raw order rows inflate Month-0 cohort sizes (83 vs 55 in 2026-10)
+WITH first_m AS (
+    SELECT oc.customer_id, MIN(o.order_month) AS cohort_month
+    FROM orders o
+    JOIN order_customers oc ON oc.order_id = o.order_id
+    GROUP BY oc.customer_id
+)
+SELECT
+    f.cohort_month,
+    COUNT(*) AS naive_order_rows,
+    COUNT(DISTINCT oc.customer_id) AS true_cohort_customers
+FROM orders o
+JOIN order_customers oc ON oc.order_id = o.order_id
+JOIN first_m f ON f.customer_id = oc.customer_id
+WHERE o.order_month = f.cohort_month
+GROUP BY f.cohort_month
+ORDER BY f.cohort_month;
+
+-- 2. COHORT RETENTION MATRIX (Deduplicated to (customer_id, order_month) grain first)
+WITH cust_months AS (
+    SELECT DISTINCT
+        oc.customer_id,
+        o.order_month,
+        (SPLIT_PART(o.order_month, '-', 1)::int * 12 + SPLIT_PART(o.order_month, '-', 2)::int) AS ym_idx
+    FROM orders o
+    JOIN order_customers oc ON oc.order_id = o.order_id
+),
+first_m AS (
+    SELECT customer_id, MIN(order_month) AS cohort_month, MIN(ym_idx) AS cohort_idx
+    FROM cust_months
+    GROUP BY customer_id
+),
+cohort_activity AS (
+    SELECT
+        f.cohort_month,
+        (cm.ym_idx - f.cohort_idx) AS month_offset,
+        COUNT(DISTINCT cm.customer_id) AS active_customers
+    FROM cust_months cm
+    JOIN first_m f ON f.customer_id = cm.customer_id
+    GROUP BY f.cohort_month, (cm.ym_idx - f.cohort_idx)
+)
+SELECT
+    cohort_month,
+    month_offset,
+    active_customers,
+    FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_month ORDER BY month_offset) AS cohort_size,
+    ROUND(
+        100.0 * active_customers
+        / NULLIF(FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_month ORDER BY month_offset), 0),
+        2
+    ) AS retention_pct
+FROM cohort_activity
+WHERE cohort_month IN ('2026-10', '2026-11', '2026-12') AND month_offset <= 3
+ORDER BY cohort_month, month_offset;
+
+-- 3. CATEGORY GROSS MARGIN & PROFITABILITY PACK (Reconciled to $45,095.24 / $25,136.24)
+WITH cat_margin AS (
+    SELECT
+        o.category,
+        COUNT(*) AS orders,
+        SUM(o.units) AS units,
+        ROUND(SUM(o.net_amount), 2) AS net_rev,
+        ROUND(SUM(o.units * p.unit_cost), 2) AS recomputed_cogs,
+        ROUND(SUM(o.net_amount - o.units * p.unit_cost), 2) AS gross_margin
+    FROM orders o
+    JOIN products p ON p.sku_id = o.sku_id
+    GROUP BY o.category
+)
+SELECT
+    category,
+    orders,
+    net_rev,
+    recomputed_cogs,
+    gross_margin,
+    ROUND(100.0 * gross_margin / NULLIF(net_rev, 0), 2) AS margin_pct,
+    ROUND(100.0 * gross_margin / SUM(gross_margin) OVER (), 2) AS share_of_margin_pct
+FROM cat_margin
+ORDER BY gross_margin DESC;
+
+-- 4. EXECUTIVE PACK VALIDATION GATE (Control-Total & Cohort Reconciliation)
+WITH raw_ctrl AS (
+    SELECT
+        COUNT(*) AS raw_orders,
+        ROUND(SUM(net_amount), 2) AS raw_rev,
+        ROUND(SUM(gross_margin), 2) AS raw_margin
+    FROM orders
+),
+pack_margin AS (
+    SELECT
+        COUNT(*) AS pack_orders,
+        ROUND(SUM(o.net_amount), 2) AS pack_rev,
+        ROUND(SUM(o.net_amount - o.units * p.unit_cost), 2) AS pack_margin
+    FROM orders o
+    JOIN products p ON p.sku_id = o.sku_id
+),
+cohort_ctrl AS (
+    SELECT COUNT(DISTINCT customer_id) AS cohort_customers
+    FROM order_customers
+)
+SELECT
+    r.raw_orders,
+    p.pack_orders,
+    c.cohort_customers,
+    p.pack_rev,
+    p.pack_margin,
+    ROUND(p.pack_rev - r.raw_rev, 2) AS rev_variance,
+    ROUND(p.pack_margin - r.raw_margin, 2) AS margin_variance,
+    CASE
+        WHEN r.raw_orders = p.pack_orders
+         AND p.pack_rev = r.raw_rev
+         AND p.pack_margin = r.raw_margin
+         AND c.cohort_customers = 110
+        THEN 'PACK_VALIDATED_OK'
+        ELSE 'VALIDATION_FAILED'
+    END AS pack_status
+FROM raw_ctrl r
+CROSS JOIN pack_margin p
+CROSS JOIN cohort_ctrl c;
+```
+
+### Project 2 solution: segment profitability & reconciliation (`solution/project2_solution.sql`)
+
+```sql
+-- Project 2 Solution: Segment Profitability & Reconciled Executive Pack
+SET search_path TO lesson24, public;
+
+WITH enriched AS (
+    SELECT
+        o.order_id,
+        o.order_month,
+        oc.customer_id,
+        oc.segment,
+        o.net_amount,
+        (o.units * p.unit_cost) AS recomputed_cogs,
+        (o.net_amount - o.units * p.unit_cost) AS recomputed_margin
+    FROM orders o
+    JOIN products p ON p.sku_id = o.sku_id
+    JOIN order_customers oc ON oc.order_id = o.order_id
+),
+seg_summary AS (
+    SELECT
+        segment,
+        COUNT(*) AS orders,
+        COUNT(DISTINCT customer_id) AS customers,
+        ROUND(SUM(net_amount), 2) AS net_rev,
+        ROUND(SUM(recomputed_cogs), 2) AS total_cogs,
+        ROUND(SUM(recomputed_margin), 2) AS gross_margin,
+        ROUND(100.0 * SUM(recomputed_margin) / NULLIF(SUM(net_amount), 0), 2) AS margin_pct
+    FROM enriched
+    GROUP BY segment
+)
+SELECT
+    segment,
+    orders,
+    customers,
+    net_rev,
+    total_cogs,
+    gross_margin,
+    margin_pct,
+    ROUND(SUM(net_rev) OVER (), 2) AS pack_total_rev,
+    ROUND(SUM(gross_margin) OVER (), 2) AS pack_total_margin
+FROM seg_summary
+ORDER BY gross_margin DESC;
+```
+
+### Script (`sql/01_setup_project2_schema.sql`)
+
+```sql
+-- Stage 6, Lesson 24 (Project 2): Validated SQL Executive Analysis Pack (Cohorts, Retention & Margin)
+CREATE SCHEMA IF NOT EXISTS lesson24;
+SET search_path TO lesson24, public;
+
+DROP TABLE IF EXISTS order_customers CASCADE;
+DROP TABLE IF EXISTS orders CASCADE;
+DROP TABLE IF EXISTS products CASCADE;
+DROP TABLE IF EXISTS regions CASCADE;
+
+CREATE TABLE regions (
+    region TEXT PRIMARY KEY,
+    region_manager TEXT NOT NULL,
+    warehouse_hub TEXT NOT NULL
+);
+
+CREATE TABLE products (
+    sku_id TEXT PRIMARY KEY,
+    sku_name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE orders (
+    order_id TEXT PRIMARY KEY,
+    order_date DATE NOT NULL,
+    order_month TEXT NOT NULL,
+    region TEXT,
+    channel TEXT NOT NULL,
+    category TEXT NOT NULL,
+    sku_id TEXT NOT NULL,
+    sku_name TEXT NOT NULL,
+    units INT NOT NULL,
+    net_amount NUMERIC(10,2) NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL,
+    cogs NUMERIC(10,2) NOT NULL,
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE order_customers (
+    order_id TEXT PRIMARY KEY REFERENCES orders(order_id),
+    customer_id TEXT NOT NULL,
+    segment TEXT NOT NULL
+);
+
+\copy regions FROM 'raw/harbormart_regions_l24.csv' CSV HEADER
+\copy products FROM 'raw/harbormart_products_l24.csv' CSV HEADER
+\copy orders FROM 'raw/harbormart_orders_l24.csv' CSV HEADER
+\copy order_customers FROM 'raw/harbormart_order_customers_l24.csv' CSV HEADER
+
+SELECT COUNT(*) AS orders,
+       (SELECT COUNT(DISTINCT customer_id) FROM order_customers) AS distinct_customers,
+       ROUND(SUM(net_amount), 2) AS control_rev,
+       ROUND(SUM(cogs), 2) AS control_cogs,
+       ROUND(SUM(gross_margin), 2) AS control_margin
+FROM orders;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Stage 6, Lesson 24 (Project 2): DuckDB 2.0.1 LTS Parity Check
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l24.csv');
+CREATE OR REPLACE TABLE products AS SELECT * FROM read_csv_auto('raw/harbormart_products_l24.csv');
+CREATE OR REPLACE TABLE order_customers AS SELECT * FROM read_csv_auto('raw/harbormart_order_customers_l24.csv');
+
+WITH cust_months AS (
+    SELECT DISTINCT
+        oc.customer_id,
+        o.order_month,
+        (CAST(SPLIT_PART(o.order_month, '-', 1) AS INT) * 12 + CAST(SPLIT_PART(o.order_month, '-', 2) AS INT)) AS ym_idx
+    FROM orders o
+    JOIN order_customers oc ON oc.order_id = o.order_id
+),
+first_m AS (
+    SELECT customer_id, MIN(order_month) AS cohort_month, MIN(ym_idx) AS cohort_idx
+    FROM cust_months
+    GROUP BY customer_id
+),
+ret AS (
+    SELECT
+        f.cohort_month,
+        (cm.ym_idx - f.cohort_idx) AS month_offset,
+        COUNT(DISTINCT cm.customer_id) AS active_customers
+    FROM cust_months cm
+    JOIN first_m f ON f.customer_id = cm.customer_id
+    GROUP BY f.cohort_month, (cm.ym_idx - f.cohort_idx)
+),
+ret_pct AS (
+    SELECT
+        cohort_month,
+        month_offset,
+        active_customers,
+        ROUND(100.0 * active_customers / FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_month ORDER BY month_offset), 2) AS retention_pct
+    FROM ret
+),
+margin_agg AS (
+    SELECT
+        COUNT(*) AS orders,
+        ROUND(SUM(o.net_amount), 2) AS net_rev,
+        ROUND(SUM(o.net_amount - o.units * p.unit_cost), 2) AS gross_margin
+    FROM orders o
+    JOIN products p ON p.sku_id = o.sku_id
+)
+SELECT
+    (SELECT orders FROM margin_agg) AS orders,
+    (SELECT COUNT(DISTINCT customer_id) FROM order_customers) AS customers,
+    (SELECT retention_pct FROM ret_pct WHERE cohort_month = '2026-10' AND month_offset = 1) AS oct_m1_ret_pct,
+    (SELECT net_rev FROM margin_agg) AS net_rev,
+    (SELECT gross_margin FROM margin_agg) AS gross_margin,
+    ROUND((SELECT net_rev FROM margin_agg) - 45095.24, 2) AS rev_variance,
+    ROUND((SELECT gross_margin FROM margin_agg) - 25136.24, 2) AS margin_variance;
+```
+
+### Script (`starter/project2_starter.sql`)
+
+```sql
+-- Project 2 Starter Template: Segment Profitability & Executive Validation
+SET search_path TO lesson24, public;
+
+-- TODO 1: Build a CTE joining orders, products (1-to-1 on sku_id), and order_customers (1-to-1 on order_id)
+-- TODO 2: Aggregate by oc.segment (B2B vs Consumer): orders, distinct_customers, net_rev, gross_margin, margin_pct
+-- TODO 3: Add a window column SUM(gross_margin) OVER () to verify total margin reconciles to $25,136.24
+SELECT 'Complete the CTEs above and compare against solution/project2_solution.sql' AS status;
+```
+
+### How it works, line by line
+
+- **Cohort grain trap:** counting raw `orders` rows in Month 0 double-counts repeat same-month buyers, inflating `2026-10` from **55** true customers to **83** rows (+50.9%), `2026-11` from 32 to 41, and `2026-12` from 18 to 22.
+- **Deduplicated `cust_months` CTE:** `SELECT DISTINCT oc.customer_id, o.order_month` collapses activity to strictly one row per customer per month, while `SPLIT_PART(o.order_month, '-', 1)::int * 12 + SPLIT_PART(o.order_month, '-', 2)::int` converts year-month text into an integer month index (`ym_idx`) so subtracting across the Dec 2026 -> Jan 2027 rollover produces exact offsets (`0, 1, 2, 3`).
+- **Retention matrix with `FIRST_VALUE()`:** `first_m` finds each customer's `MIN(order_month)` and `MIN(ym_idx)`; `cohort_activity` counts active customers per `(cohort_month, month_offset)`; and `FIRST_VALUE(active_customers) OVER (PARTITION BY cohort_month ORDER BY month_offset)` fetches Month-0 cohort size onto every row. Oct 2026 (55) retains **50.91%** in M1 (28) and **36.36%** in M2 (20); Nov 2026 (32) retains **50.00%** in M1 (16).
+- **Category gross margin without fan-out:** joining `orders` to `products` on primary key `sku_id` is strictly many-to-one, preserving all 249 rows. `SUM(o.net_amount - o.units * p.unit_cost)` recomputes gross margin (**25,136.24**, **55.74%**). Electronics leads dollar margin (**7,293.67**, 52.57%), while Home Goods leads margin rate (**67.84%**, 5,636.49).
+- **Automated Executive Validation Gate:** cross-joining `raw_ctrl`, `pack_margin`, and `cohort_ctrl` verifies `raw_orders = pack_orders = 249`, `cohort_customers = 110`, `rev_variance = 0.00`, and `margin_variance = 0.00`, printing **PACK_VALIDATED_OK**. DuckDB 2.0.1 LTS reproduces all figures with **0.00** variance.
+
+Project 2 solution splits profitability by segment: Consumer (165 orders, 73 customers, 28,060.60 rev, 15,180.10 margin / 54.10%) and B2B (84 orders, 37 customers, 17,034.64 rev, 9,956.14 margin / 58.45%), reconciling via `SUM(...) OVER ()` to 45,095.24 revenue and 25,136.24 margin.
+
+## Lessons 25-40 (coming as they are built)
+
+This guide grows with the course. Lessons 25-40 (Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
