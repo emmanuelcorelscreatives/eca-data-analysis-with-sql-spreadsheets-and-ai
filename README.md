@@ -1,7 +1,6 @@
 # Data Analysis with SQL, Spreadsheets and AI
 
-> **Copy-Pasteable SQL Queries, Spreadsheet Formulas & Line-by-Line Walkthrough Guide:** Read [COMMANDS_AND_CODE_GUIDE.md](./COMMANDS_AND_CODE_GUIDE.md) for every exact PostgreSQL 19 query, DuckDB command, spreadsheet formula, and failure-first reconciliation walkthrough across Stages 1–6.
-
+> **Start here:** [Commands, Code & Line-by-Line Explanation Guide](COMMANDS_AND_EXPLANATIONS.md) ([PDF version](COMMANDS_AND_EXPLANATIONS.pdf)). Copy and paste every command, SQL query and spreadsheet formula from the course, with a line-by-line explanation of how each one works.
 
 Emmanuel Corels Academy
 

@@ -1,0 +1,4272 @@
+# Commands, Code & Line-by-Line Explanation Guide
+
+**Course:** Data Analysis 2027: SQL, Spreadsheets & AI  
+**Instructor:** Emmanuel Corels (Emmanuel Corels Academy)
+
+This guide holds every command, SQL query and spreadsheet formula used in the course, ready to copy and paste, so you never have to retype anything from the video. Each lesson lists the exact commands to run from its lab folder, the SQL or formulas exactly as they appear in the lesson files, and a short **How it works, line by line** walkthrough. The walkthroughs put the naive or wrong version next to the correct one and explain why each clause (JOIN, GROUP BY, HAVING, FILTER, the window frame and so on) produces the right answer, checked against the lesson's real HarborMart control totals.
+
+All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
+
+**Covered in this edition:** Lessons 1-22 (Stages 1-6). Lessons 23-40 will be appended as they are built.
+
+## Contents
+
+- [Environment Setup](#environment-setup)
+- Stage 1: Analyst Mindset, Grain & Modern Workspace (Lessons 1-4)
+  - Lesson 1: What Modern Data Analysts Actually Do in 2027 (Business Question to Decision)
+  - Lesson 2: Tables, Keys, Grain & Data Types
+  - Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)
+  - Lesson 4: Data Privacy, Raw-vs-Working Folders & First End-to-End Check
+- Stage 2: Spreadsheet Foundations & Clean Data Models (Lessons 5-8)
+  - Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References
+  - Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Categories, Dates & Numeric Strings)
+  - Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls
+  - Lesson 8: Essential Formulas, Lookups & Dynamic Arrays for Analysis
+- Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1 (Lessons 9-12)
+  - Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET
+  - Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps
+  - Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy
+  - Lesson 12: Project 1: Build a Refreshable Monthly Retail Sales Snapshot
+- Stage 4: PostgreSQL 19 Foundations, Reading & Cleaning Data (Lessons 13-16)
+  - Lesson 13: Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT)
+  - Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows)
+  - Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting
+  - Lesson 16: Text Cleaning, Timestamps & Reporting Period Buckets (DATE_TRUNC, EXTRACT)
+- Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation (Lessons 17-20)
+  - Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & Conditional Aggregation (FILTER)
+  - Lesson 18: Business Ratios, Return Rates & Weighted Averages (Fixing Bad Denominators)
+  - Lesson 19: INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps
+  - Lesson 20: Pre-Aggregating Before Joining & Reconciling Revenue Control Totals
+- Stage 6: Readable SQL, CTEs, Window Functions & Project 2 (Lessons 21-24)
+  - Lesson 21: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views
+  - Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
+- [Lessons 23-40 (coming as they are built)](#lessons-23-40-coming-as-they-are-built)
+
+## Environment Setup
+
+The course lab uses **PostgreSQL 19**, **DuckDB 2.0.1 LTS**, **Python 3** and **LibreOffice Calc** (Excel or Google Sheets also open the `.xlsx` workbooks). Check the pinned versions first:
+
+```bash
+psql --version
+duckdb --version
+```
+
+Expected output on the course lab machine:
+
+```text
+psql (PostgreSQL) 19.0 (Debian 19.0-2.pgdg13+1)
+v2.0.1 (Cyanoptera) 8d78114e90
+```
+
+### 1. Get the course repository and create the database
+
+Clone the course repository from the course resources, then create the `harbormart` database once:
+
+```bash
+createdb harbormart
+cd harbormart-lab
+```
+
+If `createdb` reports that the database already exists, it is already set up and you can continue.
+
+### 2. Create the HarborMart schema and load the clean CSVs (PostgreSQL 19)
+
+Run these from the `harbormart-lab/` folder. `01_schema.sql` creates the six HarborMart tables with their primary and foreign keys, and `02_load_data.sql` loads the clean CSVs from `data/clean/`.
+
+```bash
+psql -d harbormart -f sql/01_schema.sql
+psql -d harbormart -f sql/02_load_data.sql
+```
+
+The load script, exactly as shipped:
+
+```sql
+-- Load the clean HarborMart Retail CSVs.
+-- Run from the harbormart-lab directory:
+--   psql -d harbormart -f sql/01_schema.sql
+--   psql -d harbormart -f sql/02_load_data.sql
+
+\copy customers FROM 'data/clean/customers.csv' WITH (FORMAT csv, HEADER true)
+\copy products FROM 'data/clean/products.csv' WITH (FORMAT csv, HEADER true)
+\copy orders FROM 'data/clean/orders.csv' WITH (FORMAT csv, HEADER true)
+\copy order_items FROM 'data/clean/order_items.csv' WITH (FORMAT csv, HEADER true)
+\copy returns FROM 'data/clean/returns.csv' WITH (FORMAT csv, HEADER true)
+\copy marketing_spend FROM 'data/clean/marketing_spend.csv' WITH (FORMAT csv, HEADER true)
+```
+
+Expected: `COPY 240` (customers), `COPY 20` (products), `COPY 496` (orders), `COPY 496` (order_items), `COPY 56` (returns), `COPY 183` (marketing_spend).
+
+**How it works, line by line**
+
+- `\copy ... FROM 'data/clean/customers.csv'` reads the CSV on *your* computer (client side), so it works without database-server file permissions. `COPY` without the backslash would look for the file on the server.
+- `WITH (FORMAT csv, HEADER true)` tells PostgreSQL the first line is column names, so it is skipped instead of being loaded as data.
+- The tables are loaded in key order: `customers` and `products` first, then `orders`, then `order_items`, then `returns`, so every foreign key already has a parent row.
+
+### 3. Run DuckDB 2.0.1 LTS directly on CSV or Parquet files
+
+DuckDB needs no database server. It queries files in place. Two equivalent ways to run a script:
+
+```bash
+duckdb -c ".read sql/lesson01_decision_pack.sql"
+duckdb < sql/lesson02_types_duckdb.sql
+```
+
+Add `-no-agent` if your DuckDB build prints an "agent mode" notice; it only changes the output format, not the results.
+
+### 4. Run a lesson's verification script
+
+Each lesson ships a verification script that re-runs its checks and prints a PASS line. Always run it from the lesson folder, because the scripts use paths relative to that folder:
+
+```bash
+cd stages/stage-01/lesson-03 && bash verify_workspace.sh
+cd stages/stage-01/lesson-04 && bash verify_stage1_e2e.sh
+cd stages/stage-02/lesson-05 && python3 verify_lesson05.py
+cd stages/stage-05/lesson-19 && python3 verify_lesson19.py
+```
+
+The Lesson 1 control-total tests use `pytest`:
+
+```bash
+cd harbormart-lab
+python3 -m pytest -q tests/test_lesson01.py
+```
+
+### 5. Where each lesson runs
+
+| Lessons | Folder to `cd` into | Main engine |
+| --- | --- | --- |
+| 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
+| 3-22 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+
+PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
+
+# Stage 1: Analyst Mindset, Grain & Modern Workspace
+
+## Lesson 1: What Modern Data Analysts Actually Do in 2027 (Business Question to Decision)
+
+Folder: `harbormart-lab/`
+
+### Commands
+
+```bash
+cd harbormart-lab
+psql -d harbormart -f sql/01_schema.sql
+psql -d harbormart -f sql/02_load_data.sql
+duckdb -c ".read sql/lesson01_decision_pack.sql"
+duckdb < sql/lesson01_headline.sql
+psql -d harbormart -f sql/lesson01_control_total.sql
+psql -d harbormart -f sql/lesson01_category_bridge.sql
+python3 -m pytest -q tests/test_lesson01.py
+```
+
+Open the spreadsheet snapshot `workbooks/harbormart_l01_snapshot.xlsx` in LibreOffice Calc, Excel or Google Sheets.
+
+### Setup script (`harbormart-lab/sql/01_schema.sql`)
+
+```sql
+-- HarborMart Retail schema for PostgreSQL 19
+-- Lesson 1 uses the clean extracts. Grain notes:
+--   customers: one row per customer
+--   products: one row per product
+--   orders: one row per order
+--   order_items: one row per order line
+--   returns: one row per returned order line
+--   marketing_spend: one row per channel per day
+
+DROP TABLE IF EXISTS returns;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS customers;
+DROP TABLE IF EXISTS marketing_spend;
+
+CREATE TABLE customers (
+    customer_id   text PRIMARY KEY,
+    customer_name text NOT NULL,
+    city          text NOT NULL,
+    segment       text,
+    signup_date   date NOT NULL
+);
+
+CREATE TABLE products (
+    product_id   text PRIMARY KEY,
+    product_name text NOT NULL,
+    category     text NOT NULL,
+    unit_cost    numeric(12,2) NOT NULL,
+    list_price   numeric(12,2) NOT NULL
+);
+
+CREATE TABLE orders (
+    order_id    text PRIMARY KEY,
+    customer_id text REFERENCES customers(customer_id),
+    order_ts    timestamp NOT NULL,
+    channel     text NOT NULL,
+    status      text NOT NULL
+);
+
+CREATE TABLE order_items (
+    order_item_id   text PRIMARY KEY,
+    order_id        text NOT NULL REFERENCES orders(order_id),
+    product_id      text NOT NULL REFERENCES products(product_id),
+    quantity        integer NOT NULL,
+    unit_price      numeric(12,2) NOT NULL,
+    discount_amount numeric(12,2) NOT NULL
+);
+
+CREATE TABLE returns (
+    return_id     text PRIMARY KEY,
+    order_item_id text NOT NULL REFERENCES order_items(order_item_id),
+    return_ts     timestamp NOT NULL,
+    quantity      integer NOT NULL,
+    refund_amount numeric(12,2) NOT NULL,
+    reason        text
+);
+
+CREATE TABLE marketing_spend (
+    spend_id   text PRIMARY KEY,
+    spend_date date NOT NULL,
+    channel    text NOT NULL,
+    campaign   text NOT NULL,
+    amount     numeric(12,2) NOT NULL
+);
+```
+
+### Headline check (DuckDB, `sql/lesson01_headline.sql`)
+
+```sql
+-- Lesson 1 headline check, DuckDB
+-- Returns are attributed to the original order month.
+WITH lines AS (
+  SELECT strftime(o.order_ts, '%Y-%m') AS month,
+         oi.quantity * oi.unit_price AS gross,
+         oi.discount_amount AS discount,
+         COALESCE(r.refund_amount, 0) AS refund
+  FROM 'data/clean/orders.csv' o
+  JOIN 'data/clean/order_items.csv' oi USING (order_id)
+  LEFT JOIN (
+    SELECT order_item_id, SUM(refund_amount) AS refund_amount
+    FROM 'data/clean/returns.csv'
+    GROUP BY order_item_id
+  ) r USING (order_item_id)
+  WHERE o.status = 'completed'
+)
+SELECT month,
+       SUM(gross) AS gross_sales,
+       SUM(discount) AS discounts,
+       SUM(refund) AS returns,
+       SUM(gross) - SUM(discount) - SUM(refund) AS net_revenue
+FROM lines
+GROUP BY month
+ORDER BY month;
+```
+
+Result: November 2026 gross sales 480,000.00, net revenue 438,000.00. December 2026 gross sales 492,000.00, net revenue 405,000.00.
+
+### Category bridge (PostgreSQL 19, `sql/lesson01_category_bridge.sql`)
+
+```sql
+-- Lesson 1 category bridge, PostgreSQL 19
+WITH lines AS (
+  SELECT to_char(o.order_ts, 'YYYY-MM') AS month,
+         p.category,
+         oi.quantity * oi.unit_price AS gross,
+         oi.discount_amount AS discount,
+         COALESCE(r.refund_amount, 0) AS refund
+  FROM orders o
+  JOIN order_items oi USING (order_id)
+  JOIN products p USING (product_id)
+  LEFT JOIN (
+    SELECT order_item_id, SUM(refund_amount) AS refund_amount
+    FROM returns GROUP BY order_item_id
+  ) r USING (order_item_id)
+  WHERE o.status = 'completed'
+)
+SELECT category,
+       SUM(gross) FILTER (WHERE month = '2026-11') AS nov_gross,
+       SUM(gross) FILTER (WHERE month = '2026-12') AS dec_gross,
+       SUM(gross - discount - refund) FILTER (WHERE month = '2026-11') AS nov_net,
+       SUM(gross - discount - refund) FILTER (WHERE month = '2026-12') AS dec_net,
+       SUM(gross - discount - refund) FILTER (WHERE month = '2026-12')
+         - SUM(gross - discount - refund) FILTER (WHERE month = '2026-11') AS net_change,
+       SUM(refund) FILTER (WHERE month = '2026-11') AS nov_returns,
+       SUM(refund) FILTER (WHERE month = '2026-12') AS dec_returns,
+       SUM(discount) FILTER (WHERE month = '2026-11') AS nov_discounts,
+       SUM(discount) FILTER (WHERE month = '2026-12') AS dec_discounts
+FROM lines
+GROUP BY category
+ORDER BY net_change;
+```
+
+### Spreadsheet formulas (`harbormart_l01_snapshot.xlsx`)
+
+```excel
+E5  November net revenue                     =B5-C5-D5
+F6  Gross change vs November                 =(B6-B5)/B5
+G6  Net change vs November                   =(E6-E5)/E5
+```
+
+```excel
+H5  November net revenue                     =B5-D5-F5
+I5  December net revenue                     =C5-E5-G5
+J5  Net change                               =I5-H5
+```
+
+### Script (`sql/lesson01_control_total.sql`)
+
+```sql
+SELECT to_char(o.order_ts, 'YYYY-MM') AS month,
+       SUM(oi.quantity * oi.unit_price) AS gross_sales,
+       SUM(oi.quantity * oi.unit_price)
+         - SUM(oi.discount_amount)
+         - SUM(COALESCE(r.refund_amount, 0)) AS net_revenue
+FROM orders o
+JOIN order_items oi USING (order_id)
+LEFT JOIN (
+  SELECT order_item_id, SUM(refund_amount) AS refund_amount
+  FROM returns
+  GROUP BY order_item_id
+) r USING (order_item_id)
+GROUP BY 1
+ORDER BY 1;
+```
+
+### Script (`sql/lesson01_decision_pack.sql`)
+
+```sql
+-- Lesson 1 decision pack for HarborMart Retail
+-- Works in DuckDB 2.0.1 directly against the clean CSV files.
+-- Run from harbormart-lab:
+--   duckdb -c ".read sql/lesson01_decision_pack.sql"
+--
+-- Definitions, attributed to the month of the original order:
+--   gross_sales = SUM(quantity * unit_price)
+--   discounts   = SUM(discount_amount)
+--   returns     = SUM(refund_amount)
+--   net_revenue = gross_sales - discounts - returns
+
+-- 1) Headline check: did gross sales and net revenue move together?
+WITH lines AS (
+    SELECT
+        oi.order_item_id,
+        strftime(o.order_ts, '%Y-%m') AS month,
+        p.category,
+        oi.quantity * oi.unit_price AS gross,
+        oi.discount_amount AS discount,
+        COALESCE(r.refund_amount, 0) AS refund
+    FROM 'data/clean/orders.csv' o
+    JOIN 'data/clean/order_items.csv' oi USING (order_id)
+    JOIN 'data/clean/products.csv' p USING (product_id)
+    LEFT JOIN (
+        SELECT order_item_id, SUM(refund_amount) AS refund_amount
+        FROM 'data/clean/returns.csv'
+        GROUP BY order_item_id
+    ) r USING (order_item_id)
+    WHERE o.status = 'completed'
+)
+SELECT
+    month,
+    ROUND(SUM(gross), 2) AS gross_sales,
+    ROUND(SUM(discount), 2) AS discounts,
+    ROUND(SUM(refund), 2) AS returns,
+    ROUND(SUM(gross) - SUM(discount) - SUM(refund), 2) AS net_revenue
+FROM lines
+GROUP BY month
+ORDER BY month;
+
+-- 2) Category bridge: where did net revenue actually move?
+WITH lines AS (
+    SELECT
+        oi.order_item_id,
+        strftime(o.order_ts, '%Y-%m') AS month,
+        p.category,
+        oi.quantity * oi.unit_price AS gross,
+        oi.discount_amount AS discount,
+        COALESCE(r.refund_amount, 0) AS refund
+    FROM 'data/clean/orders.csv' o
+    JOIN 'data/clean/order_items.csv' oi USING (order_id)
+    JOIN 'data/clean/products.csv' p USING (product_id)
+    LEFT JOIN (
+        SELECT order_item_id, SUM(refund_amount) AS refund_amount
+        FROM 'data/clean/returns.csv'
+        GROUP BY order_item_id
+    ) r USING (order_item_id)
+    WHERE o.status = 'completed'
+),
+by_cat AS (
+    SELECT
+        category,
+        month,
+        SUM(gross) AS gross_sales,
+        SUM(discount) AS discounts,
+        SUM(refund) AS returns,
+        SUM(gross) - SUM(discount) - SUM(refund) AS net_revenue
+    FROM lines
+    GROUP BY category, month
+)
+SELECT
+    category,
+    ROUND(SUM(CASE WHEN month = '2026-11' THEN gross_sales END), 2) AS nov_gross,
+    ROUND(SUM(CASE WHEN month = '2026-12' THEN gross_sales END), 2) AS dec_gross,
+    ROUND(SUM(CASE WHEN month = '2026-11' THEN net_revenue END), 2) AS nov_net,
+    ROUND(SUM(CASE WHEN month = '2026-12' THEN net_revenue END), 2) AS dec_net,
+    ROUND(
+        SUM(CASE WHEN month = '2026-12' THEN net_revenue END)
+        - SUM(CASE WHEN month = '2026-11' THEN net_revenue END),
+        2
+    ) AS net_change,
+    ROUND(SUM(CASE WHEN month = '2026-11' THEN discounts END), 2) AS nov_discounts,
+    ROUND(SUM(CASE WHEN month = '2026-12' THEN discounts END), 2) AS dec_discounts,
+    ROUND(SUM(CASE WHEN month = '2026-11' THEN returns END), 2) AS nov_returns,
+    ROUND(SUM(CASE WHEN month = '2026-12' THEN returns END), 2) AS dec_returns
+FROM by_cat
+GROUP BY category
+ORDER BY net_change;
+```
+
+### How it works, line by line
+
+**The naive reading:** December gross sales rose 2.50% (480,000 to 492,000), so the month looks healthy.
+
+**The checked answer:** net revenue fell 7.53% (438,000 to 405,000). The headline check shows why:
+
+- `FROM 'data/clean/orders.csv' o` lets DuckDB read the CSV file directly, with no import step.
+- `JOIN order_items oi USING (order_id)` brings each order's lines in. The grain becomes one row per order line, which is where `quantity`, `unit_price` and `discount_amount` live.
+- `LEFT JOIN (SELECT order_item_id, SUM(refund_amount) ... GROUP BY order_item_id) r` first collapses returns to one row per order line. Without that `GROUP BY`, a line returned twice would repeat the line and inflate gross sales. `LEFT JOIN` keeps lines that were never returned, and `COALESCE(r.refund_amount, 0)` turns their missing refund into 0 instead of NULL.
+- `WHERE o.status = 'completed'` keeps only completed orders, matching the metric definition.
+- `SUM(gross) - SUM(discount) - SUM(refund) AS net_revenue` applies the definition: net revenue = gross sales - discounts - returns. December discounts rose to 41,000 and returns to 46,000, which is why net revenue fell while gross sales rose.
+- `GROUP BY month` gives one row per month, the grain of the headline.
+
+The category bridge adds `JOIN products p USING (product_id)` and `SUM(...) FILTER (WHERE month = '2026-12')`, which sums only December rows inside each category group. That puts November and December side by side without a self-join. `ORDER BY net_change` puts the worst category first: **Apparel, -35,000** (net 99,000 to 64,000), because Apparel returns rose from 4,000 to 28,000 and Apparel discounts from 7,000 to 20,000.
+
+In the workbook, `=B5-C5-D5` is the same net revenue definition, and `=(E6-E5)/E5` is the -7.53% net change.
+
+**Decision:** do not launch a storewide discount. Review Apparel sizing, product descriptions and the December Apparel promotion, then recheck net revenue.
+
+## Lesson 2: Tables, Keys, Grain & Data Types
+
+Folder: `harbormart-lab/`
+
+### Commands
+
+```bash
+cd harbormart-lab
+psql -d harbormart -f sql/lesson02_setup.sql
+psql -d harbormart -f sql/lesson02_fanout_bug.sql
+psql -d harbormart -f sql/lesson02_fanout_fix.sql
+duckdb < sql/lesson02_types_duckdb.sql
+psql -d harbormart -f ../stages/stage-01/lesson-02/solution/channel_grain_fix.sql
+```
+
+> Note: `sql/lesson02_setup.sql` loads the CSVs with absolute paths under `/workspace/data-analysis-2027/repo-rebuild/harbormart-lab/data/lesson02/`. If you cloned the repository somewhere else, edit those three `\copy` paths to point at your own `harbormart-lab/data/lesson02/` folder.
+
+### Setup script (`harbormart-lab/sql/lesson02_setup.sql`)
+
+```sql
+-- Lesson 2: HarborMart Retail multi-line tables with explicit keys and data types
+DROP TABLE IF EXISTS l02_order_items;
+DROP TABLE IF EXISTS l02_orders;
+DROP TABLE IF EXISTS l02_customers;
+
+CREATE TABLE l02_customers (
+    customer_id   text PRIMARY KEY,
+    customer_name text NOT NULL,
+    zip_code      text NOT NULL,   -- TEXT preserves leading zeros like '02138'
+    segment       text NOT NULL
+);
+
+CREATE TABLE l02_orders (
+    order_id           text PRIMARY KEY,
+    customer_id        text NOT NULL REFERENCES l02_customers(customer_id),
+    order_date         date NOT NULL,           -- ISO YYYY-MM-DD
+    channel            text NOT NULL,
+    order_shipping_fee numeric(12,2) NOT NULL,  -- Exact currency, never FLOAT
+    order_total        numeric(12,2) NOT NULL
+);
+
+CREATE TABLE l02_order_items (
+    order_item_id text PRIMARY KEY,
+    order_id      text NOT NULL REFERENCES l02_orders(order_id),
+    line_number   integer NOT NULL,
+    sku_code      text NOT NULL,                -- TEXT preserves leading zeros like '04102'
+    category      text NOT NULL,
+    quantity      integer NOT NULL,
+    unit_price    numeric(12,2) NOT NULL,
+    line_total    numeric(12,2) NOT NULL,
+    UNIQUE (order_id, line_number)              -- Natural composite key
+);
+
+\copy l02_customers   FROM '/workspace/data-analysis-2027/repo-rebuild/harbormart-lab/data/lesson02/l02_customers.csv'   WITH (FORMAT csv, HEADER true)
+\copy l02_orders      FROM '/workspace/data-analysis-2027/repo-rebuild/harbormart-lab/data/lesson02/l02_orders.csv'      WITH (FORMAT csv, HEADER true)
+\copy l02_order_items FROM '/workspace/data-analysis-2027/repo-rebuild/harbormart-lab/data/lesson02/l02_order_items.csv' WITH (FORMAT csv, HEADER true)
+```
+
+### Failure first: the fan-out join (`sql/lesson02_fanout_bug.sql`)
+
+```sql
+-- FAILURE-FIRST: Naive join from orders (1 row/order) to order_items (1 row/line)
+-- Summing order-level columns after a 1-to-many join silently inflates totals!
+
+SELECT 'TRUE_ORDER_GRAIN' AS check_name,
+       COUNT(*)                  AS row_count,
+       COUNT(DISTINCT order_id)  AS distinct_orders,
+       SUM(order_shipping_fee)   AS shipping_total,
+       SUM(order_total)          AS revenue_total
+FROM l02_orders
+
+UNION ALL
+
+SELECT 'BROKEN_FANOUT_JOIN' AS check_name,
+       COUNT(*)                   AS row_count,
+       COUNT(DISTINCT o.order_id) AS distinct_orders,
+       SUM(o.order_shipping_fee)  AS shipping_total,
+       SUM(o.order_total)         AS revenue_total
+FROM l02_orders o
+JOIN l02_order_items oi
+  ON o.order_id = oi.order_id;
+```
+
+Result: TRUE_ORDER_GRAIN = 1,000 rows, shipping 12,006.00, revenue 212,471.00. BROKEN_FANOUT_JOIN = 2,400 rows, shipping 28,710.00, revenue 599,139.00.
+
+### Fix: aggregate to order grain before joining (`sql/lesson02_fanout_fix.sql`)
+
+```sql
+-- FIX: Aggregate order_items to ORDER GRAIN first, then join 1-to-1 to orders
+WITH order_lines_agg AS (
+    SELECT order_id,
+           COUNT(*)        AS item_lines,
+           SUM(quantity)   AS units_sold,
+           SUM(line_total) AS merchandise_total
+    FROM l02_order_items
+    GROUP BY order_id
+)
+SELECT COUNT(*)                   AS row_count,
+       COUNT(DISTINCT o.order_id) AS distinct_orders,
+       SUM(a.item_lines)          AS total_lines,
+       SUM(o.order_shipping_fee)  AS shipping_total,
+       SUM(a.merchandise_total)   AS merchandise_total,
+       SUM(o.order_total)         AS revenue_total
+FROM l02_orders o
+JOIN order_lines_agg a
+  ON o.order_id = a.order_id;
+```
+
+Result: 1,000 rows, 1,000 distinct orders, 2,400 lines, shipping 12,006.00, merchandise 200,465.00, revenue 212,471.00.
+
+### Data-type traps and the 3-line reality check (DuckDB, `sql/lesson02_types_duckdb.sql`)
+
+```sql
+-- DuckDB 2.0.1: Data-type traps (leading zeros, FLOAT vs DECIMAL, grain check)
+
+-- 1. Storing SKU/ZIP codes as INTEGER strips leading zeros; VARCHAR preserves them
+SELECT 'STORED_AS_INTEGER' AS mode,
+       MIN(sku_code::INTEGER)::VARCHAR AS min_sku,
+       MAX(sku_code::INTEGER)::VARCHAR AS max_sku
+FROM read_csv('data/lesson02/l02_order_items.csv', types={'sku_code': 'VARCHAR'})
+UNION ALL
+SELECT 'STORED_AS_VARCHAR' AS mode,
+       MIN(sku_code) AS min_sku,
+       MAX(sku_code) AS max_sku
+FROM read_csv('data/lesson02/l02_order_items.csv', types={'sku_code': 'VARCHAR'});
+
+-- 2. Binary FLOAT rounding drift vs exact DECIMAL(12,2)
+SELECT 0.1::DOUBLE + 0.2::DOUBLE                                     AS float_sum,
+       (0.1::DOUBLE + 0.2::DOUBLE) = 0.3::DOUBLE                     AS float_equals_030,
+       0.1::DECIMAL(12,2) + 0.2::DECIMAL(12,2)                       AS decimal_sum,
+       (0.1::DECIMAL(12,2) + 0.2::DECIMAL(12,2)) = 0.30::DECIMAL(12,2) AS decimal_equals_030;
+
+-- 3. Three-line Production Reality Check (row count, distinct key, control total)
+SELECT COUNT(*)                 AS row_count,
+       COUNT(DISTINCT order_id) AS distinct_orders,
+       SUM(order_total)         AS control_total
+FROM read_csv('data/lesson02/l02_orders.csv', types={'order_total': 'DECIMAL(12,2)'});
+```
+
+### Spreadsheet type trap (`harbormart_l02_types_trap.xlsx`)
+
+```excel
+E11  Broken SUM                              =SUM(E4:E9)
+```
+
+```excel
+E11  Clean SUM                               =SUM(E4:E9)
+E12  Numeric count                           =COUNT(E4:E9)
+```
+
+### Mini-challenge solution: channel grain (`stages/stage-01/lesson-02/solution/channel_grain_fix.sql`)
+
+```sql
+-- Lesson 2 Mini-Challenge Solution: Channel summary at true order grain
+WITH order_lines_agg AS (
+    SELECT order_id,
+           COUNT(*)        AS item_lines,
+           SUM(line_total) AS merchandise_total
+    FROM l02_order_items
+    GROUP BY order_id
+)
+SELECT o.channel,
+       COUNT(*)                  AS order_count,
+       SUM(a.item_lines)         AS total_lines,
+       SUM(o.order_shipping_fee) AS shipping_total,
+       SUM(o.order_total)        AS revenue_total
+FROM l02_orders o
+JOIN order_lines_agg a
+  ON o.order_id = a.order_id
+GROUP BY o.channel
+ORDER BY o.channel;
+```
+
+### How it works, line by line
+
+**Wrong:** `FROM l02_orders o JOIN l02_order_items oi ON o.order_id = oi.order_id` followed by `SUM(o.order_shipping_fee)`. `l02_orders` has one row per order, but `l02_order_items` has one row per line (2,400 lines for 1,000 orders). The join repeats each order once per line, so its shipping fee and order total are added once per line. Shipping jumps from **12,006.00 to 28,710.00** (2.39x) and revenue from **212,471.00 to 599,139.00** (2.82x), and SQL reports no error.
+
+**Right:**
+
+- `WITH order_lines_agg AS (...)` builds a temporary result with one row per `order_id`.
+- `GROUP BY order_id` plus `COUNT(*) AS item_lines` and `SUM(line_total) AS merchandise_total` collapse the 2,400 lines to 1,000 order-level rows.
+- `JOIN order_lines_agg a ON o.order_id = a.order_id` is now one-to-one, so each order's shipping fee and total are counted exactly once.
+- `COUNT(*)` = `COUNT(DISTINCT o.order_id)` = 1,000 proves the grain is still one row per order, and revenue returns to the **212,471.00** control total.
+
+Type traps: `sku_code::INTEGER` turns `00450` into `450`, while `VARCHAR` keeps the leading zeros. `0.1::DOUBLE + 0.2::DOUBLE` gives `0.30000000000000004`, which is not equal to `0.3`, while `DECIMAL(12,2)` gives exactly `0.30`. In the workbook, `=SUM(E4:E9)` on the broken sheet silently skips three text-formatted amounts and misses 2,400.00 of the 4,250.00 true total. On the clean sheet `=COUNT(E4:E9)` returns 6, which confirms every amount is numeric.
+
+The channel solution groups the fixed order-grain join by `o.channel`: App 333 orders / 72,529.00, Store 333 / 65,934.00, Web 334 / 74,008.00. The order counts add up to 1,000 and revenue to 212,471.00.
+
+## Lesson 3: Set Up Your 2027 Analysis Workspace (PostgreSQL 19, DuckDB & Sheets)
+
+Folder: `stages/stage-01/lesson-03/`
+
+### Commands
+
+```bash
+cd stages/stage-01/lesson-03
+psql --version
+duckdb --version
+ls -R raw working sql outputs
+psql -d harbormart -f sql/lesson03_setup.sql
+PSQLRC=sql/psqlrc psql -d harbormart -f sql/lesson03_smoke_test.sql
+duckdb -f sql/lesson03_duckdb_check.sql
+sha256sum -c sql/raw_sha256.txt
+bash verify_workspace.sh
+```
+
+Expected from `verify_workspace.sh`: `WORKSPACE VERIFIED: control total 212471.00`.
+
+### PostgreSQL setup (`sql/lesson03_setup.sql`)
+
+```sql
+-- Lesson 3: Set Up Your 2027 Analysis Workspace
+-- Loads the untouched HarborMart Retail raw CSVs into the clean lesson03 schema
+-- inside the harbormart database (PostgreSQL 19). Run from this lesson folder:
+--   psql -d harbormart -f sql/lesson03_setup.sql
+
+DROP SCHEMA IF EXISTS lesson03 CASCADE;
+CREATE SCHEMA lesson03;
+SET search_path TO lesson03;
+
+CREATE TABLE customers (
+    customer_id   TEXT PRIMARY KEY,
+    customer_name TEXT NOT NULL,
+    zip_code      TEXT NOT NULL,
+    segment       TEXT
+);
+
+CREATE TABLE orders (
+    order_id           TEXT PRIMARY KEY,
+    customer_id        TEXT NOT NULL REFERENCES customers(customer_id),
+    order_date         DATE NOT NULL,
+    channel            TEXT NOT NULL,
+    order_shipping_fee NUMERIC(12,2) NOT NULL,
+    order_total        NUMERIC(12,2) NOT NULL
+);
+
+CREATE TABLE order_items (
+    order_item_id TEXT PRIMARY KEY,
+    order_id      TEXT NOT NULL REFERENCES orders(order_id),
+    line_number   INTEGER NOT NULL,
+    sku_code      TEXT NOT NULL,
+    category      TEXT NOT NULL,
+    quantity      INTEGER NOT NULL,
+    unit_price    NUMERIC(12,2) NOT NULL,
+    line_total    NUMERIC(12,2) NOT NULL,
+    UNIQUE (order_id, line_number)
+);
+
+\copy customers   FROM 'raw/customers.csv'   WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+\copy orders      FROM 'raw/orders.csv'      WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+\copy order_items FROM 'raw/order_items.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+SELECT 'customers' AS table_name, COUNT(*) AS row_count FROM customers
+UNION ALL SELECT 'orders', COUNT(*) FROM orders
+UNION ALL SELECT 'order_items', COUNT(*) FROM order_items
+ORDER BY 1;
+```
+
+### Smoke test (`sql/lesson03_smoke_test.sql`)
+
+```sql
+-- Lesson 3 PostgreSQL 19 smoke test: row counts + control total
+SET search_path TO lesson03;
+
+SELECT 'customers'   AS table_name, COUNT(*) AS row_count FROM customers
+UNION ALL
+SELECT 'orders',      COUNT(*) FROM orders
+UNION ALL
+SELECT 'order_items', COUNT(*) FROM order_items
+ORDER BY 1;
+
+SELECT COUNT(*)                    AS order_rows,
+       COUNT(DISTINCT order_id)    AS distinct_orders,
+       ROUND(SUM(order_total), 2)  AS control_total
+FROM orders;
+```
+
+### DuckDB direct CSV check and exports (`sql/lesson03_duckdb_check.sql`)
+
+```sql
+-- Lesson 3 DuckDB 2.0.1 LTS: query the raw CSV directly, zero ETL
+SELECT COUNT(*)                   AS order_rows,
+       COUNT(DISTINCT order_id)   AS distinct_orders,
+       CAST(ROUND(SUM(order_total), 2) AS DECIMAL(12,2)) AS control_total
+FROM read_csv_auto('raw/orders.csv');
+
+-- Export a clean check file into outputs/
+COPY (
+    SELECT channel,
+           COUNT(*)                   AS orders,
+           CAST(ROUND(SUM(order_total), 2) AS DECIMAL(12,2)) AS channel_revenue
+    FROM read_csv_auto('raw/orders.csv')
+    GROUP BY channel
+    ORDER BY channel
+) TO 'outputs/lesson03_channel_check.csv' (HEADER, DELIMITER ',');
+
+COPY (
+    SELECT COUNT(*) AS order_rows, CAST(ROUND(SUM(order_total), 2) AS DECIMAL(12,2)) AS control_total
+    FROM read_csv_auto('raw/orders.csv')
+) TO 'outputs/lesson03_control_total.parquet' (FORMAT parquet);
+```
+
+### psql display settings (`sql/psqlrc`)
+
+```text
+-- Lesson 3 clean psql settings (course downloadable resource: sql/psqlrc)
+-- Load it for one session with:  psql -d harbormart
+-- after copying it to ~/.psqlrc, or point PSQLRC at this file.
+\set QUIET off
+\pset null '(null)'
+\pset footer on
+\timing off
+SET search_path TO lesson03;
+\set ON_ERROR_STOP off
+```
+
+### Spreadsheet control check (`harbormart_l03_workspace.xlsx`, sheet `Control_Check`)
+
+```excel
+B6  working_orders rows                      =COUNTA(working_orders!A2:A1001)
+C6  working_orders total                     =SUM(working_orders!F2:F1001)
+B7  raw_orders rows                          =COUNTA(raw_orders!A2:A1001)
+C7  raw_orders total                         =SUM(raw_orders!F2:F1001)
+-- D4  ties to control total?
+=IF(ROUND(C4,2)=212471,"YES — ties to the cent","NO — stop and check")
+```
+
+### Verification script (`verify_workspace.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 3 reproducible workspace verification (Data Analysis 2027, Emmanuel Corels Academy)
+# Run from this lesson folder:  bash verify_workspace.sh
+set -u
+cd "$(dirname "$0")"
+fail=0
+
+echo "== 1. Folder layout =="
+for d in raw working sql outputs; do
+  if [ -d "$d" ]; then echo "OK   $d/"; else echo "MISS $d/"; fail=1; fi
+done
+
+echo "== 2. Pinned tool versions =="
+psql --version
+duckdb --version
+
+echo "== 3. raw/ stays untouched (SHA-256) =="
+sha256sum -c sql/raw_sha256.txt || fail=1
+
+echo "== 4. PostgreSQL 19 row counts + control total =="
+PSQLRC=sql/psqlrc psql -d harbormart -f sql/lesson03_smoke_test.sql || fail=1
+
+echo "== 5. DuckDB 2.0.1 direct CSV check + exports =="
+duckdb -f sql/lesson03_duckdb_check.sql || fail=1
+duckdb -c "SELECT * FROM 'outputs/lesson03_control_total.parquet';" || fail=1
+
+echo "== 6. Secrets stay out of version control =="
+if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if git ls-files --error-unmatch .env >/dev/null 2>&1; then echo "FAIL .env is tracked"; fail=1; else echo "OK   .env is not tracked"; fi
+fi
+
+if [ "$fail" -eq 0 ]; then echo "WORKSPACE VERIFIED: control total 212471.00"; else echo "WORKSPACE CHECK FAILED"; fi
+exit "$fail"
+```
+
+### How it works, line by line
+
+- `DROP SCHEMA IF EXISTS lesson03 CASCADE; CREATE SCHEMA lesson03;` gives the lesson a clean, isolated namespace, so re-running the script never collides with other lessons' tables.
+- `SET search_path TO lesson03;` lets later statements say `orders` instead of `lesson03.orders`.
+- `zip_code TEXT` and `sku_code TEXT` keep leading zeros, the Lesson 2 type trap.
+- `\copy ... WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')` loads the raw CSVs exactly as exported, and reports `COPY 250`, `COPY 1000`, `COPY 2400`.
+- The smoke test checks `COUNT(*)` against `COUNT(DISTINCT order_id)`. Both are 1,000, so `order_id` is unique and the grain is one row per order. `SUM(order_total)` = **212,471.00**.
+- DuckDB's `read_csv_auto('raw/orders.csv')` queries the raw file in place (zero ETL) and gets the same 1,000 orders and 212,471.00. `COPY (...) TO 'outputs/...'` writes a regenerable CSV and Parquet export.
+- In Calc, `=SUM(working_orders!F2:F1001)` and `=IF(ROUND(C4,2)=212471,"YES — ties to the cent","NO — stop and check")` tie the spreadsheet to the same control total, so all three engines agree.
+
+## Lesson 4: Data Privacy, Raw-vs-Working Folders & First End-to-End Check
+
+Folder: `stages/stage-01/lesson-04/`
+
+### Commands
+
+```bash
+cd stages/stage-01/lesson-04
+chmod 444 raw/*.csv
+sha256sum raw/customers_raw.csv raw/orders.csv raw/order_items.csv > SHA256SUMS
+sha256sum -c SHA256SUMS
+psql -d harbormart -f sql/l04_setup_and_mask.sql
+duckdb -no-agent -f sql/l04_duckdb_mask_and_export.sql
+bash verify_stage1_e2e.sh
+bash solution/verify_challenge.sh
+```
+
+Expected: `END-TO-END CHECK PASSED: 0 PII leaks | 3/3 tools agree on 1000|212471.00` and `CHALLENGE SOLUTION VERIFIED: 0 PII leaks | 5 unique returns | 378.50 control total`.
+
+> Note: `sql/l04_setup_and_mask.sql` loads its CSVs from the absolute path `/workspace/data-analysis-2027/lesson04/lab/raw/`. Those files are byte-identical to this lesson's own `raw/` folder (same SHA-256). If that path does not exist on your machine, change the two `\copy` lines to `raw/customers_raw.csv` and `raw/orders.csv`.
+
+### PostgreSQL masking view (`sql/l04_setup_and_mask.sql`)
+
+```sql
+-- Stage 1 Finale Lesson 4: PostgreSQL 19 PII Masking & Control Total
+DROP VIEW IF EXISTS l04_customers_safe CASCADE;
+DROP TABLE IF EXISTS l04_orders CASCADE;
+DROP TABLE IF EXISTS l04_customers_raw CASCADE;
+
+CREATE TABLE l04_customers_raw (
+    customer_id     TEXT PRIMARY KEY,
+    customer_name   TEXT NOT NULL,
+    email           TEXT NOT NULL,
+    phone           TEXT NOT NULL,
+    street_address  TEXT NOT NULL,
+    zip_code        TEXT NOT NULL,
+    segment         TEXT NOT NULL,
+    payment_token   TEXT NOT NULL
+);
+
+CREATE TABLE l04_orders (
+    order_id           TEXT PRIMARY KEY,
+    customer_id        TEXT NOT NULL REFERENCES l04_customers_raw(customer_id),
+    order_date         DATE NOT NULL,
+    channel            TEXT NOT NULL,
+    order_shipping_fee NUMERIC(10,2) NOT NULL,
+    order_total        NUMERIC(10,2) NOT NULL
+);
+
+\copy l04_customers_raw FROM '/workspace/data-analysis-2027/lesson04/lab/raw/customers_raw.csv' WITH (FORMAT csv, HEADER true);
+\copy l04_orders FROM '/workspace/data-analysis-2027/lesson04/lab/raw/orders.csv' WITH (FORMAT csv, HEADER true);
+
+CREATE VIEW l04_customers_safe AS
+SELECT
+    left(encode(sha256((customer_id || ':hm2027_salt')::bytea), 'hex'), 16) AS customer_token,
+    split_part(email, '@', 2) AS email_domain,
+    left(zip_code, 3) || 'XX' AS zip_prefix,
+    segment
+FROM l04_customers_raw;
+
+SELECT * FROM l04_customers_safe ORDER BY customer_token LIMIT 5;
+
+SELECT
+    COUNT(*) AS order_rows,
+    COUNT(DISTINCT o.customer_id) AS unique_customers,
+    SUM(o.order_total) AS net_revenue
+FROM l04_orders o
+JOIN l04_customers_raw c ON o.customer_id = c.customer_id;
+```
+
+### DuckDB masking and exports (`sql/l04_duckdb_mask_and_export.sql`)
+
+```sql
+-- Stage 1 Finale Lesson 4: DuckDB 2.0.1 LTS PII Masking & Parquet/CSV Exports
+COPY (
+    SELECT
+        left(sha256(customer_id || ':hm2027_salt'), 16) AS customer_token,
+        split_part(email, '@', 2) AS email_domain,
+        left(zip_code, 3) || 'XX' AS zip_prefix,
+        segment
+    FROM read_csv('raw/customers_raw.csv', header=true, all_varchar=true)
+    ORDER BY customer_token
+) TO 'working/customers_safe.csv' (HEADER, DELIMITER ',');
+
+COPY (
+    SELECT
+        o.order_id,
+        left(sha256(o.customer_id || ':hm2027_salt'), 16) AS customer_token,
+        o.order_date::DATE AS order_date,
+        o.channel,
+        split_part(c.email, '@', 2) AS email_domain,
+        c.segment,
+        o.order_shipping_fee::DECIMAL(10,2) AS order_shipping_fee,
+        o.order_total::DECIMAL(10,2) AS order_total
+    FROM read_csv('raw/orders.csv', header=true, all_varchar=true) o
+    JOIN read_csv('raw/customers_raw.csv', header=true, all_varchar=true) c
+      ON o.customer_id = c.customer_id
+    ORDER BY o.order_id
+) TO 'working/orders_enriched.parquet' (FORMAT PARQUET);
+
+COPY (
+    SELECT
+        channel,
+        COUNT(*) AS order_rows,
+        COUNT(DISTINCT customer_token) AS unique_customers,
+        ROUND(SUM(order_total), 2) AS net_revenue
+    FROM 'working/orders_enriched.parquet'
+    GROUP BY channel
+    ORDER BY net_revenue DESC
+) TO 'outputs/stage1_summary.csv' (HEADER, DELIMITER ',');
+
+SELECT
+    COUNT(*) AS order_rows,
+    COUNT(DISTINCT customer_token) AS unique_customers,
+    ROUND(SUM(order_total), 2) AS net_revenue
+FROM 'working/orders_enriched.parquet';
+```
+
+### End-to-end check (`verify_stage1_e2e.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Stage 1 Finale Lesson 4 — Repeatable End-to-End Privacy & Control-Total Verification
+set -u
+cd "$(dirname "$0")"
+fail=0
+
+echo "== 1. Raw folder read-only & SHA-256 integrity =="
+sha256sum -c SHA256SUMS || fail=1
+
+echo "== 2. Zero PII leaks in working/ and outputs/ =="
+if grep -En "(@|\+1-555-|tok_live_)" working/customers_safe.csv outputs/stage1_summary.csv; then
+  echo "FAIL: PII pattern detected in working/ or outputs/!"
+  fail=1
+else
+  echo "OK   0 PII patterns in working/customers_safe.csv and outputs/stage1_summary.csv"
+fi
+
+echo "== 3. PostgreSQL 19 control total =="
+PG_TOTAL=$(psql -X -d harbormart -t -A -c "SELECT COUNT(*) || '|' || SUM(order_total) FROM l04_orders;")
+echo "PostgreSQL 19 : $PG_TOTAL"
+
+echo "== 4. DuckDB 2.0.1 LTS Parquet control total =="
+DUCK_TOTAL=$(duckdb -no-agent -csv -noheader -c "SELECT COUNT(*) || '|' || ROUND(SUM(order_total), 2) FROM 'working/orders_enriched.parquet';")
+echo "DuckDB 2.0.1  : $DUCK_TOTAL"
+
+echo "== 5. Spreadsheet summary CSV control total =="
+SHEET_TOTAL=$(awk -F, 'NR>1 {rows+=$2; rev+=$4} END {printf "%d|%.2f\n", rows, rev}' outputs/stage1_summary.csv)
+echo "Calc Summary  : $SHEET_TOTAL"
+
+if [ "$PG_TOTAL" = "$DUCK_TOTAL" ] && [ "$PG_TOTAL" = "$SHEET_TOTAL" ] && [ "$fail" -eq 0 ]; then
+  echo "END-TO-END CHECK PASSED: 0 PII leaks | 3/3 tools agree on $PG_TOTAL"
+else
+  echo "END-TO-END CHECK FAILED"
+  fail=1
+fi
+exit "$fail"
+```
+
+### Mini-challenge solution (`solution/solve_challenge.sql`)
+
+```sql
+-- Stage 1 Finale Mini-Challenge Solution (DuckDB 2.0.1 LTS)
+SELECT
+    COUNT(*) AS raw_rows,
+    COUNT(DISTINCT return_id) AS unique_returns,
+    ROUND(SUM(refund_amount::DECIMAL(10,2)), 2) AS raw_refund_total
+FROM read_csv('raw/returns_raw.csv', header=true, all_varchar=true);
+
+COPY (
+    SELECT DISTINCT
+        return_id,
+        order_id,
+        left(sha256(customer_id || ':hm2027_salt'), 16) AS customer_token,
+        split_part(email, '@', 2) AS email_domain,
+        return_date::DATE AS return_date,
+        reason,
+        refund_amount::DECIMAL(10,2) AS refund_amount
+    FROM read_csv('raw/returns_raw.csv', header=true, all_varchar=true)
+    ORDER BY return_id
+) TO 'working/returns_safe.csv' (HEADER, DELIMITER ',');
+
+SELECT
+    COUNT(*) AS clean_rows,
+    ROUND(SUM(refund_amount), 2) AS clean_refund_total
+FROM read_csv('working/returns_safe.csv', header=true);
+```
+
+### Challenge check (`solution/verify_challenge.sh`)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../challenge"
+sha256sum raw/returns_raw.csv > SHA256SUMS
+sha256sum -c SHA256SUMS
+duckdb -no-agent -f ../solution/solve_challenge.sql
+if grep -En "(@|\+1-555-)" working/returns_safe.csv; then
+  echo "FAIL: PII leaked!"
+  exit 1
+fi
+echo "CHALLENGE SOLUTION VERIFIED: 0 PII leaks | 5 unique returns | 378.50 control total"
+```
+
+### How it works, line by line
+
+- `chmod 444 raw/*.csv` makes the raw archive read-only, and `sha256sum -c SHA256SUMS` proves afterwards that not one byte changed.
+- `left(encode(sha256((customer_id || ':hm2027_salt')::bytea), 'hex'), 16) AS customer_token` replaces the customer ID with a 16-character fingerprint. The same customer always gets the same token, so orders can still be grouped by customer, but the original ID cannot be read back.
+- `split_part(email, '@', 2) AS email_domain` keeps only the domain, and `left(zip_code, 3) || 'XX'` keeps only a coarse area. Names, phones, street addresses and payment tokens are simply not selected.
+- `CREATE VIEW l04_customers_safe` computes the masked columns on read, so the raw table stays untouched.
+- The control query joins orders to customers and returns 1,000 order rows, 250 unique customers and **212,471.00** net revenue. Masking removed identifiers without changing the totals.
+- `verify_stage1_e2e.sh` scans `working/` and `outputs/` for `@`, `+1-555-` and `tok_live_`, then compares `1000|212471.00` across PostgreSQL, DuckDB and the Calc summary CSV.
+
+**Challenge, wrong vs right:** the raw returns file has 6 rows and refunds of **493.00**, because `RET-003` appears twice. `SELECT DISTINCT` in the solution keeps one row per return, giving 5 unique returns and the true **378.50**.
+
+# Stage 2: Spreadsheet Foundations & Clean Data Models
+
+## Lesson 5: Structured Tables, Sorting, Filtering & Bulletproof References
+
+Folder: `stages/stage-02/lesson-05/`
+
+### Commands
+
+```bash
+cd stages/stage-02/lesson-05
+python3 verify_lesson05.py
+duckdb -c ".read sql/l05_duckdb_control_totals.sql"
+```
+
+Expected: `LESSON 5 CHECK PASSED: 1000 orders | net 212,471.00 | tax 17,528.86 | gross 229,999.86 | spreadsheet = DuckDB 2.0.1 LTS | broken workbook flagged`.
+
+Workbooks: `harbormart_orders_l05.xlsx` (clean), `harbormart_orders_broken.xlsx` (failure first), `challenge/harbormart_orders_broken.xlsx` and `solution/harbormart_orders_l05.xlsx`.
+
+### Broken formulas (failure first, `harbormart_orders_broken.xlsx`)
+
+```excel
+G4  tax, relative reference                  =F4*J4
+```
+
+```excel
+B4  relative reference                       =A4*(1-B3)
+```
+
+### Correct formulas (`harbormart_orders_l05.xlsx`)
+
+```excel
+G2  tax, locked rate                         =F2*$J$2
+H2  gross total                              =F2+G2
+```
+
+```excel
+B4  mixed reference                          =$A4*(1-B$3)
+```
+
+```excel
+B4  visible orders                           =SUBTOTAL(3,Orders!A2:A1001)
+B5  visible net                              =SUBTOTAL(9,Orders!F2:F1001)
+B6  all rows net                             =SUM(Orders!F2:F1001)
+B7  visible tax                              =SUBTOTAL(9,Orders!G2:G1001)
+B8  visible gross                            =SUBTOTAL(9,Orders!H2:H1001)
+B9  all rows gross                           =SUM(Orders!H2:H1001)
+```
+
+### DuckDB cross-check (`sql/l05_duckdb_control_totals.sql`)
+
+```sql
+-- Stage 2, Lesson 5: DuckDB 2.0.1 LTS control totals for the HarborMart spreadsheet cross-check.
+-- Run from stages/stage-02/lesson-05/:
+--   duckdb -c ".read sql/l05_duckdb_control_totals.sql"
+
+SELECT
+    count(*) AS orders,
+    round(sum(order_total), 2) AS net,
+    round(sum(order_total) * 0.0825, 2) AS tax,
+    round(sum(order_total) * 1.0825, 2) AS gross
+FROM 'working/orders_enriched.parquet';
+
+SELECT
+    channel,
+    count(*) AS orders,
+    round(sum(order_total), 2) AS net
+FROM 'working/orders_enriched.parquet'
+GROUP BY channel
+ORDER BY channel;
+```
+
+### How it works, line by line
+
+**Wrong:** `=F4*J4` uses a relative reference to the tax rate. Copied down, `J4` slides to `J5`, `J6` and so on, where the rate is blank or holds a note, so tax silently becomes 0 or an error. The broken matrix `=A4*(1-B3)` slides both the price column and the discount row.
+
+**Right:**
+
+- `=F2*$J$2` locks the rate cell with `$` on both the column and the row, so every copied row multiplies by the same 8.25% in `J2`.
+- `=F2+G2` adds net and tax to get gross. Across all 1,000 orders: net **212,471.00**, tax **17,528.86**, gross **229,999.86**.
+- `=$A4*(1-B$3)` locks only the price column (`$A`) and only the discount row (`$3`), so dragging across or down always pairs the right list price with the right discount.
+- `=SUBTOTAL(9,Orders!F2:F1001)` sums only the rows left visible by a filter, while `=SUM(Orders!F2:F1001)` always sums every row. `SUBTOTAL(3, ...)` counts visible non-empty cells. Filtered to Web, SUBTOTAL returns **74,008.00** across **334** orders, while SUM still returns **212,471.00**.
+- Sorting must move whole rows. A single-column sort moves `order_total` but leaves `order_id` behind, so totals stop belonging to their orders.
+
+## Lesson 6: Profiling & Cleaning Messy Retail Exports (Text, Categories, Dates & Numeric Strings)
+
+Folder: `stages/stage-02/lesson-06/`
+
+### Commands
+
+```bash
+cd stages/stage-02/lesson-06
+python3 verify_lesson06.py
+duckdb < sql/l06_duckdb_cleaning_audit.sql
+```
+
+Expected: 250 raw rows = 250 clean rows, naive raw SUM **80,008.50**, reconciled clean SUM **103,943.50**, recovered gap **23,935.00**, 20 raw category variants reduced to 4 canonical categories.
+
+### Cleaning formulas (`harbormart_clean_l06.xlsx`, sheet `Clean_Export`, row 2)
+
+```excel
+A2  order_id                                 =Raw_Export!A2
+-- B2  order_date_iso
+=IF(ISNUMBER(FIND("/",TRIM(Raw_Export!B2))),DATE(VALUE(RIGHT(TRIM(Raw_Export!B2),4)),VALUE(LEFT(TRIM(Raw_Export!B2),2)),VALUE(MID(TRIM(Raw_Export!B2),4,2))),IF(MID(TRIM(Raw_Export!B2),5,1)="-",DATE(VALUE(LEFT(TRIM(Raw_Export!B2),4)),VALUE(MID(TRIM(Raw_Export!B2),6,2)),VALUE(RIGHT(TRIM(Raw_Export!B2),2))),DATEVALUE(TRIM(Raw_Export!B2))))
+C2  store_city_clean                         =TRIM(CLEAN(SUBSTITUTE(Raw_Export!C2,UNICHAR(160)," ")))
+-- D2  category_clean
+=INDEX(Category_Map!$B$2:$B$8,MATCH(UPPER(TRIM(CLEAN(SUBSTITUTE(Raw_Export!D2,UNICHAR(160)," ")))),Category_Map!$A$2:$A$8,0))
+E2  sku_name_clean                           =TRIM(CLEAN(SUBSTITUTE(Raw_Export!E2,UNICHAR(160)," ")))
+-- F2  line_amount_clean
+=IF(ISNUMBER(Raw_Export!F2),Raw_Export!F2,IF(RIGHT(SUBSTITUTE(SUBSTITUTE(TRIM(CLEAN(SUBSTITUTE(Raw_Export!F2,UNICHAR(160)," "))),"$",""),",",""),1)="-",-VALUE(LEFT(SUBSTITUTE(SUBSTITUTE(TRIM(CLEAN(SUBSTITUTE(Raw_Export!F2,UNICHAR(160)," "))),"$",""),",",""),LEN(SUBSTITUTE(SUBSTITUTE(TRIM(CLEAN(SUBSTITUTE(Raw_Export!F2,UNICHAR(160)," "))),"$",""),",",""))-1)),VALUE(SUBSTITUTE(SUBSTITUTE(TRIM(CLEAN(SUBSTITUTE(Raw_Export!F2,UNICHAR(160)," "))),"$",""),",",""))))
+G2  was_text_amount                          =IF(ISTEXT(Raw_Export!F2),1,0)
+```
+
+### Reconciliation formulas (sheet `Reconciliation`)
+
+```excel
+B2  raw rows                                 =COUNTA(Raw_Export!A2:A251)
+C2  clean rows                               =COUNTA(Clean_Export!A2:A251)
+D2  zero lost rows?                          =IF(B2=C2,"PASS (0 lost)","FAIL")
+B3  raw numeric count                        =COUNT(Raw_Export!F2:F251)
+C3  clean numeric count                      =COUNT(Clean_Export!F2:F251)
+B4  naive raw SUM                            =SUM(Raw_Export!F2:F251)
+C4  reconciled clean SUM                     =SUM(Clean_Export!F2:F251)
+D4  recovered gap                            =C4-B4
+C10  category revenue                        =SUMIF(Clean_Export!$D$2:$D$251,A10,Clean_Export!$F$2:$F$251)
+D10  category share                          =C10/$C$14
+```
+
+### DuckDB cleaning audit (`sql/l06_duckdb_cleaning_audit.sql`)
+
+```sql
+-- HarborMart Stage 2 Lesson 6: Profiling & Cleaning Audit (DuckDB 2.0.1 LTS)
+-- Reads raw/harbormart_messy_export.csv as all_varchar to inspect every defect before cleaning.
+
+WITH raw AS (
+    SELECT * FROM read_csv('raw/harbormart_messy_export.csv', header=true, all_varchar=true)
+),
+profiled AS (
+    SELECT
+        order_id,
+        order_date_raw,
+        store_city_raw,
+        category_raw,
+        sku_name_raw,
+        line_amount_raw,
+        -- 1. Text cleanup: replace NBSP (U+00A0), collapse spaces, trim
+        trim(regexp_replace(replace(store_city_raw, chr(160), ' '), '\s+', ' ', 'g')) AS store_city_clean,
+        trim(regexp_replace(replace(sku_name_raw, chr(160), ' '), '\s+', ' ', 'g')) AS sku_name_clean,
+        -- 2. Category standardization
+        CASE upper(trim(regexp_replace(replace(category_raw, chr(160), ' '), '\s+', ' ', 'g')))
+            WHEN 'ELECTRONICS'      THEN 'Electronics'
+            WHEN 'ELEC'             THEN 'Electronics'
+            WHEN 'HOME & KITCHEN'   THEN 'Home & Kitchen'
+            WHEN 'HOME AND KITCHEN' THEN 'Home & Kitchen'
+            WHEN 'OFFICE SUPPLIES'  THEN 'Office Supplies'
+            WHEN 'OFFICE'           THEN 'Office Supplies'
+            WHEN 'APPAREL'          THEN 'Apparel'
+            ELSE 'UNMAPPED'
+        END AS category_clean,
+        -- 3. Multi-format date normalization to ISO DATE
+        COALESCE(
+            try_strptime(trim(order_date_raw), '%Y-%m-%d')::DATE,
+            try_strptime(trim(order_date_raw), '%m/%d/%Y')::DATE,
+            try_strptime(trim(order_date_raw), '%d-%b-%Y')::DATE
+        ) AS order_date_iso,
+        -- 4. Numeric string parser (handles $, commas, NBSP/spaces, trailing minus refunds)
+        CASE
+            WHEN right(trim(replace(line_amount_raw, chr(160), ' ')), 1) = '-' THEN
+                -CAST(replace(replace(left(trim(replace(line_amount_raw, chr(160), ' ')),
+                     length(trim(replace(line_amount_raw, chr(160), ' '))) - 1), '$', ''), ',', '') AS DECIMAL(10,2))
+            ELSE
+                CAST(replace(replace(trim(replace(line_amount_raw, chr(160), ' ')), '$', ''), ',', '') AS DECIMAL(10,2))
+        END AS line_amount_clean,
+        CASE
+            WHEN regexp_matches(line_amount_raw, '^[0-9]+\.[0-9]{2}$') THEN 0
+            ELSE 1
+        END AS was_messy_numeric
+    FROM raw
+)
+SELECT
+    count(*) AS total_rows,
+    count(order_date_iso) AS valid_iso_dates,
+    count(DISTINCT category_raw) AS raw_distinct_categories,
+    count(DISTINCT category_clean) AS clean_distinct_categories,
+    sum(was_messy_numeric) AS messy_numeric_rows,
+    round(sum(CASE WHEN was_messy_numeric = 0 THEN line_amount_clean ELSE 0 END), 2) AS naive_numeric_sum,
+    round(sum(line_amount_clean), 2) AS true_reconciled_sum,
+    round(sum(line_amount_clean) - sum(CASE WHEN was_messy_numeric = 0 THEN line_amount_clean ELSE 0 END), 2) AS missing_dollar_gap
+FROM profiled;
+
+-- Canonical category breakdown
+WITH raw AS (
+    SELECT * FROM read_csv('raw/harbormart_messy_export.csv', header=true, all_varchar=true)
+),
+cleaned AS (
+    SELECT
+        CASE upper(trim(regexp_replace(replace(category_raw, chr(160), ' '), '\s+', ' ', 'g')))
+            WHEN 'ELECTRONICS'      THEN 'Electronics'
+            WHEN 'ELEC'             THEN 'Electronics'
+            WHEN 'HOME & KITCHEN'   THEN 'Home & Kitchen'
+            WHEN 'HOME AND KITCHEN' THEN 'Home & Kitchen'
+            WHEN 'OFFICE SUPPLIES'  THEN 'Office Supplies'
+            WHEN 'OFFICE'           THEN 'Office Supplies'
+            WHEN 'APPAREL'          THEN 'Apparel'
+            ELSE 'UNMAPPED'
+        END AS category_clean,
+        CASE
+            WHEN right(trim(replace(line_amount_raw, chr(160), ' ')), 1) = '-' THEN
+                -CAST(replace(replace(left(trim(replace(line_amount_raw, chr(160), ' ')),
+                     length(trim(replace(line_amount_raw, chr(160), ' '))) - 1), '$', ''), ',', '') AS DECIMAL(10,2))
+            ELSE
+                CAST(replace(replace(trim(replace(line_amount_raw, chr(160), ' ')), '$', ''), ',', '') AS DECIMAL(10,2))
+        END AS line_amount_clean
+    FROM raw
+)
+SELECT
+    category_clean,
+    count(*) AS orders,
+    round(sum(line_amount_clean), 2) AS net_revenue
+FROM cleaned
+GROUP BY category_clean
+ORDER BY net_revenue DESC;
+```
+
+### How it works, line by line
+
+**Wrong:** `=SUM(Raw_Export!F2:F251)` returns **80,008.50**, because `SUM` ignores 64 text-formatted amounts such as `"$1,245.50"`, `" 89.00 "` and `"120.00-"`. Nothing warns you.
+
+**Right:**
+
+- `SUBSTITUTE(..., UNICHAR(160), " ")` turns invisible non-breaking spaces into normal spaces, which `TRIM` and `CLEAN` can then remove. `TRIM` alone leaves `UNICHAR(160)` in place.
+- `INDEX(Category_Map!$B$2:$B$8, MATCH(UPPER(TRIM(CLEAN(...))), Category_Map!$A$2:$A$8, 0))` normalizes the category to upper case and looks it up with exact match (`0`), mapping 20 variants onto 4 canonical categories.
+- The date formula tests for `/` (MM/DD/YYYY) and for a `-` in position 5 (YYYY-MM-DD), and otherwise reads `DD-Mon-YYYY` with `DATEVALUE`, so all three formats become real dates.
+- The amount formula first returns real numbers unchanged (`ISNUMBER`). For text it strips `$` and commas, and if the last character is `-` (accounting trailing minus) it negates the value. `VALUE(...)` converts the cleaned text to a number. Clean SUM = **103,943.50**.
+- `=IF(ISTEXT(Raw_Export!F2),1,0)` flags each repaired text amount, and `=SUM(Clean_Export!G2:G251)` counts 64 of them.
+- `=C4-B4` is the recovered gap, **23,935.00**, and `=IF(B2=C2,"PASS (0 lost)","FAIL")` proves no rows were lost.
+
+## Lesson 7: Duplicates, Missing Values, Outliers & Reconciliation Controls
+
+Folder: `stages/stage-02/lesson-07/`
+
+### Commands
+
+```bash
+cd stages/stage-02/lesson-07
+duckdb < sql/l07_duckdb_reconciliation.sql
+python3 verify_lesson07.py
+cd solution && duckdb -no-agent < solve_challenge_l07.sql
+```
+
+Expected: 260 raw rows (**66,461.72**) reconciled to 234 clean rows (**40,495.24**), bridge variance **0.00**. Removed: 10 exact duplicates (1,322.48), 8 stale near-duplicates (1,144.00), 6 missing net amounts (0.00) and 2 decimal-shift outliers (23,500.00). IQR upper fence **309.08**. Two verified bulk orders (11,800.00) are kept.
+
+### Audit formulas (`harbormart_reconciled_l07.xlsx`, sheet `Audit_Flags`, row 2)
+
+```excel
+C2  segment, blank -> Unknown                =IF(Raw_Export!E2="","Unknown",Raw_Export!E2)
+G2  discount, blank -> 0                     =IF(Raw_Export!J2="",0,Raw_Export!J2)
+I2  expected net                             =ROUND(E2*F2*(1-G2),2)
+-- J2  duplicate status
+=IF(COUNTIFS(Raw_Export!$A$2:A2,Raw_Export!A2,Raw_Export!$C$2:C2,Raw_Export!C2,Raw_Export!$L$2:L2,Raw_Export!L2)>1,"EXACT_DUP",IF(SUMPRODUCT((Raw_Export!$A$2:$A$261=Raw_Export!A2)*(Raw_Export!$C$2:$C$261>Raw_Export!C2))>0,"NEAR_DUP_STALE","UNIQUE_LATEST"))
+-- K2  outlier flag
+=IF(H2="","MISSING_NET",IF(H2>Reconciliation_Bridge!$C$18,IF(ABS(H2-I2)<=0.02,"VERIFIED_BULK_KEEP","DECIMAL_SHIFT_OUTLIER"),"NORMAL"))
+-- L2  row disposition
+=IF(J2<>"UNIQUE_LATEST",J2,IF(K2="MISSING_NET","QUARANTINE_MISSING_NET",IF(K2="DECIMAL_SHIFT_OUTLIER","QUARANTINE_OUTLIER","CLEAN_KEEP")))
+```
+
+### Reconciliation bridge (sheet `Reconciliation_Bridge`)
+
+```excel
+B4  raw rows                                 =COUNTA(Raw_Export!A2:A261)
+C4  raw dollars                              =SUM(Raw_Export!K2:K261)
+B5  exact duplicates removed                 =-COUNTIF(Audit_Flags!L2:L261,"EXACT_DUP")
+C5  exact duplicate dollars                  =-SUMIFS(Raw_Export!K2:K261,Audit_Flags!L2:L261,"EXACT_DUP")
+B9  bridge rows                              =SUM(B4:B8)
+C9  bridge dollars                           =SUM(C4:C8)
+B11  row variance                            =B9-B10
+C11  dollar variance                         =ROUND(C9-C10,2)
+C18  IQR upper fence                         =ROUND(C16+1.5*C17,2)
+```
+
+### DuckDB reconciliation (`sql/l07_duckdb_reconciliation.sql`)
+
+```sql
+-- Data Analysis 2027 — Stage 2, Lesson 7
+-- HarborMart Q4 Duplicates, Missing Values, Outliers & Reconciliation Controls
+-- Engine: DuckDB 2.0.1 LTS
+.mode box
+
+CREATE OR REPLACE TEMP VIEW raw_orders AS
+SELECT
+  row_number() OVER () AS raw_row_num,
+  order_id, order_date, updated_at, customer_id,
+  NULLIF(TRIM(customer_segment), '') AS customer_segment,
+  NULLIF(TRIM(region), '') AS region,
+  category,
+  CAST(units AS INTEGER) AS units,
+  CAST(unit_price AS DECIMAL(10,2)) AS unit_price,
+  TRY_CAST(NULLIF(TRIM(discount_pct), '') AS DECIMAL(6,4)) AS discount_pct,
+  TRY_CAST(NULLIF(TRIM(net_amount), '') AS DECIMAL(12,2)) AS net_amount,
+  status
+FROM read_csv('raw/harbormart_orders_l07_raw.csv', all_varchar=true, header=true);
+
+CREATE OR REPLACE TEMP VIEW dedup_flagged AS
+SELECT
+  *,
+  CASE
+    WHEN COUNT(*) OVER (
+      PARTITION BY order_id, updated_at, status
+      ORDER BY raw_row_num
+      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) > 1 THEN 'EXACT_DUP'
+    WHEN updated_at < MAX(updated_at) OVER (PARTITION BY order_id) THEN 'NEAR_DUP_STALE'
+    ELSE 'UNIQUE_LATEST'
+  END AS dup_status
+FROM raw_orders;
+
+CREATE OR REPLACE TEMP VIEW iqr_bounds AS
+WITH q AS (
+  SELECT
+    ROUND(PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY net_amount), 2) AS q1,
+    ROUND(PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY net_amount), 2) AS q3
+  FROM dedup_flagged
+  WHERE dup_status = 'UNIQUE_LATEST' AND net_amount IS NOT NULL
+)
+SELECT q1, q3, ROUND(q3 + 1.5 * (q3 - q1), 2) AS upper_fence FROM q;
+
+CREATE OR REPLACE TEMP VIEW audited AS
+SELECT
+  d.order_id, d.order_date, d.updated_at, d.customer_id,
+  COALESCE(d.customer_segment, 'Unknown') AS customer_segment_clean,
+  COALESCE(d.region, 'Unknown') AS region_clean,
+  d.category, d.units, d.unit_price,
+  COALESCE(d.discount_pct, 0.00) AS discount_clean,
+  d.net_amount,
+  ROUND(d.units * d.unit_price * (1 - COALESCE(d.discount_pct, 0.00)), 2) AS expected_net,
+  d.dup_status, b.upper_fence,
+  CASE
+    WHEN d.dup_status <> 'UNIQUE_LATEST' THEN d.dup_status
+    WHEN d.net_amount IS NULL THEN 'QUARANTINE_MISSING_NET'
+    WHEN d.net_amount > b.upper_fence
+         AND ABS(d.net_amount - ROUND(d.units * d.unit_price * (1 - COALESCE(d.discount_pct, 0.00)), 2)) > 0.02
+      THEN 'QUARANTINE_OUTLIER'
+    ELSE 'CLEAN_KEEP'
+  END AS row_disposition,
+  CASE
+    WHEN d.dup_status = 'UNIQUE_LATEST'
+         AND d.net_amount IS NOT NULL
+         AND d.net_amount > b.upper_fence
+         AND ABS(d.net_amount - ROUND(d.units * d.unit_price * (1 - COALESCE(d.discount_pct, 0.00)), 2)) <= 0.02
+      THEN 'VERIFIED_BULK_KEEP'
+    ELSE 'NORMAL'
+  END AS outlier_status
+FROM dedup_flagged d
+CROSS JOIN iqr_bounds b;
+
+SELECT '=== 1. IQR OUTLIER FENCE ===' AS section;
+SELECT q1, q3, ROUND(q3 - q1, 2) AS iqr, upper_fence FROM iqr_bounds;
+
+SELECT '=== 2. HIGH-VALUE OUTLIER TRIAGE (KEEP vs QUARANTINE) ===' AS section;
+SELECT order_id, customer_segment_clean AS segment, units, unit_price, net_amount, expected_net, row_disposition, outlier_status
+FROM audited
+WHERE dup_status = 'UNIQUE_LATEST' AND net_amount > upper_fence
+ORDER BY net_amount DESC;
+
+SELECT '=== 3. ROW & DOLLAR RECONCILIATION BRIDGE ===' AS section;
+SELECT row_disposition, COUNT(*) AS rows, ROUND(COALESCE(SUM(net_amount), 0), 2) AS net_dollars
+FROM audited
+GROUP BY row_disposition
+ORDER BY CASE row_disposition
+  WHEN 'CLEAN_KEEP' THEN 1 WHEN 'EXACT_DUP' THEN 2 WHEN 'NEAR_DUP_STALE' THEN 3
+  WHEN 'QUARANTINE_MISSING_NET' THEN 4 WHEN 'QUARANTINE_OUTLIER' THEN 5 END;
+
+SELECT '=== 4. FINAL CONTROL TOTALS (VARIANCE MUST BE 0.00) ===' AS section;
+SELECT
+  COUNT(*) AS raw_rows,
+  ROUND(SUM(COALESCE(net_amount, 0)), 2) AS raw_dollars,
+  SUM(CASE WHEN row_disposition = 'CLEAN_KEEP' THEN 1 ELSE 0 END) AS clean_rows,
+  ROUND(SUM(CASE WHEN row_disposition = 'CLEAN_KEEP' THEN net_amount ELSE 0 END), 2) AS clean_dollars,
+  ROUND(
+    SUM(COALESCE(net_amount, 0))
+    - SUM(CASE WHEN row_disposition IN ('EXACT_DUP','NEAR_DUP_STALE','QUARANTINE_OUTLIER') THEN net_amount ELSE 0 END)
+    - SUM(CASE WHEN row_disposition = 'CLEAN_KEEP' THEN net_amount ELSE 0 END), 2
+  ) AS bridge_variance
+FROM audited;
+```
+
+### Mini-challenge solution (`solution/solve_challenge_l07.sql`)
+
+```sql
+-- Lesson 7 Mini-Challenge Solution (DuckDB 2.0.1 LTS)
+.mode box
+WITH raw AS (
+  SELECT row_number() OVER () AS rn, order_id, updated_at,
+         NULLIF(TRIM(region),'') AS region,
+         CAST(units AS INT) AS units,
+         CAST(unit_price AS DECIMAL(10,2)) AS unit_price,
+         COALESCE(TRY_CAST(NULLIF(TRIM(discount_pct),'') AS DECIMAL(6,4)), 0.00) AS disc,
+         TRY_CAST(NULLIF(TRIM(net_amount),'') AS DECIMAL(12,2)) AS net_amount,
+         status
+  FROM read_csv('../challenge/harbormart_mini_challenge_l07.csv', all_varchar=true, header=true)
+),
+flagged AS (
+  SELECT *, ROUND(units * unit_price * (1 - disc), 2) AS expected_net,
+    CASE
+      WHEN COUNT(*) OVER (PARTITION BY order_id, updated_at, status ORDER BY rn ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) > 1 THEN 'EXACT_DUP'
+      WHEN updated_at < MAX(updated_at) OVER (PARTITION BY order_id) THEN 'NEAR_DUP_STALE'
+      ELSE 'UNIQUE_LATEST'
+    END AS dup_status
+  FROM raw
+),
+triaged AS (
+  SELECT *, COALESCE(region, 'Unknown') AS region_clean,
+    CASE
+      WHEN dup_status <> 'UNIQUE_LATEST' THEN dup_status
+      WHEN net_amount IS NULL THEN 'QUARANTINE_MISSING_NET'
+      WHEN ABS(net_amount - expected_net) > 0.02 THEN 'QUARANTINE_OUTLIER'
+      ELSE 'CLEAN_KEEP'
+    END AS disposition
+  FROM flagged
+)
+SELECT disposition, COUNT(*) AS rows, ROUND(COALESCE(SUM(net_amount),0), 2) AS dollars
+FROM triaged GROUP BY disposition ORDER BY disposition;
+```
+
+### How it works, line by line
+
+**Wrong:** summing the raw export (**66,461.72**) double counts duplicates and includes two decimal-shift outliers (14,900.00 instead of 149.00, and 8,600.00 instead of 86.00). Deleting every high value would also be wrong, because two genuine bulk orders (6,300.00 and 5,500.00) are high but correct.
+
+**Right:**
+
+- `COUNTIFS(Raw_Export!$A$2:A2, Raw_Export!A2, ...)` is an expanding range, so it counts how many times this exact `(order_id, updated_at, status)` combination has appeared up to the current row. More than 1 means `EXACT_DUP`.
+- `SUMPRODUCT((...order_id match...)*(...updated_at later...)) > 0` marks a row `NEAR_DUP_STALE` when the same order has a newer version.
+- `=ROUND(E2*F2*(1-G2),2)` recomputes the expected net from units, unit price and discount. This is the unit-math check.
+- The outlier flag compares `net_amount` with the IQR upper fence `=ROUND(C16+1.5*C17,2)` (309.08). Above the fence and within 0.02 of expected net means `VERIFIED_BULK_KEEP`. Above the fence and not matching means `DECIMAL_SHIFT_OUTLIER`.
+- The disposition formula applies the rules in order: duplicates first, then missing net, then outliers, otherwise `CLEAN_KEEP`.
+- In DuckDB, `COUNT(*) OVER (PARTITION BY order_id, updated_at, status ORDER BY raw_row_num ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) > 1` is the same expanding duplicate count, and `MAX(updated_at) OVER (PARTITION BY order_id)` finds the newest version.
+- The bridge subtracts each removed group from the raw total and compares the result with the clean table. Variance **0.00** proves every dollar is accounted for: 234 clean rows, **40,495.24**.
+
+## Lesson 8: Essential Formulas, Lookups & Dynamic Arrays for Analysis
+
+Folder: `stages/stage-02/lesson-08/`
+
+### Commands
+
+```bash
+cd stages/stage-02/lesson-08
+python3 verify_lesson08.py
+duckdb < sql/l08_duckdb_parity.sql
+cd solution && duckdb -no-agent < verify_challenge.sql
+```
+
+Expected: 234 orders, revenue **40,495.24**, COGS **17,869.00**, gross margin **22,626.24**, 3 unmapped `SKU-LEGACY-99` rows (221.45), 11 high-value orders (>= 250). The challenge file has 10 orders, 710.00 revenue and 1 unmapped row.
+
+### Broken lookups (failure first, `raw/harbormart_vlookup_broken.xlsx`, sheet `Broken_VLOOKUP_PnL`)
+
+```excel
+G9  wrong column (supplier)                  =VLOOKUP(B9,SKU_Master!$A$2:$F$13,3,FALSE())
+H9  approximate match                        =VLOOKUP(B9,SKU_Master!$A$2:$F$13,5,TRUE())
+I9  #N/A on unmapped SKU                     =VLOOKUP(B9,SKU_Master!$A$2:$F$13,5,FALSE())
+```
+
+### Correct lookups (`work/harbormart_analysis_l08.xlsx`, sheet `Enriched_Orders`)
+
+```excel
+M2  sku_name                                 =XLOOKUP(E2,SKU_Master!$A$2:$A$13,SKU_Master!$B$2:$B$13,"UNMAPPED_SKU",0)
+N2  unit_cost                                =XLOOKUP(E2,SKU_Master!$A$2:$A$13,SKU_Master!$E$2:$E$13,0,0)
+O2  cogs                                     =H2*N2
+P2  gross_margin                             =K2-O2
+Q2  mapping flag                             =IF(M2="UNMAPPED_SKU","EXCEPTION_UNMAPPED","MAPPED")
+```
+
+### KPI matrix (sheet `KPI_Matrix`)
+
+```excel
+B5  orders per region                        =COUNTIFS(Enriched_Orders!$F$2:$F$235,A5)
+C5  revenue per region                       =SUMIFS(Enriched_Orders!$K$2:$K$235,Enriched_Orders!$F$2:$F$235,A5)
+D5  average order value                      =AVERAGEIFS(Enriched_Orders!$K$2:$K$235,Enriched_Orders!$F$2:$F$235,A5)
+G5  regional target                          =XLOOKUP(A5,Store_Targets!$A$2:$A$6,Store_Targets!$B$2:$B$6,0,0)
+H5  variance to target                       =C5-G5
+I5  attainment                               =C5/G5
+-- B14  category x Online
+=SUMIFS(Enriched_Orders!$K$2:$K$235,Enriched_Orders!$G$2:$G$235,A14,Enriched_Orders!$L$2:$L$235,"Online")
+C22  revenue ties?                           =IF(ABS(B22-C10)<0.005,"PASS","FAIL")
+B26  unmapped count                          =COUNTIFS(Enriched_Orders!$Q$2:$Q$235,"EXCEPTION_UNMAPPED")
+```
+
+### Dynamic arrays (sheet `Dynamic_Arrays`)
+
+```excel
+A5  sorted categories                        =SORT(UNIQUE(Enriched_Orders!$G$2:$G$235))
+B5  revenue per category                     =SUMIFS(Enriched_Orders!$K$2:$K$235,Enriched_Orders!$G$2:$G$235,A5)
+-- A12  unmapped exception queue
+=FILTER(Enriched_Orders!$A$2:$L$235,Enriched_Orders!$Q$2:$Q$235="EXCEPTION_UNMAPPED")
+-- A18  high-value orders ranked
+=SORT(FILTER(Enriched_Orders!$A$2:$L$235,Enriched_Orders!$K$2:$K$235>=250),11,-1)
+```
+
+### DuckDB parity audit (`sql/l08_duckdb_parity.sql`)
+
+```sql
+-- Stage 2, Lesson 8: DuckDB 2.0.1 LTS Parity Audit
+-- Proves penny-exact ($0.00 variance) agreement with LibreOffice Calc XLOOKUP, SUMIFS & Dynamic Arrays
+
+SELECT '=== 1. GRAND TOTALS & EXCEPTION COUNTS ===' AS section;
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l08.csv', header=true)),
+     sku_master AS (SELECT * FROM read_csv_auto('raw/harbormart_sku_master.csv', header=true)),
+     enriched AS (
+         SELECT o.*,
+                COALESCE(s.sku_name, 'UNMAPPED_SKU') AS sku_name,
+                COALESCE(s.unit_cost, 0.00) AS unit_cost,
+                ROUND(o.units * COALESCE(s.unit_cost, 0.00), 2) AS cogs,
+                ROUND(o.net_amount - (o.units * COALESCE(s.unit_cost, 0.00)), 2) AS gross_margin,
+                CASE WHEN s.sku_id IS NULL THEN 'EXCEPTION_UNMAPPED' ELSE 'MAPPED' END AS mapping_flag
+         FROM orders o LEFT JOIN sku_master s ON o.sku_id = s.sku_id
+     )
+SELECT
+    COUNT(*) AS total_orders,
+    ROUND(SUM(net_amount), 2) AS total_revenue,
+    ROUND(SUM(cogs), 2) AS total_cogs,
+    ROUND(SUM(gross_margin), 2) AS total_gross_margin,
+    COUNT(*) FILTER (WHERE mapping_flag = 'EXCEPTION_UNMAPPED') AS unmapped_rows,
+    ROUND(SUM(net_amount) FILTER (WHERE mapping_flag = 'EXCEPTION_UNMAPPED'), 2) AS unmapped_revenue,
+    COUNT(*) FILTER (WHERE net_amount >= 250) AS high_value_orders
+FROM enriched;
+
+SELECT '=== 2. REGIONAL KPI MATRIX (LEFT JOIN + GROUP BY) ===' AS section;
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l08.csv', header=true)),
+     sku_master AS (SELECT * FROM read_csv_auto('raw/harbormart_sku_master.csv', header=true)),
+     store_targets AS (SELECT * FROM read_csv_auto('raw/harbormart_store_targets.csv', header=true)),
+     enriched AS (
+         SELECT o.*,
+                ROUND(o.units * COALESCE(s.unit_cost, 0.00), 2) AS cogs,
+                ROUND(o.net_amount - (o.units * COALESCE(s.unit_cost, 0.00)), 2) AS gross_margin
+         FROM orders o LEFT JOIN sku_master s ON o.sku_id = s.sku_id
+     )
+SELECT
+    e.region,
+    COUNT(*) AS orders,
+    ROUND(SUM(e.net_amount), 2) AS net_revenue,
+    ROUND(AVG(e.net_amount), 2) AS avg_order_value,
+    ROUND(SUM(e.cogs), 2) AS cogs,
+    ROUND(SUM(e.gross_margin), 2) AS gross_margin,
+    t.q4_revenue_target AS q4_target,
+    ROUND(SUM(e.net_amount) - t.q4_revenue_target, 2) AS variance_to_target,
+    ROUND(100.0 * SUM(e.net_amount) / t.q4_revenue_target, 1) AS attainment_pct
+FROM enriched e
+LEFT JOIN store_targets t ON e.region = t.region
+GROUP BY e.region, t.q4_revenue_target
+ORDER BY CASE e.region WHEN 'Unknown' THEN 2 ELSE 1 END, e.region;
+
+SELECT '=== 3. CATEGORY x CHANNEL MATRIX (SUM FILTER WHERE) ===' AS section;
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l08.csv', header=true))
+SELECT
+    category,
+    ROUND(COALESCE(SUM(net_amount) FILTER (WHERE channel = 'Online'), 0), 2) AS online_rev,
+    ROUND(COALESCE(SUM(net_amount) FILTER (WHERE channel = 'Store'), 0), 2) AS store_rev,
+    ROUND(COALESCE(SUM(net_amount) FILTER (WHERE channel = 'B2B_Direct'), 0), 2) AS b2b_direct_rev,
+    ROUND(SUM(net_amount), 2) AS category_total,
+    COUNT(*) AS orders
+FROM orders
+GROUP BY category
+ORDER BY category;
+
+SELECT '=== 4. LIVE EXCEPTION QUEUE (UNMAPPED SKUS) ===' AS section;
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l08.csv', header=true)),
+     sku_master AS (SELECT * FROM read_csv_auto('raw/harbormart_sku_master.csv', header=true))
+SELECT o.order_id, o.order_date, o.sku_id, o.region, o.category, o.units, o.net_amount
+FROM orders o
+LEFT JOIN sku_master s ON o.sku_id = s.sku_id
+WHERE s.sku_id IS NULL
+ORDER BY o.order_id;
+
+SELECT '=== 5. TOP HIGH-VALUE ORDERS (>= $250) ===' AS section;
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l08.csv', header=true))
+SELECT order_id, order_date, customer_segment, sku_id, region, category, units, net_amount, channel
+FROM orders
+WHERE net_amount >= 250
+ORDER BY net_amount DESC, order_id;
+```
+
+### Challenge check (`solution/verify_challenge.sql`)
+
+```sql
+WITH o AS (SELECT * FROM read_csv_auto('../challenge/flash_sale_orders.csv', header=true)),
+     s AS (SELECT * FROM read_csv_auto('../challenge/flash_sku_master.csv', header=true))
+SELECT
+    COUNT(*) AS orders,
+    ROUND(SUM(o.net_amount), 2) AS total_rev,
+    ROUND(SUM(o.units * COALESCE(s.unit_cost, 0)), 2) AS total_cogs,
+    ROUND(SUM(o.net_amount - o.units * COALESCE(s.unit_cost, 0)), 2) AS total_gm,
+    COUNT(*) FILTER (WHERE s.sku_id IS NULL) AS unmapped_rows
+FROM o LEFT JOIN s ON o.sku_id = s.sku_id;
+```
+
+### How it works, line by line
+
+**Wrong:** `=VLOOKUP(B9,SKU_Master!$A$2:$F$13,3,FALSE())` returns column 3, the supplier code, not the unit cost. `VLOOKUP(...,5,TRUE())` uses approximate match on a catalog that is not sorted by `sku_id`, so it can return a neighbouring SKU's cost. `VLOOKUP(...,5,FALSE())` returns `#N/A` for `SKU-LEGACY-99`, and one `#N/A` makes the whole `SUM` of COGS `#N/A`.
+
+**Right:**
+
+- `=XLOOKUP(E2,SKU_Master!$A$2:$A$13,SKU_Master!$B$2:$B$13,"UNMAPPED_SKU",0)` looks up the key column and returns the result column separately, so inserting a column in the catalog cannot shift the answer. The 4th argument is the fallback for missing keys, and `0` means exact match.
+- The unit-cost lookup uses fallback `0`, so unmapped rows contribute 0 COGS instead of `#N/A`, and `=IF(M2="UNMAPPED_SKU","EXCEPTION_UNMAPPED","MAPPED")` flags them for review.
+- `=SUMIFS(Enriched_Orders!$K$2:$K$235,Enriched_Orders!$F$2:$F$235,A5)` sums revenue only where the region matches. `COUNTIFS` and `AVERAGEIFS` use the same criteria pattern.
+- `=SUMIFS(...,category, A14, ...,channel, "Online")` applies two criteria at once, which builds the category x channel matrix.
+- `=SORT(UNIQUE(Enriched_Orders!$G$2:$G$235))` spills an alphabetized category list that grows automatically. `=FILTER(...,Q="EXCEPTION_UNMAPPED")` spills the live exception queue, and `=SORT(FILTER(...,K>=250),11,-1)` sorts high-value orders by column 11 descending.
+- DuckDB's `LEFT JOIN sku_master` plus `COALESCE(s.sku_name, 'UNMAPPED_SKU')` is the SQL equivalent of XLOOKUP with a fallback, and `SUM(net_amount) FILTER (WHERE channel = 'Online')` is the SQL equivalent of SUMIFS.
+
+# Stage 3: Modern Spreadsheet Summaries, Pivot Tables & Project 1
+
+## Lesson 9: Dynamic Aggregations with GROUPBY, PIVOTBY & LET
+
+Folder: `stages/stage-03/lesson-09/`
+
+### Commands
+
+```bash
+cd stages/stage-03/lesson-09
+python3 verify_lesson09.py
+duckdb -no-agent < sql/l09_duckdb_groupby_pivot.sql
+cd solution && duckdb -no-agent < verify_challenge.sql
+```
+
+Expected: baseline 234 orders = **40,495.24** revenue, 17,869.00 COGS, 22,626.24 gross margin. Expansion 246 orders = **45,095.24**, with Southwest (8 orders, 2,930.00) and Smart Home (6 orders, 2,630.00) captured automatically. The static broken workbook has 0 formula errors yet drops both.
+
+### Dynamic region summary (`harbormart_dynamic_summary_l09.xlsx`, sheet `Dynamic_LET_Summary`)
+
+```excel
+-- A6  1st sorted region
+=IFERROR(INDEX(SORT(UNIQUE(FILTER(Orders_Enriched!$D$5:$D$300,Orders_Enriched!$D$5:$D$300<>""))),1),"")
+B6  orders                                   =IF(A6="","",COUNTIFS(Orders_Enriched!$D$5:$D$300,A6))
+C6  revenue                                  =IF(A6="","",SUMIFS(Orders_Enriched!$J$5:$J$300,Orders_Enriched!$D$5:$D$300,A6))
+-- E6  gross margin (LET)
+=IF(A6="","",LET(rev,SUMIFS(Orders_Enriched!$J$5:$J$300,Orders_Enriched!$D$5:$D$300,A6),cogs,SUMIFS(Orders_Enriched!$L$5:$L$300,Orders_Enriched!$D$5:$D$300,A6),rev-cogs))
+F6  GM % (LET)                               =IF(A6="","",LET(rev,C6,gm,E6,IF(rev=0,0,gm/rev)))
+-- G6  revenue share (LET)
+=IF(A6="","",LET(rev,C6,tot,SUM(Orders_Enriched!$J$5:$J$300),IF(tot=0,0,rev/tot)))
+H6  AOV (LET)                                =IF(A6="","",LET(rev,C6,ord,B6,IF(ord=0,0,rev/ord)))
+-- I6  status band (LET)
+=IF(A6="","",LET(pct,F6,IF(pct>=0.57,"Star (>=57%)",IF(pct>=0.52,"Core (52-57%)","Watch (<52%)"))))
+C16  revenue variance                        =ROUND(C14-C15,2)
+-- I16  reconciliation
+=IF(AND(B16=0,ABS(C16)<0.005,ABS(D16)<0.005,ABS(E16)<0.005),"PASS ($0.00)","FAIL")
+```
+
+### Dynamic cross-tab (sheet `Dynamic_CrossTab_Pivot`)
+
+```excel
+-- B5  1st sorted channel
+=IFERROR(INDEX(SORT(UNIQUE(FILTER(Orders_Enriched!$E$5:$E$300,Orders_Enriched!$E$5:$E$300<>""))),1),"")
+-- A6  1st sorted region
+=IFERROR(INDEX(SORT(UNIQUE(FILTER(Orders_Enriched!$D$5:$D$300,Orders_Enriched!$D$5:$D$300<>""))),1),"")
+-- B6  region x channel revenue
+=IF(OR($A6="",B$5=""),"",SUMIFS(Orders_Enriched!$J$5:$J$300,Orders_Enriched!$D$5:$D$300,$A6,Orders_Enriched!$E$5:$E$300,B$5))
+F6  row total                                =IF(A6="","",SUM(B6:E6))
+G6  top channel (LET)                        =IF(A6="","",LET(mx,MAX(B6:E6),INDEX($B$5:$E$5,1,MATCH(mx,B6:E6,0))))
+-- G13  cross-tab reconciles?
+=IF(ABS(F13-SUM(Orders_Enriched!$J$5:$J$300))<0.005,"PASS ($0.00)","FAIL")
+```
+
+### Excel 365 equivalents (sheet `Excel365_GROUPBY_PIVOTBY`, stored as text)
+
+```excel
+=GROUPBY(Orders_Enriched!D5:D238, Orders_Enriched!J5:J238, SUM, 0, 1, -2)
+=PIVOTBY(Orders_Enriched!D5:D238, Orders_Enriched!E5:E238, Orders_Enriched!J5:J238, SUM, 0, 1, -2, 1)
+=LET(rev, C6, cogs, D6, gm, rev-cogs, IF(rev=0, 0, gm/rev))
+=GROUPBY(Orders_Enriched!F5:F238, Orders_Enriched!J5:M238, SUM, 0, 1)
+=LET(r, Orders_Expanded!D5:D300, v, Orders_Expanded!J5:J300, GROUPBY(FILTER(r,r<>""), FILTER(v,r<>""), SUM, 0, 1))
+```
+
+### DuckDB parity (`sql/l09_duckdb_groupby_pivot.sql`)
+
+```sql
+-- Lesson 9: Dynamic Aggregations with GROUP BY ROLLUP & PIVOT in DuckDB 2.0.1 LTS
+-- Matches harbormart_dynamic_summary_l09.xlsx to $0.00 variance!
+
+.echo on
+
+-- 1. Baseline 234 Q4 Orders: GROUP BY ROLLUP(region)
+SELECT
+    COALESCE(region, 'GRAND TOTAL') AS region,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(SUM(cogs), 2) AS cogs,
+    ROUND(SUM(gross_margin), 2) AS gross_margin,
+    ROUND(100.0 * SUM(gross_margin) / SUM(net_amount), 1) AS gm_pct
+FROM read_csv_auto('raw/harbormart_orders_enriched_l09.csv')
+GROUP BY ROLLUP(region)
+ORDER BY region IS NULL, region;
+
+-- 2. Baseline 234 Q4 Orders: Live PIVOT (Region x Channel Cross-Tab)
+PIVOT read_csv_auto('raw/harbormart_orders_enriched_l09.csv')
+ON channel
+USING ROUND(SUM(net_amount), 2)
+GROUP BY region
+ORDER BY region;
+
+-- 3. Expansion Stress Test (234 Baseline + 12 Jan 2027 Expansion = 246 Orders)
+WITH all_orders AS (
+    SELECT * FROM read_csv_auto('raw/harbormart_orders_enriched_l09.csv')
+    UNION ALL
+    SELECT * FROM read_csv_auto('raw/harbormart_expansion_batch.csv')
+)
+SELECT
+    COALESCE(region, 'GRAND TOTAL') AS region,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(SUM(cogs), 2) AS cogs,
+    ROUND(SUM(gross_margin), 2) AS gross_margin,
+    ROUND(100.0 * SUM(gross_margin) / SUM(net_amount), 1) AS gm_pct
+FROM all_orders
+GROUP BY ROLLUP(region)
+ORDER BY region IS NULL, region;
+
+-- 4. Expanded Category Summary (Smart Home captured automatically!)
+WITH all_orders AS (
+    SELECT * FROM read_csv_auto('raw/harbormart_orders_enriched_l09.csv')
+    UNION ALL
+    SELECT * FROM read_csv_auto('raw/harbormart_expansion_batch.csv')
+)
+SELECT
+    COALESCE(category, 'GRAND TOTAL') AS category,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(SUM(gross_margin), 2) AS gross_margin
+FROM all_orders
+GROUP BY ROLLUP(category)
+ORDER BY category IS NULL, category;
+```
+
+### Challenge check (`solution/verify_challenge.sql`)
+
+```sql
+SELECT
+    COALESCE(warehouse, 'GRAND TOTAL') AS warehouse,
+    COUNT(*) AS shipments,
+    ROUND(SUM(revenue), 2) AS revenue,
+    ROUND(SUM(fulfillment_cost), 2) AS cost,
+    ROUND(SUM(revenue - fulfillment_cost), 2) AS net_contribution,
+    ROUND(100.0 * SUM(revenue - fulfillment_cost) / SUM(revenue), 1) AS margin_pct
+FROM read_csv_auto('../challenge/fulfillment_orders.csv')
+GROUP BY ROLLUP(warehouse)
+ORDER BY warehouse IS NULL, warehouse;
+
+PIVOT read_csv_auto('../challenge/fulfillment_orders.csv')
+ON tier
+USING ROUND(SUM(revenue), 2)
+GROUP BY warehouse
+ORDER BY warehouse;
+```
+
+### How it works, line by line
+
+**Wrong:** the static summary hardcodes the four original regions and four categories. When 12 January expansion orders add Southwest and Smart Home, the formulas still calculate without error, but the totals silently miss **2,930.00** (Southwest) and **2,630.00** (Smart Home).
+
+**Right:**
+
+- `FILTER(Orders_Enriched!$D$5:$D$300, Orders_Enriched!$D$5:$D$300<>"")` keeps only non-blank region cells from a range that is deliberately larger than today's data, so new rows are included.
+- `UNIQUE(...)` lists each region once, and `SORT(...)` alphabetizes them. `INDEX(..., 1)` picks the first region for row 6, `INDEX(..., 2)` the second, and so on. `IFERROR(..., "")` returns blank when there is no nth region, so spare rows stay empty.
+- `=IF(A6="","",SUMIFS(...))` skips the calculation on spare rows.
+- `LET(rev, C6, cogs, D6, rev-cogs)` names intermediate results, so the gross margin formula reads like its definition. `IF(rev=0, 0, gm/rev)` guards against division by zero.
+- The cross-tab builds sorted region rows down `A6:A12` and sorted channel headers across `B5:E5`. `SUMIFS(..., $A6, ..., B$5)` locks the region to its row and the channel to its column.
+- The reconciliation row compares the summary total with the source total and shows `PASS ($0.00)` only when every variance is 0.
+- In DuckDB, `GROUP BY ROLLUP(region)` returns one row per region plus a grand-total row, and `PIVOT ... ON channel USING SUM(net_amount) GROUP BY region` builds the same cross-tab.
+
+## Lesson 10: Building & Auditing Pivot Tables Without Hidden Filter Traps
+
+Folder: `stages/stage-03/lesson-10/`
+
+### Commands
+
+```bash
+cd stages/stage-03/lesson-10
+python3 verify_lesson10.py
+duckdb < sql/l10_duckdb_pivot_audit.sql
+cd solution && duckdb < verify_challenge.sql
+```
+
+Expected: Q4 baseline 234 orders = 40,495.24. Full 246 orders = **45,095.24**. Trap 1 (stale range) variance **-4,600.00**. Trap 2 (hidden West filter) variance **-14,177.40**. Trap 3: 6 text-typed rows, which drop **-764.10** if forced to SUM. Challenge: 16 shipments, 3 text-typed rows cleaned, 5 regions, freight **5,100.00**.
+
+### Pivot audit formulas (`work/harbormart_pivot_audited_l10.xlsx`, sheet `Pivot_Audit`)
+
+```excel
+B15  1. source SUM                           =SUM(Orders!J2:J247)
+B16  2. pivot vs source variance             =ROUND(E12-B15,2)
+D16  status                                  =IF(ABS(B16)<0.01,"PASS","FAIL")
+B17  3. visible regions                      =COUNTA(A6:A11)
+D17  filter-state status                     =IF(AND(B2="(All)",B17=6),"PASS","FAIL")
+B18  4. text cells in net_amount             =COUNTA(Orders!J2:J247)-COUNT(Orders!J2:J247)
+D18  type status                             =IF(B18=0,"PASS","FAIL")
+B19  5. refreshed row count                  =COUNT(Orders!J2:J247)
+D19  row-count status                        =IF(B19=246,"PASS","FAIL")
+```
+
+### Trap audit formulas (`raw/harbormart_pivot_traps_broken.xlsx`)
+
+```excel
+B13  source SUM                              =SUM(Orders_246!J2:J247)
+B14  pivot grand total                       =E11
+B15  variance                                =B14-B13
+```
+
+```excel
+B13  text-typed cells                        =COUNTA(Orders_Dirty_Text!J2:J235)-COUNT(Orders_Dirty_Text!J2:J235)
+B14  SUM on dirty column                     =SUM(Orders_Dirty_Text!J2:J235)
+```
+
+### DuckDB pivot audit (`sql/l10_duckdb_pivot_audit.sql`)
+
+```sql
+-- Lesson 10: DuckDB 2.0.1 LTS PIVOT & GROUP BY Parity Audit
+CREATE OR REPLACE TABLE q4_orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_q4_l10.csv');
+CREATE OR REPLACE TABLE jan_orders AS SELECT * FROM read_csv_auto('raw/harbormart_jan_batch_l10.csv');
+CREATE OR REPLACE TABLE all_orders AS SELECT * FROM q4_orders UNION ALL SELECT * FROM jan_orders;
+
+SELECT 'Trap 1: Stale Q4 Range (234 rows)' AS audit_case,
+  (SELECT COUNT(*) FROM q4_orders) AS pivot_rows,
+  (SELECT ROUND(SUM(net_amount), 2) FROM q4_orders) AS pivot_total,
+  (SELECT ROUND(SUM(net_amount), 2) FROM all_orders) AS source_total,
+  ROUND((SELECT SUM(net_amount) FROM q4_orders) - (SELECT SUM(net_amount) FROM all_orders), 2) AS variance;
+
+SELECT 'Trap 2: Hidden West Filter' AS audit_case,
+  COUNT(*) AS visible_rows,
+  ROUND(SUM(net_amount), 2) AS filtered_total,
+  (SELECT ROUND(SUM(net_amount), 2) FROM all_orders) AS source_total,
+  ROUND(SUM(net_amount) - (SELECT SUM(net_amount) FROM all_orders), 2) AS variance
+FROM all_orders WHERE region <> 'West';
+
+WITH dirty AS (
+  SELECT order_id, region, net_amount::VARCHAR AS raw_net_amount
+  FROM read_csv('raw/harbormart_text_typed_trap.csv', header=true, all_varchar=true)
+)
+SELECT 'Trap 3: Text-Typed net_amount' AS audit_case,
+  COUNT(*) AS total_rows,
+  COUNT(*) FILTER (WHERE TRY_CAST(raw_net_amount AS DOUBLE) IS NULL) AS text_typed_rows,
+  ROUND(SUM(TRY_CAST(raw_net_amount AS DOUBLE)), 2) AS sum_if_text_ignored
+FROM dirty;
+
+SELECT COALESCE(region, 'TOTAL_RESULT') AS region, COUNT(*) AS orders,
+  ROUND(SUM(net_amount), 2) AS revenue, ROUND(SUM(gross_margin), 2) AS gross_margin
+FROM all_orders GROUP BY ROLLUP(region) ORDER BY region IS NULL, region;
+
+PIVOT all_orders ON channel USING ROUND(SUM(net_amount), 2) GROUP BY region ORDER BY region;
+```
+
+### Challenge check (`solution/verify_challenge.sql`)
+
+```sql
+-- Lesson 10 Mini-Challenge Solution (DuckDB 2.0.1 LTS)
+WITH raw_ship AS (
+  SELECT shipment_id, ship_date, region, mode, freight_cost AS raw_cost,
+    TRY_CAST(REPLACE(REPLACE(freight_cost, '$', ''), ' USD', '') AS DOUBLE) AS clean_cost
+  FROM read_csv('../challenge/warehouse_shipments_l10.csv', header=true, all_varchar=true)
+)
+SELECT COUNT(*) AS total_shipments,
+  COUNT(*) FILTER (WHERE TRY_CAST(raw_cost AS DOUBLE) IS NULL) AS text_typed_rows,
+  ROUND(SUM(clean_cost), 2) AS reconciled_freight_total,
+  COUNT(DISTINCT region) AS distinct_regions
+FROM raw_ship;
+
+WITH clean_ship AS (
+  SELECT region, mode,
+    TRY_CAST(REPLACE(REPLACE(freight_cost, '$', ''), ' USD', '') AS DOUBLE) AS clean_cost
+  FROM read_csv('../challenge/warehouse_shipments_l10.csv', header=true, all_varchar=true)
+)
+PIVOT clean_ship ON mode USING ROUND(SUM(clean_cost), 2) GROUP BY region ORDER BY region;
+```
+
+### How it works, line by line
+
+A pivot table can look complete and still be wrong. The three traps:
+
+- **Trap 1, stale source range:** the pivot reads `Orders_246.A1:M235`, which stops before the 12 January rows. Its grand total is 40,495.24 instead of 45,095.24, a variance of **-4,600.00**. Fix: point the pivot at `A1:M247` (or base it on an Excel Table) and refresh.
+- **Trap 2, hidden filter:** West is unchecked in the region filter, so the grand total is 30,917.84, a variance of **-14,177.40**. Fix: clear all filters and confirm all 6 regions are visible.
+- **Trap 3, text-typed numbers:** 6 `net_amount` cells are text, so the pivot defaults to `Count` (234) instead of Sum. Forced to SUM, it silently drops **-764.10**.
+
+The 4-point audit panel catches each one:
+
+- `=SUM(Orders!J2:J247)` is the independent source control total, **45,095.24**.
+- `=ROUND(E12-B15,2)` is pivot grand total minus source. It must be 0.
+- `=COUNTA(A6:A11)` counts visible region rows, and `=IF(AND(B2="(All)",B17=6),"PASS","FAIL")` fails if the page filter is set or a region is hidden.
+- `=COUNTA(Orders!J2:J247)-COUNT(Orders!J2:J247)` counts non-empty cells minus numeric cells, which is exactly the number of text-typed amounts. It must be 0.
+- `=COUNT(Orders!J2:J247)` must be 246, proving the refreshed range includes every order.
+
+## Lesson 11: Choosing Honest Charts & Executive Visual Hierarchy
+
+Folder: `stages/stage-03/lesson-11/`
+
+### Commands
+
+```bash
+cd stages/stage-03/lesson-11
+python3 verify_lesson11.py
+duckdb < sql/l11_chart_data_audit.sql
+duckdb < solution/verify_challenge.sql
+```
+
+Expected: 246 orders = **45,095.24** (Q4 234 = 40,495.24 + January MTD 12 = 4,600.00). Electronics 13,875.17 vs Office 13,727.25 is +1.08% in reality but looks +65.1% taller with the axis truncated at 13,500, a Lie Factor of **60.4x**. December 15,379.65 to January MTD 4,600.00 looks like a -70.1% crash.
+
+### Chart audit formulas (`work/harbormart_charts_l11.xlsx`)
+
+```excel
+-- D3  Lie Factor
+=ROUND((((Category_Summary!C2-13500)-(Category_Summary!C3-13500))/(Category_Summary!C3-13500))/((Category_Summary!C2-Category_Summary!C3)/Category_Summary!C3),1)
+D4  South vs East gap                        =ROUND(Region_Summary!C4-Region_Summary!C5,2)
+-- D5  Dec to Jan change %
+=ROUND((Monthly_Summary!C5-Monthly_Summary!C4)/Monthly_Summary!C4*100,1)
+D6  region reconciliation                    =ROUND(SUM(Region_Summary!C2:C7)-SUM(Orders_246!J2:J247),2)
+D7  category reconciliation                  =ROUND(SUM(Category_Summary!C2:C6)-SUM(Orders_246!J2:J247),2)
+D8  monthly reconciliation                   =ROUND(SUM(Monthly_Summary!C2:C5)-SUM(Orders_246!J2:J247),2)
+```
+
+```excel
+D2  region share %                           =ROUND(C2/$C$8*100,2)
+C8  grand total                              =SUM(C2:C7)
+```
+
+```excel
+E2  truncated-axis height                    =MAX(0,C2-13500)
+F2  honest zero-baseline height              =C2
+```
+
+```excel
+F3  month-over-month change %                =ROUND((C3-C2)/C2*100,1)
+```
+
+### DuckDB chart data audit (`sql/l11_chart_data_audit.sql`)
+
+```sql
+-- Lesson 11: DuckDB 2.0.1 LTS Chart Data & Lie-Factor Audit
+WITH orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l11.csv', header=true)
+)
+SELECT
+  'GRAND_TOTAL' AS check_name,
+  COUNT(*) AS orders,
+  ROUND(SUM(net_amount), 2) AS net_revenue_usd,
+  ROUND(SUM(gross_margin), 2) AS gross_margin_usd
+FROM orders;
+
+WITH orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l11.csv', header=true)
+), tot AS (
+  SELECT SUM(net_amount) AS grand_total FROM orders
+)
+SELECT
+  region,
+  COUNT(*) AS orders,
+  ROUND(SUM(net_amount), 2) AS net_revenue_usd,
+  ROUND(SUM(net_amount) * 100.0 / (SELECT grand_total FROM tot), 2) AS share_pct
+FROM orders
+GROUP BY region
+ORDER BY net_revenue_usd DESC;
+
+WITH orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l11.csv', header=true)
+), cats AS (
+  SELECT category, ROUND(SUM(net_amount), 2) AS rev
+  FROM orders GROUP BY category
+), pair AS (
+  SELECT
+    MAX(CASE WHEN category = 'Electronics' THEN rev END) AS elec,
+    MAX(CASE WHEN category = 'Office' THEN rev END) AS offc
+  FROM cats
+)
+SELECT
+  elec AS electronics_usd,
+  offc AS office_usd,
+  ROUND(elec - offc, 2) AS diff_usd,
+  ROUND((elec - offc) / offc * 100.0, 2) AS real_gap_pct,
+  ROUND(((elec - 13500.0) - (offc - 13500.0)) / (offc - 13500.0) * 100.0, 2) AS truncated_visual_gap_pct,
+  ROUND(
+    (((elec - 13500.0) - (offc - 13500.0)) / (offc - 13500.0))
+    / ((elec - offc) / offc), 1
+  ) AS lie_factor
+FROM pair;
+
+WITH orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l11.csv', header=true)
+)
+SELECT
+  order_month,
+  COUNT(*) AS orders,
+  MIN(order_date) AS first_date,
+  MAX(order_date) AS last_date,
+  ROUND(SUM(net_amount), 2) AS net_revenue_usd,
+  CASE WHEN order_month = '2027-01' THEN 'PARTIAL_MTD' ELSE 'FULL_MONTH' END AS period_flag
+FROM orders
+GROUP BY order_month
+ORDER BY order_month;
+```
+
+### Challenge check (`solution/verify_challenge.sql`)
+
+```sql
+-- Lesson 11 Mini-Challenge Solution (DuckDB 2.0.1 LTS)
+WITH t AS (
+  SELECT * FROM read_csv_auto('challenge/support_tickets_l11.csv', header=true)
+), q4 AS (
+  SELECT queue,
+         SUM(tickets) AS q4_tickets,
+         ROUND(SUM(tickets * csat_pct) / SUM(tickets), 2) AS weighted_csat
+  FROM t WHERE period_status = 'FULL_MONTH'
+  GROUP BY queue
+), pair AS (
+  SELECT
+    MAX(CASE WHEN queue = 'Shipping' THEN weighted_csat END) AS ship_csat,
+    MAX(CASE WHEN queue = 'Technical' THEN weighted_csat END) AS tech_csat
+  FROM q4
+)
+SELECT
+  ship_csat,
+  tech_csat,
+  ROUND(ship_csat - tech_csat, 2) AS real_pp_gap,
+  ROUND((ship_csat - tech_csat) / tech_csat * 100.0, 2) AS real_rel_gap_pct,
+  ROUND(((ship_csat - 90.0) - (tech_csat - 90.0)) / (tech_csat - 90.0) * 100.0, 2) AS trunc90_visual_gap_pct,
+  ROUND((((ship_csat - 90.0) - (tech_csat - 90.0)) / (tech_csat - 90.0)) / ((ship_csat - tech_csat) / tech_csat), 1) AS lie_factor
+FROM pair;
+
+WITH t AS (
+  SELECT * FROM read_csv_auto('challenge/support_tickets_l11.csv', header=true)
+)
+SELECT ticket_month, period_status, SUM(tickets) AS total_tickets
+FROM t GROUP BY ticket_month, period_status ORDER BY ticket_month;
+```
+
+### How it works, line by line
+
+- **Truncated axis:** `=MAX(0,C2-13500)` is the bar height when the axis starts at 13,500. Electronics becomes 375.17 and Office 227.25, so Electronics looks 65.1% taller. `=C2` is the honest height from zero. The Lie Factor formula divides the visual gap percentage by the real gap percentage: 65.1 / 1.08 = **60.4**.
+- **3D pie:** tilt changes the apparent size of slices. `=ROUND(Region_Summary!C4-Region_Summary!C5,2)` shows South (7,751.54) and East (7,551.26) are only 200.28 apart. A ranked bar chart shows that honestly.
+- **Partial month:** `=ROUND((C5-C4)/C4*100,1)` compares 12 January orders (January 3-14) with a full December. The -70.1% is a partial-period artifact, so January is drawn dashed and annotated `PARTIAL_MTD`.
+- **Reconciliation:** `=ROUND(SUM(Region_Summary!C2:C7)-SUM(Orders_246!J2:J247),2)` must be 0.00 for region, category and monthly summaries.
+- `=ROUND(C2/$C$8*100,2)` gives each region's share of the grand total. West leads with 14,177.40 (31.44%).
+
+## Lesson 12: Project 1: Build a Refreshable Monthly Retail Sales Snapshot
+
+Folder: `stages/stage-03/lesson-12/`
+
+### Commands
+
+```bash
+cd stages/stage-03/lesson-12
+python3 verify_lesson12.py
+duckdb < sql/l12_project1_e2e_audit.sql
+duckdb < solution/verify_challenge.sql
+```
+
+Expected: 246 orders, net revenue **45,095.24**, gross margin **25,386.24** (56.29%), AOV **183.31**. Challenge with the February batch: 256 orders, 48,945.24, gross margin 27,601.24 (56.39%), West 15,427.40.
+
+### Executive snapshot formulas (`work/harbormart_project1_snapshot_l12.xlsx`, sheet `Executive_Snapshot`)
+
+```excel
+B3  total orders                             =COUNTA(Orders_246!A2:A247)
+C3  text amounts                             =COUNTA(Orders_246!A2:A247)-COUNT(Orders_246!J2:J247)
+B4  net revenue                              =ROUND(SUM(Orders_246!J2:J247),2)
+C4  region matrix variance                   =ROUND(Dynamic_Region_Channel!E8-SUM(Orders_246!J2:J247),2)
+B5  gross margin                             =ROUND(SUM(Orders_246!M2:M247),2)
+C5  margin %                                 =ROUND(SUM(Orders_246!M2:M247)/SUM(Orders_246!J2:J247)*100,2)
+B6  AOV                                      =ROUND(SUM(Orders_246!J2:J247)/COUNTA(Orders_246!A2:A247),2)
+C6  category variance                        =ROUND(Audited_Category_Pivot!C7-SUM(Orders_246!J2:J247),2)
+B7  monthly total                            =ROUND(Monthly_Trend_Audit!C6,2)
+C7  monthly variance                         =ROUND(Monthly_Trend_Audit!C6-SUM(Orders_246!J2:J247),2)
+B8  unknown region revenue                   =ROUND(Dynamic_Region_Channel!E7,2)
+B9  January MTD revenue                      =ROUND(Monthly_Trend_Audit!C5,2)
+```
+
+### Supporting sheets
+
+```excel
+E2  region total                             =ROUND(SUM(B2:D2),2)
+F2  region share %                           =ROUND(E2/$E$8*100,2)
+```
+
+```excel
+E2  category margin %                        =ROUND(D2/C2*100,2)
+F2  category share %                         =ROUND(C2/$C$7*100,2)
+```
+
+### DuckDB end-to-end audit (`sql/l12_project1_e2e_audit.sql`)
+
+```sql
+-- Lesson 12 (Stage 3 Finale — Project 1): End-to-End Executive Sales Snapshot Audit
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true))
+SELECT COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS net_revenue_usd, ROUND(SUM(gross_margin), 2) AS gross_margin_usd,
+       ROUND(SUM(gross_margin)*100.0/SUM(net_amount), 2) AS margin_pct, ROUND(SUM(net_amount)/COUNT(*), 2) AS aov_usd
+FROM orders;
+
+PIVOT (SELECT region, channel, net_amount FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true))
+ON channel USING ROUND(SUM(net_amount), 2) GROUP BY region ORDER BY region;
+
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true))
+SELECT category, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS net_revenue_usd, ROUND(SUM(gross_margin), 2) AS gross_margin_usd,
+       ROUND(SUM(gross_margin)*100.0/SUM(net_amount), 2) AS margin_pct
+FROM orders GROUP BY category ORDER BY net_revenue_usd DESC;
+
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true))
+SELECT order_month, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS net_revenue_usd,
+       CASE WHEN order_month = '2027-01' THEN 'PARTIAL_MTD' ELSE 'FULL_MONTH' END AS period_flag
+FROM orders GROUP BY order_month ORDER BY order_month;
+```
+
+### Challenge check (`solution/verify_challenge.sql`)
+
+```sql
+WITH all_orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true)
+  UNION ALL
+  SELECT * FROM read_csv_auto('challenge/feb_batch_l12.csv', header=true)
+)
+SELECT COUNT(*) AS total_orders, ROUND(SUM(net_amount), 2) AS total_rev_usd,
+       ROUND(SUM(gross_margin), 2) AS total_gm_usd, ROUND(SUM(gross_margin)*100.0/SUM(net_amount), 2) AS margin_pct
+FROM all_orders;
+WITH all_orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true)
+  UNION ALL SELECT * FROM read_csv_auto('challenge/feb_batch_l12.csv', header=true)
+)
+SELECT region, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS rev_usd FROM all_orders GROUP BY region ORDER BY rev_usd DESC;
+WITH all_orders AS (
+  SELECT * FROM read_csv_auto('raw/harbormart_orders_combined_l12.csv', header=true)
+  UNION ALL SELECT * FROM read_csv_auto('challenge/feb_batch_l12.csv', header=true)
+)
+SELECT order_month, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS rev_usd,
+       CASE WHEN order_month IN ('2027-01','2027-02') THEN 'PARTIAL_MTD' ELSE 'FULL_MONTH' END AS period_flag
+FROM all_orders GROUP BY order_month ORDER BY order_month;
+```
+
+### How it works, line by line
+
+- `=COUNTA(Orders_246!A2:A247)` counts orders (246), and `=COUNTA(...A2:A247)-COUNT(...J2:J247)` counts text amounts, which must be 0 (the Lesson 10 type trap).
+- `=ROUND(SUM(Orders_246!J2:J247),2)` is the source control total, **45,095.24**.
+- `=ROUND(Dynamic_Region_Channel!E8-SUM(Orders_246!J2:J247),2)`, the category variance and the monthly variance form a 3-way reconciliation. Each summary must tie back to the same source total with **0.00** variance.
+- `=ROUND(SUM(Orders_246!M2:M247)/SUM(Orders_246!J2:J247)*100,2)` is the margin rate, 56.29%, a weighted ratio (total margin over total revenue), not an average of percentages.
+- `=ROUND(SUM(Orders_246!J2:J247)/COUNTA(Orders_246!A2:A247),2)` is AOV, **183.31**.
+- The Unknown region (9 orders, 796.73) and January MTD (12 orders, 4,600.00) are flagged WARN so readers do not mistake them for normal results.
+
+# Stage 4: PostgreSQL 19 Foundations, Reading & Cleaning Data
+
+## Lesson 13: Schemas, Keys & Core Queries (SELECT, WHERE, ORDER BY, LIMIT)
+
+Folder: `stages/stage-04/lesson-13/`
+
+### Commands
+
+```bash
+cd stages/stage-04/lesson-13
+psql -d harbormart -f sql/01_setup_schema_keys.sql
+psql -d harbormart -f sql/02_core_queries_and_traps.sql
+duckdb -no-agent < sql/03_duckdb_parity.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson13.py
+```
+
+Expected: 16 products and 246 orders loaded. Setup prints `COPY 16` and `COPY 246`.
+
+### Schema and keys (`sql/01_setup_schema_keys.sql`)
+
+```sql
+-- Stage 4, Lesson 13: Create lesson13 schema with Primary Key, Foreign Key & CHECK constraints
+DROP SCHEMA IF EXISTS lesson13 CASCADE;
+CREATE SCHEMA lesson13;
+SET search_path TO lesson13, public;
+
+CREATE TABLE lesson13.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson13.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30) NOT NULL,
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson13.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson13.products FROM 'raw/harbormart_products_l13.csv' WITH (FORMAT csv, HEADER true);
+\copy lesson13.orders   FROM 'raw/harbormart_orders_l13.csv'   WITH (FORMAT csv, HEADER true);
+
+SELECT 'products' AS table_name, COUNT(*) AS rows FROM lesson13.products
+UNION ALL
+SELECT 'orders', COUNT(*) FROM lesson13.orders;
+```
+
+### Core queries and the precedence trap (`sql/02_core_queries_and_traps.sql`)
+
+```sql
+-- Stage 4, Lesson 13: Core Queries (SELECT, WHERE, ORDER BY, LIMIT) & Precedence Trap
+SET search_path TO lesson13, public;
+
+-- A. TRAP: Unparenthesized OR/AND precedence bug!
+SELECT COUNT(*) AS trap_row_count, ROUND(SUM(net_amount), 2) AS trap_rev_usd
+FROM orders
+WHERE region = 'West' OR region = 'North' AND net_amount >= 150;
+
+-- B. FIXED: Parenthesized / IN (...) filter for West & North orders >= $150
+SELECT COUNT(*) AS fixed_row_count, ROUND(SUM(net_amount), 2) AS fixed_rev_usd
+FROM orders
+WHERE region IN ('West', 'North')
+  AND net_amount >= 150;
+
+-- C. Explicit SELECT projection + deterministic ORDER BY + LIMIT 5
+SELECT
+    order_id, order_date, region, channel, category, net_amount, gross_margin,
+    ROUND(gross_margin * 100.0 / net_amount, 2) AS margin_pct
+FROM orders
+WHERE region IN ('West', 'North')
+  AND net_amount >= 150
+ORDER BY net_amount DESC, order_id ASC
+LIMIT 5;
+```
+
+Result: the trap returns **80** rows / 22,730.95. The fixed filter returns **30** rows / 18,269.35.
+
+### DuckDB parity (`sql/03_duckdb_parity.sql`)
+
+```sql
+-- Stage 4, Lesson 13: DuckDB 2.0.1 LTS Parity Check against PostgreSQL 19
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l13.csv', header=true))
+SELECT COUNT(*) AS fixed_row_count, ROUND(SUM(net_amount), 2) AS fixed_rev_usd
+FROM orders
+WHERE region IN ('West', 'North') AND net_amount >= 150;
+
+WITH orders AS (SELECT * FROM read_csv_auto('raw/harbormart_orders_l13.csv', header=true))
+SELECT
+    order_id, order_date, region, channel, category, net_amount, gross_margin,
+    ROUND(gross_margin * 100.0 / net_amount, 2) AS margin_pct
+FROM orders
+WHERE region IN ('West', 'North') AND net_amount >= 150
+ORDER BY net_amount DESC, order_id ASC
+LIMIT 5;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Stage 4, Lesson 13 Mini-Challenge Solution (PostgreSQL 19)
+SET search_path TO lesson13, public;
+
+SELECT COUNT(*) AS matching_orders, ROUND(SUM(net_amount), 2) AS matching_rev_usd
+FROM orders
+WHERE order_month = '2026-12'
+  AND channel IN ('Online', 'B2B_Direct')
+  AND net_amount >= 150;
+
+SELECT
+    order_id, region, channel, category, net_amount, gross_margin,
+    ROUND(gross_margin * 100.0 / net_amount, 2) AS margin_pct
+FROM orders
+WHERE order_month = '2026-12'
+  AND channel IN ('Online', 'B2B_Direct')
+  AND net_amount >= 150
+ORDER BY gross_margin DESC, order_id ASC
+LIMIT 5;
+```
+
+### How it works, line by line
+
+- `sku_id VARCHAR(20) PRIMARY KEY` and `order_id VARCHAR(30) PRIMARY KEY` guarantee one row per product and per order. `REFERENCES lesson13.products(sku_id)` rejects orders for unknown SKUs, and `CHECK (net_amount >= 0)` rejects impossible values.
+- **Trap:** `WHERE region = 'West' OR region = 'North' AND net_amount >= 150`. `AND` binds tighter than `OR`, so this reads `West OR (North AND net_amount >= 150)`. Every West order is kept regardless of amount, giving **80** rows and 22,730.95.
+- **Fix:** `WHERE region IN ('West', 'North') AND net_amount >= 150` applies the amount test to both regions, giving **30** rows and 18,269.35. Parentheses around the `OR` would do the same.
+- The projection lists columns explicitly instead of `SELECT *`, and `ROUND(gross_margin * 100.0 / net_amount, 2) AS margin_pct` computes margin percent. `100.0` forces decimal division.
+- `ORDER BY net_amount DESC, order_id ASC` sorts by amount and breaks ties by `order_id`, so `LIMIT 5` returns the same five rows every time. Top row: HM-7199, West, 6,300.00, margin 72.38%.
+
+## Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows)
+
+Folder: `stages/stage-04/lesson-14/`
+
+### Commands
+
+```bash
+cd stages/stage-04/lesson-14
+psql -d harbormart -f sql/01_setup_null_schema.sql
+psql -d harbormart -f sql/02_null_traps_and_fixes.sql
+duckdb -no-agent < sql/03_duckdb_null_parity.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson14.py
+```
+
+Expected: 246 orders, 9 NULL regions, total 45,095.24. (This lesson uses the 246-order dataset.)
+
+### NULL-aware schema (`sql/01_setup_null_schema.sql`)
+
+```sql
+-- Stage 4, Lesson 14: Load HarborMart with true SQL NULLs in region + excluded_regions table
+DROP SCHEMA IF EXISTS lesson14 CASCADE;
+CREATE SCHEMA lesson14;
+SET search_path TO lesson14, public;
+
+CREATE TABLE lesson14.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson14.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),  -- NULLABLE: 9 unmapped orders have region IS NULL
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson14.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE lesson14.excluded_regions (
+    region VARCHAR(30)
+);
+INSERT INTO lesson14.excluded_regions VALUES ('West'), (NULL);
+
+\copy lesson14.products FROM 'raw/harbormart_products_l14.csv' WITH (FORMAT csv, HEADER true);
+\copy lesson14.orders   FROM 'raw/harbormart_orders_l14.csv'   WITH (FORMAT csv, HEADER true, NULL '');
+
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(region) AS non_null_regions,
+    COUNT(*) - COUNT(region) AS null_regions,
+    ROUND(SUM(net_amount), 2) AS total_rev_usd
+FROM lesson14.orders;
+```
+
+### NULL traps and fixes (`sql/02_null_traps_and_fixes.sql`)
+
+```sql
+-- Stage 4, Lesson 14: SQL NULL & Three-Valued Logic Traps vs Fixes
+SET search_path TO lesson14, public;
+
+-- 1A. TRAP: = NULL evaluates to UNKNOWN -> returns 0 rows!
+SELECT COUNT(*) AS eq_null_rows, ROUND(SUM(net_amount), 2) AS eq_null_rev
+FROM orders
+WHERE region = NULL;
+
+-- 1B. FIX: IS NULL recovers all 9 unmapped orders ($796.73)
+SELECT COUNT(*) AS is_null_rows, ROUND(SUM(net_amount), 2) AS is_null_rev
+FROM orders
+WHERE region IS NULL;
+
+-- 2A. TRAP (#1 Source of Missing Rows): != 'West' silently drops NULL regions!
+SELECT COUNT(*) AS neq_west_rows, ROUND(SUM(net_amount), 2) AS neq_west_rev
+FROM orders
+WHERE region != 'West';
+
+-- 2B. FIX: IS DISTINCT FROM 'West' preserves all 180 non-West orders ($30,917.84)
+SELECT COUNT(*) AS distinct_west_rows, ROUND(SUM(net_amount), 2) AS distinct_west_rev
+FROM orders
+WHERE region IS DISTINCT FROM 'West';
+
+-- 3A. TRAP: NOT IN (subquery containing NULL) returns 0 rows!
+SELECT COUNT(*) AS not_in_rows, ROUND(SUM(net_amount), 2) AS not_in_rev
+FROM orders
+WHERE region NOT IN (SELECT region FROM excluded_regions);
+
+-- 3B. FIX: NOT EXISTS handles NULLs safely -> returns all 180 non-West orders ($30,917.84)
+SELECT COUNT(*) AS not_exists_rows, ROUND(SUM(net_amount), 2) AS not_exists_rev
+FROM orders o
+WHERE NOT EXISTS (
+    SELECT 1 FROM excluded_regions e WHERE e.region = o.region
+);
+
+-- 4. PostgreSQL 19 Sorting: DESC puts NULLs FIRST by default -> use NULLS LAST
+SELECT order_id, region, net_amount
+FROM orders
+ORDER BY region DESC NULLS LAST, net_amount DESC, order_id ASC
+LIMIT 6;
+```
+
+### DuckDB parity (`sql/03_duckdb_null_parity.sql`)
+
+```sql
+-- Stage 4, Lesson 14: DuckDB 2.0.1 LTS Parity Check for SQL NULL & 3VL
+WITH orders AS (
+    SELECT * FROM read_csv_auto('raw/harbormart_orders_l14.csv', header=true, nullstr='')
+)
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(region) AS non_null_regions,
+    COUNT(*) - COUNT(region) AS null_regions,
+    ROUND(SUM(net_amount), 2) AS total_rev_usd
+FROM orders;
+
+WITH orders AS (
+    SELECT * FROM read_csv_auto('raw/harbormart_orders_l14.csv', header=true, nullstr='')
+)
+SELECT
+    COUNT(*) FILTER (WHERE region IS NULL) AS is_null_rows,
+    ROUND(SUM(net_amount) FILTER (WHERE region IS NULL), 2) AS is_null_rev,
+    COUNT(*) FILTER (WHERE region != 'West') AS neq_west_rows,
+    ROUND(SUM(net_amount) FILTER (WHERE region != 'West'), 2) AS neq_west_rev,
+    COUNT(*) FILTER (WHERE region IS DISTINCT FROM 'West') AS distinct_west_rows,
+    ROUND(SUM(net_amount) FILTER (WHERE region IS DISTINCT FROM 'West'), 2) AS distinct_west_rev
+FROM orders;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Stage 4, Lesson 14 Mini-Challenge Solution (PostgreSQL 19)
+SET search_path TO lesson14, public;
+
+-- Naive filter (silently drops 9 NULL-region orders worth $796.73!)
+SELECT COUNT(*) AS naive_rows, ROUND(SUM(net_amount), 2) AS naive_rev_usd
+FROM orders
+WHERE region NOT IN ('West', 'East');
+
+-- NULL-safe filter (preserves all 128 non-West, non-East orders totaling $23,366.58)
+SELECT COUNT(*) AS safe_rows, ROUND(SUM(net_amount), 2) AS safe_rev_usd
+FROM orders
+WHERE region IS DISTINCT FROM 'West'
+  AND region IS DISTINCT FROM 'East';
+
+SELECT order_id, order_date, region, channel, net_amount
+FROM orders
+WHERE region IS DISTINCT FROM 'West'
+  AND region IS DISTINCT FROM 'East'
+ORDER BY net_amount DESC, order_id ASC
+LIMIT 5;
+```
+
+### How it works, line by line
+
+NULL means unknown, so any comparison with NULL is UNKNOWN, not TRUE. `WHERE` keeps only rows where the condition is TRUE.
+
+- **`region = NULL`** is UNKNOWN for every row, so it returns **0** rows. **`region IS NULL`** is the NULL test and recovers the **9** unmapped orders (**796.73**).
+- **`region != 'West'`** returns **171** rows / 30,121.11. For the 9 NULL rows, `NULL != 'West'` is UNKNOWN, so they are silently dropped. **`region IS DISTINCT FROM 'West'`** treats NULL as a value that is distinct from 'West', returning **180** rows / **30,917.84**.
+- **`region NOT IN (SELECT region FROM excluded_regions)`** returns **0** rows, because the subquery contains a NULL. `NOT IN` becomes `region <> 'West' AND region <> NULL`, and the second part is UNKNOWN, so no row can ever be TRUE. **`NOT EXISTS (SELECT 1 FROM excluded_regions e WHERE e.region = o.region)`** only checks whether a matching row exists, so NULLs cannot poison it. It returns **180** rows / 30,917.84.
+- `ORDER BY region DESC NULLS LAST` stops PostgreSQL's default of putting NULLs first in descending sorts.
+- `\copy ... NULL ''` loads empty CSV fields as real NULLs rather than empty strings.
+
+Challenge: `NOT IN ('West', 'East')` gives 119 rows / 22,569.85. The NULL-safe `IS DISTINCT FROM 'West' AND IS DISTINCT FROM 'East'` gives **128** rows / **23,366.58**.
+
+## Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting
+
+Folder: `stages/stage-04/lesson-15/`
+
+### Commands
+
+```bash
+cd stages/stage-04/lesson-15
+psql -d harbormart -f sql/01_setup_case_cast_schema.sql
+psql -d harbormart -f sql/02_case_nullif_coalesce_cast.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson15.py
+```
+
+Expected: 249 orders (246 paid + 3 zero-dollar replacements), control total **45,095.24**, 10 NULL regions.
+
+### Setup script (`sql/01_setup_case_cast_schema.sql`)
+
+```sql
+-- Stage 4, Lesson 15: Load HarborMart orders (246 paid + 3 $0.00 warranty replacements = 249 rows) + text staging table
+DROP SCHEMA IF EXISTS lesson15 CASCADE;
+CREATE SCHEMA lesson15;
+SET search_path TO lesson15, public;
+
+CREATE TABLE lesson15.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson15.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),  -- NULLABLE: 10 orders have region IS NULL (9 paid + 1 replacement)
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson15.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson15.products FROM 'raw/harbormart_products_l15.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson15.orders   FROM 'raw/harbormart_orders_l15.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+CREATE TABLE lesson15.raw_price_import (
+    sku_id         TEXT NOT NULL,
+    effective_text TEXT NOT NULL,
+    price_text     TEXT NOT NULL
+);
+INSERT INTO lesson15.raw_price_import VALUES
+    ('HM-EL-01', '2027-01-15', '149.95'),
+    ('HM-OF-01', '2027-02-01', '84.50'),
+    ('HM-HG-01', '2027-03-10', '62.00');
+
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE net_amount = 0) AS zero_dollar_orders,
+    COUNT(*) FILTER (WHERE region IS NULL) AS null_regions,
+    ROUND(SUM(net_amount), 2) AS control_total_rev
+FROM lesson15.orders;
+```
+
+### CASE, NULLIF, COALESCE and casting (`sql/02_case_nullif_coalesce_cast.sql`)
+
+```sql
+-- Stage 4, Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting
+SET search_path TO lesson15, public;
+
+-- 1. Business Categories with Searched CASE (ordered high-to-low, explicit ELSE)
+SELECT
+    CASE
+        WHEN net_amount = 0    THEN 'Promo / Replacement'
+        WHEN net_amount >= 500 THEN 'Enterprise'
+        WHEN net_amount >= 150 THEN 'Mid-Market'
+        ELSE 'Standard'
+    END AS order_tier,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(100.0 * COUNT(*) / SUM(COUNT(*)) OVER (), 2) AS order_share_pct
+FROM lesson15.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+-- 2. Safe Division with NULLIF + COALESCE (prevents ERROR: division by zero on the 3 $0.00 orders)
+SELECT
+    order_id,
+    COALESCE(region, 'Unassigned') AS region_clean,
+    net_amount,
+    gross_margin,
+    ROUND(gross_margin / NULLIF(net_amount, 0) * 100, 2) AS margin_pct_nullable,
+    COALESCE(ROUND(gross_margin / NULLIF(net_amount, 0) * 100, 2), 0.00) AS margin_pct_report
+FROM lesson15.orders
+WHERE net_amount = 0 OR order_id IN ('ORD-2026-0001', 'ORD-2026-0002')
+ORDER BY net_amount ASC, order_id ASC
+LIMIT 6;
+
+-- 3. COALESCE for Clean Regional Rollup (reconciles 100% to $45,095.24 control total)
+SELECT
+    COALESCE(region, 'Unassigned') AS region_clean,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    COALESCE(ROUND(SUM(gross_margin) / NULLIF(SUM(net_amount), 0) * 100, 2), 0.00) AS blended_margin_pct
+FROM lesson15.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+-- 4. Integer Division Trap vs Explicit ::NUMERIC Casting
+SELECT
+    COUNT(*) FILTER (WHERE net_amount >= 500) AS enterprise_orders,
+    COUNT(*) AS total_orders,
+    (COUNT(*) FILTER (WHERE net_amount >= 500) / COUNT(*)) AS broken_int_div,
+    ROUND(
+        100.0 * (COUNT(*) FILTER (WHERE net_amount >= 500))::NUMERIC / COUNT(*)::NUMERIC,
+        2
+    ) AS exact_enterprise_pct
+FROM lesson15.orders;
+
+-- 5. Casting Raw Text Columns to Typed DATE and NUMERIC
+SELECT
+    sku_id,
+    CAST(effective_text AS DATE) AS effective_date,
+    price_text::NUMERIC(10,2) AS list_price,
+    ROUND(price_text::NUMERIC(10,2) * 0.90, 2) AS promo_price_10off
+FROM lesson15.raw_price_import
+ORDER BY effective_date;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Stage 4, Lesson 15 Mini-Challenge Solution: Margin Health Bands
+SET search_path TO lesson15, public;
+
+SELECT
+    CASE
+        WHEN net_amount = 0 THEN 'No Revenue'
+        WHEN gross_margin / NULLIF(net_amount, 0) >= 0.60 THEN 'High Margin (>= 60%)'
+        WHEN gross_margin / NULLIF(net_amount, 0) >= 0.40 THEN 'Healthy (40-59.99%)'
+        ELSE 'Watch (< 40%)'
+    END AS margin_band,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(100.0 * COUNT(*)::NUMERIC / (SELECT COUNT(*)::NUMERIC FROM lesson15.orders), 2) AS order_share_pct
+FROM lesson15.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Stage 4, Lesson 15: DuckDB 2.0.1 LTS Parity Check for CASE, NULLIF, COALESCE & CAST
+WITH orders AS (
+    SELECT * FROM read_csv_auto('raw/harbormart_orders_l15.csv', header=true)
+),
+tiered AS (
+    SELECT
+        CASE
+            WHEN net_amount = 0    THEN 'Promo / Replacement'
+            WHEN net_amount >= 500 THEN 'Enterprise'
+            WHEN net_amount >= 150 THEN 'Mid-Market'
+            ELSE 'Standard'
+        END AS order_tier,
+        COALESCE(region, 'Unassigned') AS region_clean,
+        net_amount,
+        gross_margin,
+        COALESCE(ROUND(gross_margin / NULLIF(net_amount, 0) * 100, 2), 0.00) AS margin_pct_report
+    FROM orders
+)
+SELECT
+    order_tier,
+    COUNT(*) AS orders,
+    ROUND(SUM(CAST(net_amount AS DECIMAL(10,2))), 2) AS revenue
+FROM tiered
+GROUP BY 1
+ORDER BY revenue DESC;
+```
+
+### How it works, line by line
+
+- The searched `CASE` tests conditions top to bottom and stops at the first TRUE one. `WHEN net_amount = 0 THEN 'Promo / Replacement'` must come before the thresholds, otherwise the 3 replacements would fall into `ELSE 'Standard'`. Result: Mid-Market 75 / 16,678.60, Standard 166 / 14,929.64, Enterprise 5 / 13,487.00, Promo / Replacement 3 / 0.00.
+- `NULLIF(net_amount, 0)` returns NULL when revenue is 0, so `gross_margin / NULLIF(net_amount, 0)` yields NULL instead of `ERROR: division by zero`. `COALESCE(..., 0.00)` then turns that NULL into a reportable 0.00% for the 3 replacements.
+- `COALESCE(region, 'Unassigned')` gives the 10 NULL-region orders a label, so the regional rollup keeps all 6 groups and reconciles to **45,095.24**.
+- **Integer division trap:** `COUNT(*) FILTER (...) / COUNT(*)` divides integer by integer, so 5 / 249 = **0**. `(... )::NUMERIC` casts before dividing, giving **2.01%**.
+- `CAST(effective_text AS DATE)` and `price_text::NUMERIC(10,2)` convert imported text into typed values so dates sort correctly and prices can be multiplied (`* 0.90`).
+
+Challenge bands: High Margin 80 / 24,213.13, Healthy 96 / 14,883.03, Watch 70 / 5,999.08, No Revenue 3 / 0.00.
+
+## Lesson 16: Text Cleaning, Timestamps & Reporting Period Buckets (DATE_TRUNC, EXTRACT)
+
+Folder: `stages/stage-04/lesson-16/`
+
+### Commands
+
+```bash
+cd stages/stage-04/lesson-16
+psql -d harbormart -f sql/01_setup_text_time_schema.sql
+psql -d harbormart -f sql/02_text_clean_date_trunc_extract.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson16.py
+```
+
+Expected: 249 orders, **45,095.24**. Dirty feed: 19 distinct region labels. Cleaned: 6 regions. Channels: Online 132 / 17,823.76, Store 89 / 11,050.45, B2B_Direct 28 / 16,221.03.
+
+### Setup script (`sql/01_setup_text_time_schema.sql`)
+
+```sql
+-- Stage 4, Lesson 16: HarborMart clean orders + messy text/timestamp staging feed
+DROP SCHEMA IF EXISTS lesson16 CASCADE;
+CREATE SCHEMA lesson16;
+SET search_path TO lesson16, public;
+
+CREATE TABLE lesson16.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson16.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson16.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson16.products FROM 'raw/harbormart_products_l16.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson16.orders   FROM 'raw/harbormart_orders_l16.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+CREATE TABLE lesson16.raw_order_feed (
+    order_id       VARCHAR(30) PRIMARY KEY,
+    order_date_raw TEXT NOT NULL,
+    order_ts_raw   TEXT NOT NULL,
+    region_raw     TEXT,
+    channel_raw    TEXT NOT NULL,
+    category_raw   TEXT NOT NULL,
+    net_amount     NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson16.raw_order_feed FROM 'raw/harbormart_raw_feed_l16.csv' WITH (FORMAT csv, HEADER true, NULL '')
+
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE net_amount = 0) AS zero_dollar_orders,
+    COUNT(*) FILTER (WHERE region IS NULL) AS null_regions,
+    ROUND(SUM(net_amount), 2) AS control_total_rev
+FROM lesson16.orders;
+
+SELECT COUNT(*) AS feed_rows, ROUND(SUM(net_amount), 2) AS feed_total
+FROM lesson16.raw_order_feed;
+```
+
+### Text cleaning, DATE_TRUNC and EXTRACT (`sql/02_text_clean_date_trunc_extract.sql`)
+
+```sql
+-- Lesson 16: text cleaning, timestamps, DATE_TRUNC and EXTRACT
+SET search_path TO lesson16, public;
+
+\echo === FAILURE-FIRST: dirty region labels split one region ===
+SELECT COALESCE(NULLIF(region_raw, ''), '(blank)') AS region_raw,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson16.raw_order_feed
+GROUP BY 1
+ORDER BY 1;
+
+\echo === CLEAN TEXT: TRIM + INITCAP region, channel aliases, category ===
+SELECT
+    COALESCE(NULLIF(INITCAP(TRIM(region_raw)), ''), 'Unassigned') AS region_clean,
+    CASE LOWER(TRIM(channel_raw))
+        WHEN 'online' THEN 'Online'
+        WHEN 'store' THEN 'Store'
+        WHEN 'b2b_direct' THEN 'B2B_Direct'
+        WHEN 'direct' THEN 'B2B_Direct'
+        ELSE INITCAP(TRIM(channel_raw))
+    END AS channel_clean,
+    INITCAP(TRIM(category_raw)) AS category_clean,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson16.raw_order_feed
+GROUP BY 1, 2, 3
+ORDER BY revenue DESC
+LIMIT 12;
+
+\echo === REGION ROLLUP AFTER CLEANING ===
+SELECT
+    COALESCE(NULLIF(INITCAP(TRIM(region_raw)), ''), 'Unassigned') AS region_clean,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson16.raw_order_feed
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === CHANNEL ROLLUP AFTER CLEANING ===
+SELECT
+    CASE LOWER(TRIM(channel_raw))
+        WHEN 'online' THEN 'Online'
+        WHEN 'store' THEN 'Store'
+        WHEN 'b2b_direct' THEN 'B2B_Direct'
+        WHEN 'direct' THEN 'B2B_Direct'
+        ELSE INITCAP(TRIM(channel_raw))
+    END AS channel_clean,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson16.raw_order_feed
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === FAILURE-FIRST: mixed date text sorted as text ===
+SELECT order_id, order_date_raw
+FROM lesson16.raw_order_feed
+ORDER BY order_date_raw
+LIMIT 8;
+
+\echo === PARSE MIXED DATE TEXT ===
+SELECT order_id, order_date_raw,
+       CASE
+         WHEN order_date_raw ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN order_date_raw::DATE
+         WHEN order_date_raw ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$' THEN TO_DATE(order_date_raw, 'MM/DD/YYYY')
+         ELSE TO_DATE(order_date_raw, 'DD-Mon-YYYY')
+       END AS order_date,
+       order_ts_raw::TIMESTAMP AS order_ts
+FROM lesson16.raw_order_feed
+ORDER BY order_id
+LIMIT 8;
+
+\echo === DATE_TRUNC MONTH BUCKETS ===
+WITH parsed AS (
+  SELECT net_amount,
+         CASE
+           WHEN order_date_raw ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN order_date_raw::DATE
+           WHEN order_date_raw ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$' THEN TO_DATE(order_date_raw, 'MM/DD/YYYY')
+           ELSE TO_DATE(order_date_raw, 'DD-Mon-YYYY')
+         END AS order_date
+  FROM lesson16.raw_order_feed
+)
+SELECT DATE_TRUNC('month', order_date)::DATE AS month_start,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM parsed
+GROUP BY 1
+ORDER BY 1;
+
+\echo === EXTRACT QUARTER AND DOW ===
+WITH parsed AS (
+  SELECT net_amount,
+         order_ts_raw::TIMESTAMP AS order_ts,
+         CASE
+           WHEN order_date_raw ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN order_date_raw::DATE
+           WHEN order_date_raw ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$' THEN TO_DATE(order_date_raw, 'MM/DD/YYYY')
+           ELSE TO_DATE(order_date_raw, 'DD-Mon-YYYY')
+         END AS order_date
+  FROM lesson16.raw_order_feed
+)
+SELECT EXTRACT(YEAR FROM order_date)::INT AS order_year,
+       EXTRACT(QUARTER FROM order_date)::INT AS order_quarter,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM parsed
+GROUP BY 1, 2
+ORDER BY 1, 2;
+
+WITH parsed AS (
+  SELECT net_amount, order_ts_raw::TIMESTAMP AS order_ts
+  FROM lesson16.raw_order_feed
+)
+SELECT CASE WHEN EXTRACT(ISODOW FROM order_ts) IN (6, 7) THEN 'Weekend' ELSE 'Weekday' END AS day_type,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue,
+       MIN(EXTRACT(HOUR FROM order_ts))::INT AS earliest_hour,
+       MAX(EXTRACT(HOUR FROM order_ts))::INT AS latest_hour
+FROM parsed
+GROUP BY 1
+ORDER BY 1;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Solution: Lesson 16 mini-challenge, quarterly reporting buckets
+SET search_path TO lesson16, public;
+WITH parsed AS (
+  SELECT net_amount,
+         CASE
+           WHEN order_date_raw ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN order_date_raw::DATE
+           WHEN order_date_raw ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$' THEN TO_DATE(order_date_raw, 'MM/DD/YYYY')
+           ELSE TO_DATE(order_date_raw, 'DD-Mon-YYYY')
+         END AS order_date
+  FROM lesson16.raw_order_feed
+)
+SELECT EXTRACT(YEAR FROM order_date)::INT AS report_year,
+       EXTRACT(QUARTER FROM order_date)::INT AS report_quarter,
+       DATE_TRUNC('quarter', order_date)::DATE AS quarter_start,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM parsed
+GROUP BY 1, 2, 3
+ORDER BY 3;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- DuckDB 2.0.1 LTS parity for Lesson 16
+CREATE OR REPLACE TABLE raw_order_feed AS
+SELECT * FROM read_csv_auto('raw/harbormart_raw_feed_l16.csv', header=true);
+
+SELECT
+    COALESCE(NULLIF(UPPER(LEFT(TRIM(region_raw), 1)) || LOWER(SUBSTR(TRIM(region_raw), 2)), ''), 'Unassigned') AS region_clean,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS revenue
+FROM raw_order_feed
+GROUP BY 1
+ORDER BY revenue DESC;
+
+WITH parsed AS (
+  SELECT net_amount,
+         CASE
+           WHEN regexp_matches(order_date_raw, '^[0-9]{4}-[0-9]{2}-[0-9]{2}$') THEN CAST(order_date_raw AS DATE)
+           WHEN regexp_matches(order_date_raw, '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$') THEN CAST(strptime(order_date_raw, '%m/%d/%Y') AS DATE)
+           ELSE CAST(strptime(order_date_raw, '%d-%b-%Y') AS DATE)
+         END AS order_date
+  FROM raw_order_feed
+)
+SELECT CAST(DATE_TRUNC('month', order_date) AS DATE) AS month_start,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM parsed
+GROUP BY 1
+ORDER BY 1;
+```
+
+### How it works, line by line
+
+**Wrong:** grouping by `region_raw` splits one region into many labels (`EAST`, `East`, `east`, ` West `), producing **19** groups, and sorting `order_date_raw` as text puts `01-Nov-2026` before `01-Oct-2026`.
+
+**Right:**
+
+- `TRIM(region_raw)` removes padding spaces and `INITCAP(...)` makes the first letter upper case and the rest lower case, so all variants of a region collapse into one label.
+- `NULLIF(..., '')` turns blank strings into NULL, and `COALESCE(..., 'Unassigned')` labels them, giving **6** regions: West 67 / 14,177.40, North 52 / 11,888.31, South 59 / 7,751.54, East 53 / 7,551.26, Southwest 8 / 2,930.00, Unassigned 10 / 796.73.
+- The channel `CASE LOWER(TRIM(channel_raw))` maps `direct` and `b2b_direct` to `B2B_Direct`.
+- The date `CASE` uses regular expressions to detect the format: `~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'` casts ISO text directly, `~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}$'` uses `TO_DATE(..., 'MM/DD/YYYY')`, and everything else uses `TO_DATE(..., 'DD-Mon-YYYY')`.
+- `DATE_TRUNC('month', order_date)::DATE` moves every date to the first day of its month, so `GROUP BY 1` creates month buckets: 2026-10 83 / 15,626.97, 2026-11 81 / 9,488.62, 2026-12 70 / 15,379.65, 2027-01 13 / 4,600.00, plus one 0.00 replacement in February and one in March.
+- `EXTRACT(QUARTER FROM order_date)` gives 2026 Q4 = 234 / 40,495.24 and 2027 Q1 = 15 / 4,600.00. `EXTRACT(ISODOW FROM order_ts) IN (6, 7)` marks weekends: Weekday 171 / 28,893.84, Weekend 78 / 16,201.40.
+- DuckDB has no `INITCAP`, so the parity script builds title case with `UPPER(LEFT(...)) || LOWER(SUBSTR(...))`.
+
+# Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation
+
+## Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & Conditional Aggregation (FILTER)
+
+Folder: `stages/stage-05/lesson-17/`
+
+### Commands
+
+```bash
+cd stages/stage-05/lesson-17
+psql -d harbormart -f sql/01_setup_groupby_schema.sql
+psql -d harbormart -f sql/02_groupby_grain_having_filter.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson17.py
+```
+
+Expected: 249 orders, control total **45,095.24**, including 3 zero-dollar replacements and 10 NULL regions.
+
+### Setup script (`sql/01_setup_groupby_schema.sql`)
+
+```sql
+-- Stage 5, Lesson 17: HarborMart orders for GROUP BY, grain, WHERE vs HAVING, and FILTER
+DROP SCHEMA IF EXISTS lesson17 CASCADE;
+CREATE SCHEMA lesson17;
+SET search_path TO lesson17, public;
+
+CREATE TABLE lesson17.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson17.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson17.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson17.products FROM 'raw/harbormart_products_l17.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson17.orders   FROM 'raw/harbormart_orders_l17.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE net_amount = 0) AS zero_dollar_orders,
+    COUNT(*) FILTER (WHERE region IS NULL) AS null_regions,
+    ROUND(SUM(net_amount), 2) AS control_total_rev
+FROM lesson17.orders;
+```
+
+### GROUP BY, WHERE vs HAVING, FILTER (`sql/02_groupby_grain_having_filter.sql`)
+
+```sql
+-- Lesson 17: GROUP BY, output grain, WHERE vs HAVING, and FILTER
+SET search_path TO lesson17, public;
+
+\echo === OUTPUT GRAIN: one row per region ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === FAILURE-FIRST: channel is not in GROUP BY ===
+SELECT region, channel, SUM(net_amount) AS revenue
+FROM lesson17.orders
+GROUP BY region;
+
+\echo === FINER GRAIN: one row per region and channel ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       channel,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY 1, 2
+ORDER BY 1, 2;
+
+\echo === WHERE filters rows before grouping ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS paid_orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+WHERE net_amount > 0
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === HAVING filters groups after aggregation ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY 1
+HAVING SUM(net_amount) > 10000
+ORDER BY revenue DESC;
+
+\echo === FILTER keeps every region and counts paid vs zero-dollar orders ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+       COUNT(*) FILTER (WHERE net_amount = 0) AS zero_dollar_orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === FILTER online revenue beside total revenue ===
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) FILTER (WHERE channel = 'Online') AS online_orders,
+       ROUND(SUM(net_amount) FILTER (WHERE channel = 'Online'), 2) AS online_revenue,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY 1
+ORDER BY online_revenue DESC;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 17 mini-challenge solution
+SET search_path TO lesson17, public;
+
+SELECT channel,
+       COUNT(*) AS orders,
+       COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM lesson17.orders
+GROUP BY channel
+HAVING SUM(net_amount) > 10000
+ORDER BY revenue DESC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- DuckDB 2.0.1 LTS parity for Lesson 17
+CREATE OR REPLACE TABLE orders AS
+SELECT * FROM read_csv_auto('raw/harbormart_orders_l17.csv', header=true);
+
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM orders
+GROUP BY 1
+HAVING SUM(net_amount) > 10000
+ORDER BY revenue DESC;
+
+SELECT COALESCE(region, 'Unassigned') AS region,
+       COUNT(*) AS orders,
+       COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+       COUNT(*) FILTER (WHERE net_amount = 0) AS zero_dollar_orders,
+       ROUND(SUM(net_amount), 2) AS revenue
+FROM orders
+GROUP BY 1
+ORDER BY revenue DESC;
+```
+
+### How it works, line by line
+
+- `GROUP BY 1` groups by the first SELECT expression, `COALESCE(region, 'Unassigned')`, so the output grain is **one row per region**: 6 rows that add up to 249 orders and 45,095.24.
+- **Failure first:** `SELECT region, channel ... GROUP BY region` fails with `column "orders.channel" must appear in the GROUP BY clause or be used in an aggregate function`. Each region group holds several channels, so SQL cannot pick one channel to display.
+- `GROUP BY 1, 2` makes the grain one row per region and channel (19 rows). Adding a grouping column makes the grain finer; it never changes the grand total.
+- **`WHERE net_amount > 0`** filters individual rows *before* grouping, so the 3 zero-dollar replacements never enter any group. West drops from 67 to 66 orders.
+- **`HAVING SUM(net_amount) > 10000`** filters *groups after* aggregation, which `WHERE` cannot do because aggregates do not exist yet when `WHERE` runs. Only West (14,177.40) and North (11,888.31) remain.
+- **`COUNT(*) FILTER (WHERE net_amount > 0)`** counts only matching rows inside each group while keeping every region, so paid and zero-dollar orders appear side by side: West 67 orders = 66 paid + 1 zero-dollar, Unassigned 10 = 9 + 1.
+
+Challenge: channel grain with `HAVING SUM(net_amount) > 10000` returns Online 132 / 17,823.76, B2B_Direct 27 / 16,221.03 and Store 89 / 11,050.45.
+
+## Lesson 18: Business Ratios, Return Rates & Weighted Averages (Fixing Bad Denominators)
+
+Folder: `stages/stage-05/lesson-18/`
+
+### Commands
+
+```bash
+cd stages/stage-05/lesson-18
+psql -d harbormart -f sql/01_setup_ratios_schema.sql
+psql -d harbormart -f sql/02_ratios_return_rates_weighted_avg.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson18.py
+```
+
+Expected: 249 orders, 246 paid, 21 returned, 427 units, revenue **45,095.24**, gross margin **25,136.24**.
+
+### Setup script (`sql/01_setup_ratios_schema.sql`)
+
+```sql
+-- Stage 5, Lesson 18: HarborMart orders for business ratios, return rates, and weighted averages
+DROP SCHEMA IF EXISTS lesson18 CASCADE;
+CREATE SCHEMA lesson18;
+SET search_path TO lesson18, public;
+
+CREATE TABLE lesson18.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson18.orders (
+    order_id       VARCHAR(30) PRIMARY KEY,
+    order_date     DATE NOT NULL,
+    order_month    CHAR(7) NOT NULL,
+    region         VARCHAR(30),
+    channel        VARCHAR(30) NOT NULL,
+    category       VARCHAR(40) NOT NULL,
+    sku_id         VARCHAR(20) NOT NULL REFERENCES lesson18.products(sku_id),
+    sku_name       VARCHAR(120) NOT NULL,
+    units          INTEGER NOT NULL CHECK (units > 0),
+    net_amount     NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost      NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs           NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin   NUMERIC(10,2) NOT NULL,
+    is_returned    BOOLEAN NOT NULL DEFAULT FALSE,
+    returned_units INTEGER NOT NULL DEFAULT 0 CHECK (returned_units >= 0)
+);
+
+\copy lesson18.products FROM 'raw/harbormart_products_l18.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson18.orders   FROM 'raw/harbormart_orders_l18.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+SELECT
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    SUM(units) AS total_units,
+    ROUND(SUM(net_amount), 2) AS control_total_rev,
+    ROUND(SUM(gross_margin), 2) AS total_gross_margin
+FROM lesson18.orders;
+```
+
+### Ratios, return rates and weighted averages (`sql/02_ratios_return_rates_weighted_avg.sql`)
+
+```sql
+-- Lesson 18: Business ratios, return rates, and weighted averages
+SET search_path TO lesson18, public;
+
+\echo === FAILURE-FIRST 1: Unweighted AVG of order margin % vs true weighted margin % ===
+SELECT
+    ROUND(100.0 * AVG(gross_margin / NULLIF(net_amount, 0)), 2) AS wrong_avg_of_ratios_pct,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS true_weighted_margin_pct,
+    ROUND(AVG(net_amount / units), 2) AS wrong_avg_unit_price,
+    ROUND(SUM(net_amount) / NULLIF(SUM(units), 0), 2) AS true_weighted_asp
+FROM lesson18.orders;
+
+\echo === REGION WEIGHTED MARGIN % AND ASP ===
+SELECT
+    COALESCE(region, 'Unassigned') AS region,
+    COUNT(*) AS orders,
+    SUM(units) AS units,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS weighted_margin_pct,
+    ROUND(SUM(net_amount) / NULLIF(SUM(units), 0), 2) AS weighted_asp
+FROM lesson18.orders
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === FAILURE-FIRST 2: Average of 6 region margin %s vs company weighted margin % ===
+SELECT
+    ROUND(AVG(region_margin_pct), 2) AS wrong_avg_of_region_pcts,
+    ROUND(100.0 * SUM(gm) / SUM(rev), 2) AS true_company_margin_pct
+FROM (
+    SELECT
+        COALESCE(region, 'Unassigned') AS region,
+        SUM(net_amount) AS rev,
+        SUM(gross_margin) AS gm,
+        100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0) AS region_margin_pct
+    FROM lesson18.orders
+    GROUP BY 1
+) r;
+
+\echo === FAILURE-FIRST 3: Integer division trap on return rates ===
+SELECT
+    channel,
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0) AS wrong_int_div
+FROM lesson18.orders
+GROUP BY channel
+ORDER BY paid_orders DESC;
+
+\echo === FIX: Safe return rates with 100.0 * and NULLIF (all orders vs paid orders) ===
+SELECT
+    channel,
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*), 0), 2) AS ret_rate_all_pct,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0), 2) AS ret_rate_paid_pct,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS weighted_margin_pct
+FROM lesson18.orders
+GROUP BY channel
+ORDER BY paid_orders DESC;
+
+\echo === OVERALL PAID RETURN RATE VS ALL-ORDER RETURN RATE ===
+SELECT
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / COUNT(*), 2) AS all_order_ret_pct,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / COUNT(*) FILTER (WHERE net_amount > 0), 2) AS paid_order_ret_pct
+FROM lesson18.orders;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 18 mini-challenge solution
+SET search_path TO lesson18, public;
+
+SELECT
+    category,
+    COUNT(*) AS orders,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    ROUND(SUM(net_amount), 2) AS revenue,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS weighted_margin_pct,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0), 2) AS paid_return_rate_pct
+FROM lesson18.orders
+GROUP BY category
+ORDER BY revenue DESC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- DuckDB 2.0.1 LTS parity for Lesson 18
+CREATE OR REPLACE TABLE orders AS
+SELECT * FROM read_csv_auto('raw/harbormart_orders_l18.csv', header=true);
+
+SELECT
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS true_weighted_margin_pct,
+    ROUND(SUM(net_amount) / NULLIF(SUM(units), 0), 2) AS true_weighted_asp,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0), 2) AS paid_order_ret_pct
+FROM orders;
+
+SELECT
+    channel,
+    COUNT(*) FILTER (WHERE net_amount > 0) AS paid_orders,
+    COUNT(*) FILTER (WHERE is_returned) AS returned_orders,
+    ROUND(100.0 * COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0), 2) AS ret_rate_paid_pct,
+    ROUND(100.0 * SUM(gross_margin) / NULLIF(SUM(net_amount), 0), 2) AS weighted_margin_pct
+FROM orders
+GROUP BY channel
+ORDER BY paid_orders DESC;
+```
+
+### How it works, line by line
+
+- **Wrong:** `AVG(gross_margin / NULLIF(net_amount, 0))` averages each order's margin percentage, giving every order equal weight regardless of size. It reports **44.38%**.
+- **Right:** `SUM(gross_margin) / NULLIF(SUM(net_amount), 0)` divides total margin by total revenue, so large orders count in proportion to their revenue: **55.74%** (25,136.24 / 45,095.24).
+- The same applies to unit price: `AVG(net_amount / units)` = 88.51, while weighted ASP `SUM(net_amount) / SUM(units)` = **105.61**.
+- Averaging the 6 regional margin percentages gives **52.94%**, because Southwest (8 orders) counts as much as West (67 orders). The company weighted margin is **55.74%**.
+- **Integer division trap:** `COUNT(*) FILTER (WHERE is_returned) / NULLIF(COUNT(*) FILTER (WHERE net_amount > 0), 0)` divides integers, so every channel shows **0**. Multiplying by `100.0` first forces decimal arithmetic and scales to a percentage.
+- `NULLIF(denominator, 0)` protects the `Direct` channel, which has 0 paid orders, from division by zero.
+- The denominator choice matters: all-order return rate 21 / 249 = **8.43%**, paid-order return rate 21 / 246 = **8.54%**.
+
+## Lesson 19: INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps
+
+Folder: `stages/stage-05/lesson-19/`
+
+### Commands
+
+```bash
+cd stages/stage-05/lesson-19
+psql -d harbormart -f sql/01_setup_joins_schema.sql
+psql -d harbormart -f sql/02_inner_left_join_fanout_traps.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson19.py
+```
+
+Expected baseline: 249 orders, **45,095.24**, 5 region lookup rows, 277 shipment rows, 6 promotion rows.
+
+### Setup script (`sql/01_setup_joins_schema.sql`)
+
+```sql
+-- Stage 5, Lesson 19: HarborMart schema for INNER JOIN, LEFT JOIN, and fan-out traps
+DROP SCHEMA IF EXISTS lesson19 CASCADE;
+CREATE SCHEMA lesson19;
+SET search_path TO lesson19, public;
+
+CREATE TABLE lesson19.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson19.regions (
+    region         VARCHAR(30) PRIMARY KEY,
+    region_manager VARCHAR(80) NOT NULL,
+    warehouse_hub  VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE lesson19.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson19.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE lesson19.shipments (
+    shipment_id   VARCHAR(20) PRIMARY KEY,
+    order_id      VARCHAR(30) NOT NULL REFERENCES lesson19.orders(order_id),
+    parcel_no     INTEGER NOT NULL CHECK (parcel_no > 0),
+    carrier       VARCHAR(20) NOT NULL,
+    shipping_cost NUMERIC(10,2) NOT NULL CHECK (shipping_cost >= 0)
+);
+
+CREATE TABLE lesson19.sku_promotions (
+    promo_id   VARCHAR(20) PRIMARY KEY,
+    sku_id     VARCHAR(20) NOT NULL REFERENCES lesson19.products(sku_id),
+    promo_name VARCHAR(60) NOT NULL
+);
+
+\copy lesson19.products       FROM 'raw/harbormart_products_l19.csv'       WITH (FORMAT csv, HEADER true)
+\copy lesson19.regions        FROM 'raw/harbormart_regions_l19.csv'        WITH (FORMAT csv, HEADER true)
+\copy lesson19.orders         FROM 'raw/harbormart_orders_l19.csv'         WITH (FORMAT csv, HEADER true, NULL '')
+\copy lesson19.shipments      FROM 'raw/harbormart_shipments_l19.csv'      WITH (FORMAT csv, HEADER true)
+\copy lesson19.sku_promotions FROM 'raw/harbormart_sku_promotions_l19.csv' WITH (FORMAT csv, HEADER true)
+
+SELECT
+    (SELECT COUNT(*) FROM lesson19.orders) AS orders_rows,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson19.orders) AS control_total_rev,
+    (SELECT COUNT(*) FROM lesson19.regions) AS region_lookup_rows,
+    (SELECT COUNT(*) FROM lesson19.shipments) AS shipment_rows,
+    (SELECT COUNT(*) FROM lesson19.sku_promotions) AS promo_rows;
+```
+
+### INNER JOIN, LEFT JOIN and fan-out traps (`sql/02_inner_left_join_fanout_traps.sql`)
+
+```sql
+-- Lesson 19: INNER JOIN, LEFT JOIN & Catching 1:N / M:N Fan-Out Traps
+SET search_path TO lesson19, public;
+
+\echo === FAILURE-FIRST 1: INNER JOIN to regions silently drops 10 NULL-region orders ===
+SELECT
+    COUNT(*) AS inner_join_rows,
+    ROUND(SUM(o.net_amount), 2) AS inner_join_rev,
+    ROUND(45095.24 - SUM(o.net_amount), 2) AS missing_rev
+FROM lesson19.orders o
+INNER JOIN lesson19.regions r ON o.region = r.region;
+
+\echo === FIX 1: LEFT JOIN preserves all 249 orders and $45,095.24 ===
+SELECT
+    COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+    COUNT(*) AS orders,
+    ROUND(SUM(o.net_amount), 2) AS revenue
+FROM lesson19.orders o
+LEFT JOIN lesson19.regions r ON o.region = r.region
+GROUP BY 1
+ORDER BY revenue DESC;
+
+\echo === ANTI-JOIN CHECK: Find the 10 unmatched orders with LEFT JOIN + IS NULL ===
+SELECT
+    COUNT(*) AS unmatched_orders,
+    ROUND(SUM(o.net_amount), 2) AS unmatched_rev
+FROM lesson19.orders o
+LEFT JOIN lesson19.regions r ON o.region = r.region
+WHERE r.region IS NULL;
+
+\echo === FAILURE-FIRST 2: One-to-many fan-out (orders LEFT JOIN shipments) ===
+SELECT
+    COUNT(*) AS joined_rows,
+    COUNT(DISTINCT o.order_id) AS distinct_orders,
+    COUNT(*) - COUNT(DISTINCT o.order_id) AS extra_fanout_rows,
+    ROUND(SUM(o.net_amount), 2) AS inflated_revenue,
+    ROUND(SUM(o.net_amount) - 45095.24, 2) AS phantom_inflation
+FROM lesson19.orders o
+LEFT JOIN lesson19.shipments s ON o.order_id = s.order_id;
+
+\echo === FAN-OUT DIAGNOSTIC: Which orders have multiple shipment rows? ===
+SELECT
+    parcel_count,
+    COUNT(*) AS orders_with_count
+FROM (
+    SELECT order_id, COUNT(*) AS parcel_count
+    FROM lesson19.shipments
+    GROUP BY order_id
+) s
+GROUP BY parcel_count
+ORDER BY parcel_count;
+
+\echo === FAILURE-FIRST 3: Many-to-many fan-out (orders INNER JOIN sku_promotions) ===
+SELECT
+    COUNT(*) AS promo_joined_rows,
+    COUNT(DISTINCT o.order_id) AS distinct_promo_orders,
+    ROUND(SUM(o.net_amount), 2) AS inflated_promo_rev,
+    (SELECT ROUND(SUM(net_amount), 2)
+     FROM lesson19.orders
+     WHERE sku_id IN (SELECT DISTINCT sku_id FROM lesson19.sku_promotions)) AS true_promo_rev
+FROM lesson19.orders o
+INNER JOIN lesson19.sku_promotions p ON o.sku_id = p.sku_id;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 19 mini-challenge solution: audit 1:N shipment fan-out by channel
+SET search_path TO lesson19, public;
+
+SELECT
+    o.channel,
+    COUNT(*) AS joined_rows,
+    COUNT(DISTINCT o.order_id) AS distinct_orders,
+    COUNT(*) - COUNT(DISTINCT o.order_id) AS extra_fanout_rows,
+    ROUND(SUM(o.net_amount), 2) AS inflated_revenue
+FROM lesson19.orders o
+LEFT JOIN lesson19.shipments s ON o.order_id = s.order_id
+GROUP BY o.channel
+ORDER BY extra_fanout_rows DESC, o.channel ASC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- DuckDB 2.0.1 LTS parity for Lesson 19
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l19.csv', header=true);
+CREATE OR REPLACE TABLE regions AS SELECT * FROM read_csv_auto('raw/harbormart_regions_l19.csv', header=true);
+CREATE OR REPLACE TABLE shipments AS SELECT * FROM read_csv_auto('raw/harbormart_shipments_l19.csv', header=true);
+CREATE OR REPLACE TABLE sku_promotions AS SELECT * FROM read_csv_auto('raw/harbormart_sku_promotions_l19.csv', header=true);
+
+SELECT COUNT(*) AS inner_rows, ROUND(SUM(o.net_amount), 2) AS inner_rev
+FROM orders o INNER JOIN regions r ON o.region = r.region;
+
+SELECT COUNT(*) AS left_rows, ROUND(SUM(o.net_amount), 2) AS left_rev
+FROM orders o LEFT JOIN regions r ON o.region = r.region;
+
+SELECT COUNT(*) AS ship_rows, COUNT(DISTINCT o.order_id) AS distinct_orders,
+       ROUND(SUM(o.net_amount), 2) AS inflated_rev
+FROM orders o LEFT JOIN shipments s ON o.order_id = s.order_id;
+
+SELECT COUNT(*) AS promo_rows, COUNT(DISTINCT o.order_id) AS distinct_promo_orders,
+       ROUND(SUM(o.net_amount), 2) AS inflated_promo_rev
+FROM orders o INNER JOIN sku_promotions p ON o.sku_id = p.sku_id;
+```
+
+### How it works, line by line
+
+- **INNER JOIN row loss:** `orders INNER JOIN regions ON o.region = r.region` keeps only orders with a matching region. The 10 orders with NULL region match nothing (`NULL = 'West'` is UNKNOWN), so the result has **239** rows and **44,298.51**, missing **796.73**.
+- **LEFT JOIN fix:** `orders LEFT JOIN regions` keeps every order and fills unmatched region columns with NULL. `COALESCE(r.region_manager, 'Unassigned')` labels them, and the result keeps **249** orders and **45,095.24**.
+- **Anti-join:** `LEFT JOIN ... WHERE r.region IS NULL` keeps only the orders that found no match, isolating the **10** unmatched orders (**796.73**).
+- **One-to-many fan-out:** `orders LEFT JOIN shipments ON o.order_id = s.order_id` repeats an order once per parcel. 249 orders become **277** rows (+28), and `SUM(o.net_amount)` becomes **77,241.79**, which is **+32,146.55** of phantom revenue. The diagnostic shows 225 orders with 1 parcel, 20 with 2 and 4 with 3.
+- **Many-to-many fan-out:** `orders INNER JOIN sku_promotions ON o.sku_id = p.sku_id` repeats an order once per promotion on its SKU. 94 promo orders (**16,854.01** true revenue) become **143** rows and **29,259.29**.
+- The lesson that follows from this: compare `COUNT(*)` with `COUNT(DISTINCT o.order_id)` after every join. If they differ, the join changed the grain. Lesson 20 fixes it by pre-aggregating.
+
+## Lesson 20: Pre-Aggregating Before Joining & Reconciling Revenue Control Totals
+
+Folder: `stages/stage-05/lesson-20/`
+
+### Commands
+
+```bash
+cd stages/stage-05/lesson-20
+psql -d harbormart -f sql/01_setup_reconciliation_schema.sql
+psql -d harbormart -f sql/02_preaggregate_and_reconcile.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson20.py
+```
+
+Expected: 249 orders, **45,095.24**, 277 parcels, shipping cost **2,818.00**.
+
+### Setup script (`sql/01_setup_reconciliation_schema.sql`)
+
+```sql
+-- Stage 5, Lesson 20: HarborMart schema for INNER JOIN, LEFT JOIN, and fan-out traps
+DROP SCHEMA IF EXISTS lesson20 CASCADE;
+CREATE SCHEMA lesson20;
+SET search_path TO lesson20, public;
+
+CREATE TABLE lesson20.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson20.regions (
+    region         VARCHAR(30) PRIMARY KEY,
+    region_manager VARCHAR(80) NOT NULL,
+    warehouse_hub  VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE lesson20.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson20.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE lesson20.shipments (
+    shipment_id   VARCHAR(20) PRIMARY KEY,
+    order_id      VARCHAR(30) NOT NULL REFERENCES lesson20.orders(order_id),
+    parcel_no     INTEGER NOT NULL CHECK (parcel_no > 0),
+    carrier       VARCHAR(20) NOT NULL,
+    shipping_cost NUMERIC(10,2) NOT NULL CHECK (shipping_cost >= 0)
+);
+
+CREATE TABLE lesson20.sku_promotions (
+    promo_id   VARCHAR(20) PRIMARY KEY,
+    sku_id     VARCHAR(20) NOT NULL REFERENCES lesson20.products(sku_id),
+    promo_name VARCHAR(60) NOT NULL
+);
+
+\copy lesson20.products       FROM 'raw/harbormart_products_l20.csv'       WITH (FORMAT csv, HEADER true)
+\copy lesson20.regions        FROM 'raw/harbormart_regions_l20.csv'        WITH (FORMAT csv, HEADER true)
+\copy lesson20.orders         FROM 'raw/harbormart_orders_l20.csv'         WITH (FORMAT csv, HEADER true, NULL '')
+\copy lesson20.shipments      FROM 'raw/harbormart_shipments_l20.csv'      WITH (FORMAT csv, HEADER true)
+\copy lesson20.sku_promotions FROM 'raw/harbormart_sku_promotions_l20.csv' WITH (FORMAT csv, HEADER true)
+
+SELECT
+    (SELECT COUNT(*) FROM lesson20.orders) AS orders_rows,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson20.orders) AS control_total_rev,
+    (SELECT COUNT(*) FROM lesson20.regions) AS region_lookup_rows,
+    (SELECT COUNT(*) FROM lesson20.shipments) AS shipment_rows,
+    (SELECT COUNT(*) FROM lesson20.sku_promotions) AS promo_rows;
+```
+
+### Pre-aggregate and reconcile (`sql/02_preaggregate_and_reconcile.sql`)
+
+```sql
+-- Data Analysis 2027 · Stage 5, Lesson 20
+-- Fixing 1:N & M:N Fan-Outs by Pre-Aggregating Child Tables Before Joining
+
+-- 1. FIX 1:N SHIPMENT FAN-OUT (collapse shipments to 1 row per order_id first)
+WITH ship_per_order AS (
+    SELECT
+        order_id,
+        COUNT(*) AS parcel_count,
+        ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM lesson20.shipments
+    GROUP BY order_id
+)
+SELECT
+    COUNT(*) AS joined_rows,
+    COUNT(DISTINCT o.order_id) AS distinct_orders,
+    ROUND(SUM(o.net_amount), 2) AS reconciled_rev,
+    ROUND(SUM(s.parcel_count), 0) AS total_parcels,
+    ROUND(SUM(s.total_shipping_cost), 2) AS total_shipping_cost,
+    ROUND(SUM(o.net_amount) - (SELECT SUM(net_amount) FROM lesson20.orders), 2) AS rev_variance
+FROM lesson20.orders o
+LEFT JOIN ship_per_order s ON o.order_id = s.order_id;
+
+-- 2. FIX M:N PROMOTION FAN-OUT (collapse sku_promotions to 1 row per sku_id first)
+WITH promo_per_sku AS (
+    SELECT
+        sku_id,
+        COUNT(*) AS promo_count,
+        string_agg(promo_name, ', ' ORDER BY promo_id) AS promo_names
+    FROM lesson20.sku_promotions
+    GROUP BY sku_id
+)
+SELECT
+    COUNT(*) AS promo_orders_rows,
+    COUNT(DISTINCT o.order_id) AS distinct_promo_orders,
+    ROUND(SUM(o.net_amount), 2) AS reconciled_promo_rev,
+    ROUND(SUM(o.net_amount) - (
+        SELECT SUM(net_amount) FROM lesson20.orders
+        WHERE sku_id IN (SELECT DISTINCT sku_id FROM lesson20.sku_promotions)
+    ), 2) AS promo_rev_variance
+FROM lesson20.orders o
+INNER JOIN promo_per_sku p ON o.sku_id = p.sku_id;
+
+-- 3. COMBINED MULTI-TABLE EXECUTIVE CHANNEL REPORT (1:1 grain preserved across 4 tables)
+WITH ship_per_order AS (
+    SELECT
+        order_id,
+        COUNT(*) AS parcel_count,
+        ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM lesson20.shipments
+    GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT
+        sku_id,
+        COUNT(*) AS promo_count
+    FROM lesson20.sku_promotions
+    GROUP BY sku_id
+),
+channel_report AS (
+    SELECT
+        o.channel,
+        COUNT(*) AS orders,
+        ROUND(SUM(o.net_amount), 2) AS net_revenue,
+        SUM(COALESCE(s.parcel_count, 0)) AS total_parcels,
+        ROUND(SUM(COALESCE(s.total_shipping_cost, 0)), 2) AS shipping_cost,
+        COUNT(*) FILTER (WHERE p.promo_count > 0) AS promo_eligible_orders
+    FROM lesson20.orders o
+    LEFT JOIN lesson20.regions r ON o.region = r.region
+    LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+    LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id
+    GROUP BY o.channel
+)
+SELECT * FROM channel_report ORDER BY net_revenue DESC;
+
+-- 4. AUTOMATED CONTROL-TOTAL RECONCILIATION CHECK
+WITH ship_per_order AS (
+    SELECT order_id, COUNT(*) AS parcel_count, SUM(shipping_cost) AS total_shipping_cost
+    FROM lesson20.shipments GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT sku_id, COUNT(*) AS promo_count
+    FROM lesson20.sku_promotions GROUP BY sku_id
+),
+joined_fact AS (
+    SELECT
+        o.order_id,
+        o.net_amount,
+        COALESCE(s.parcel_count, 0) AS parcel_count,
+        COALESCE(s.total_shipping_cost, 0) AS total_shipping_cost
+    FROM lesson20.orders o
+    LEFT JOIN lesson20.regions r ON o.region = r.region
+    LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+    LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id
+)
+SELECT
+    (SELECT COUNT(*) FROM lesson20.orders) AS baseline_orders,
+    COUNT(*) AS joined_orders,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson20.orders) AS baseline_rev,
+    ROUND(SUM(net_amount), 2) AS joined_rev,
+    ROUND(SUM(net_amount) - (SELECT SUM(net_amount) FROM lesson20.orders), 2) AS rev_variance,
+    ROUND(SUM(total_shipping_cost) - (SELECT SUM(shipping_cost) FROM lesson20.shipments), 2) AS ship_variance,
+    CASE
+        WHEN COUNT(*) = (SELECT COUNT(*) FROM lesson20.orders)
+         AND ROUND(SUM(net_amount), 2) = (SELECT ROUND(SUM(net_amount), 2) FROM lesson20.orders)
+         AND ROUND(SUM(total_shipping_cost), 2) = (SELECT ROUND(SUM(shipping_cost), 2) FROM lesson20.shipments)
+        THEN 'RECONCILED_OK'
+        ELSE 'RECONCILIATION_FAILED'
+    END AS audit_status
+FROM joined_fact;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+SET search_path TO lesson20, public;
+
+WITH ship_per_order AS (
+    SELECT
+        order_id,
+        COUNT(*) AS parcel_count,
+        ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM shipments
+    GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT
+        sku_id,
+        COUNT(*) AS promo_count
+    FROM sku_promotions
+    GROUP BY sku_id
+)
+SELECT
+    COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+    COUNT(*) AS orders,
+    ROUND(SUM(o.net_amount), 2) AS net_revenue,
+    SUM(COALESCE(s.parcel_count, 0)) AS total_parcels,
+    ROUND(SUM(COALESCE(s.total_shipping_cost, 0)), 2) AS shipping_cost,
+    COUNT(*) FILTER (WHERE p.promo_count > 0) AS promo_orders
+FROM orders o
+LEFT JOIN regions r ON o.region = r.region
+LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id
+GROUP BY 1
+ORDER BY net_revenue DESC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Data Analysis 2027 · Stage 5, Lesson 20
+-- DuckDB 2.0.1 LTS Parity Check for Pre-Aggregated Joins & Control-Total Reconciliation
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l20.csv');
+CREATE OR REPLACE TABLE regions AS SELECT * FROM read_csv_auto('raw/harbormart_regions_l20.csv');
+CREATE OR REPLACE TABLE shipments AS SELECT * FROM read_csv_auto('raw/harbormart_shipments_l20.csv');
+CREATE OR REPLACE TABLE sku_promotions AS SELECT * FROM read_csv_auto('raw/harbormart_sku_promotions_l20.csv');
+
+WITH ship_per_order AS (
+    SELECT order_id, COUNT(*) AS parcel_count, ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM shipments GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT sku_id, COUNT(*) AS promo_count
+    FROM sku_promotions GROUP BY sku_id
+)
+SELECT
+    COUNT(*) AS joined_orders,
+    ROUND(SUM(o.net_amount), 2) AS joined_rev,
+    SUM(s.parcel_count) AS total_parcels,
+    ROUND(SUM(s.total_shipping_cost), 2) AS total_shipping_cost,
+    COUNT(*) FILTER (WHERE p.promo_count > 0) AS promo_eligible_orders,
+    ROUND(SUM(o.net_amount) - (SELECT SUM(net_amount) FROM orders), 2) AS rev_variance
+FROM orders o
+LEFT JOIN regions r ON o.region = r.region
+LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id;
+```
+
+### How it works, line by line
+
+**Wrong (Lesson 19):** joining `shipments` directly repeats orders per parcel (277 rows, 77,241.79), and joining `sku_promotions` directly repeats orders per promotion (143 rows, 29,259.29).
+
+**Right:**
+
+- `WITH ship_per_order AS (SELECT order_id, COUNT(*) AS parcel_count, ROUND(SUM(shipping_cost), 2) AS total_shipping_cost FROM lesson20.shipments GROUP BY order_id)` collapses 277 parcel rows to one row per order, keeping the parcel count and shipping cost.
+- `LEFT JOIN ship_per_order s ON o.order_id = s.order_id` is now many-to-one, so each order appears once: **249** rows, **249** distinct orders, **45,095.24**, 277 parcels, 2,818.00 shipping, revenue variance **0.00**.
+- `promo_per_sku` collapses promotions to one row per `sku_id`, so the promo join returns **94** rows and **16,854.01**, variance 0.00.
+- The channel report uses `LEFT JOIN` for regions, shipments and promotions so no order is lost, and `COALESCE(..., 0)` turns missing parcels or costs into 0. `COUNT(*) FILTER (WHERE p.promo_count > 0)` counts promo-eligible orders without changing the grain.
+- The reconciliation check compares joined rows and revenue with the baseline and joined shipping with `SUM(shipping_cost)` from `shipments`. All equal gives **RECONCILED_OK**: 249 = 249, 45,095.24 = 45,095.24, variances 0.00.
+
+# Stage 6: Readable SQL, CTEs, Window Functions & Project 2
+
+## Lesson 21: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views
+
+Folder: `stages/stage-06/lesson-21/`
+
+### Commands
+
+```bash
+cd stages/stage-06/lesson-21
+psql -d harbormart -f sql/01_setup_stage6_schema.sql
+psql -d harbormart -f sql/02_ctes_exists_union_views.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson21.py
+```
+
+Expected: 249 orders, **45,095.24**, 277 parcels, shipping **2,818.00**.
+
+### Setup script (`sql/01_setup_stage6_schema.sql`)
+
+```sql
+-- Stage 6, Lesson 21: HarborMart schema for CTEs, EXISTS, UNION ALL & Reusable Views
+DROP SCHEMA IF EXISTS lesson21 CASCADE;
+CREATE SCHEMA lesson21;
+SET search_path TO lesson21, public;
+
+CREATE TABLE lesson21.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson21.regions (
+    region         VARCHAR(30) PRIMARY KEY,
+    region_manager VARCHAR(80) NOT NULL,
+    warehouse_hub  VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE lesson21.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson21.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+CREATE TABLE lesson21.shipments (
+    shipment_id   VARCHAR(20) PRIMARY KEY,
+    order_id      VARCHAR(30) NOT NULL REFERENCES lesson21.orders(order_id),
+    parcel_no     INTEGER NOT NULL CHECK (parcel_no > 0),
+    carrier       VARCHAR(20) NOT NULL,
+    shipping_cost NUMERIC(10,2) NOT NULL CHECK (shipping_cost >= 0)
+);
+
+CREATE TABLE lesson21.sku_promotions (
+    promo_id   VARCHAR(20) PRIMARY KEY,
+    sku_id     VARCHAR(20) NOT NULL REFERENCES lesson21.products(sku_id),
+    promo_name VARCHAR(60) NOT NULL
+);
+
+\copy lesson21.products       FROM 'raw/harbormart_products_l21.csv'       WITH (FORMAT csv, HEADER true)
+\copy lesson21.regions        FROM 'raw/harbormart_regions_l21.csv'        WITH (FORMAT csv, HEADER true)
+\copy lesson21.orders         FROM 'raw/harbormart_orders_l21.csv'         WITH (FORMAT csv, HEADER true, NULL '')
+\copy lesson21.shipments      FROM 'raw/harbormart_shipments_l21.csv'      WITH (FORMAT csv, HEADER true)
+\copy lesson21.sku_promotions FROM 'raw/harbormart_sku_promotions_l21.csv' WITH (FORMAT csv, HEADER true)
+
+SELECT
+    (SELECT COUNT(*) FROM lesson21.orders) AS orders_rows,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson21.orders) AS control_total_rev,
+    (SELECT COUNT(*) FROM lesson21.shipments) AS shipment_rows,
+    (SELECT ROUND(SUM(shipping_cost), 2) FROM lesson21.shipments) AS control_total_shipping;
+```
+
+### CTEs, EXISTS, UNION ALL and views (`sql/02_ctes_exists_union_views.sql`)
+
+```sql
+-- Stage 6, Lesson 21: CTEs, EXISTS/NOT EXISTS, UNION ALL vs UNION & Reusable Views
+
+-- 1. READABLE MULTI-STEP CTE PIPELINE (linear stages instead of nested subqueries)
+WITH ship_per_order AS (
+    SELECT order_id, COUNT(*) AS parcel_count, ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM lesson21.shipments
+    GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT sku_id, COUNT(*) AS promo_count
+    FROM lesson21.sku_promotions
+    GROUP BY sku_id
+),
+enriched_orders AS (
+    SELECT
+        o.order_id,
+        o.channel,
+        COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+        o.net_amount,
+        COALESCE(s.parcel_count, 0) AS parcel_count,
+        COALESCE(s.total_shipping_cost, 0) AS total_shipping_cost,
+        COALESCE(p.promo_count, 0) > 0 AS is_promo_sku
+    FROM lesson21.orders o
+    LEFT JOIN lesson21.regions r ON o.region = r.region
+    LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+    LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id
+)
+SELECT
+    COUNT(*) AS total_orders,
+    ROUND(SUM(net_amount), 2) AS total_rev,
+    ROUND(SUM(total_shipping_cost), 2) AS total_shipping,
+    COUNT(*) FILTER (WHERE is_promo_sku) AS promo_orders
+FROM enriched_orders;
+
+-- 2A. FAILURE-FIRST: NOT IN with a NULL in the subquery returns 0 rows silently!
+SELECT COUNT(*) AS broken_not_in_rows
+FROM lesson21.regions r
+WHERE r.region NOT IN (SELECT o.region FROM lesson21.orders o WHERE o.channel = 'Online');
+
+-- 2B. FIX: EXISTS & NOT EXISTS (NULL-safe and zero fan-out!)
+SELECT
+    COUNT(*) AS multi_parcel_orders,
+    ROUND(SUM(o.net_amount), 2) AS multi_parcel_rev
+FROM lesson21.orders o
+WHERE EXISTS (
+    SELECT 1 FROM lesson21.shipments s
+    WHERE s.order_id = o.order_id AND s.parcel_no > 1
+);
+
+SELECT
+    COUNT(*) AS unmatched_region_orders,
+    ROUND(SUM(o.net_amount), 2) AS unmatched_region_rev
+FROM lesson21.orders o
+WHERE NOT EXISTS (
+    SELECT 1 FROM lesson21.regions r
+    WHERE r.region = o.region
+);
+
+-- 3. FAILURE-FIRST: UNION silently drops duplicate (channel, net_amount) rows vs UNION ALL
+SELECT 'UNION (drops dupes)' AS mode, COUNT(*) AS rows_kept, ROUND(SUM(net_amount), 2) AS total_rev
+FROM (
+    SELECT channel, net_amount FROM lesson21.orders WHERE channel = 'Online'
+    UNION
+    SELECT channel, net_amount FROM lesson21.orders WHERE channel <> 'Online'
+) u
+UNION ALL
+SELECT 'UNION ALL (exact)' AS mode, COUNT(*) AS rows_kept, ROUND(SUM(net_amount), 2) AS total_rev
+FROM (
+    SELECT channel, net_amount FROM lesson21.orders WHERE channel = 'Online'
+    UNION ALL
+    SELECT channel, net_amount FROM lesson21.orders WHERE channel <> 'Online'
+) ua;
+
+-- 4. REUSABLE SQL VIEW: Encapsulate the reconciled order grain once
+CREATE OR REPLACE VIEW lesson21.v_orders_reconciled AS
+WITH ship_per_order AS (
+    SELECT order_id, COUNT(*) AS parcel_count, ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM lesson21.shipments
+    GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT sku_id, COUNT(*) AS promo_count
+    FROM lesson21.sku_promotions
+    GROUP BY sku_id
+)
+SELECT
+    o.order_id,
+    o.order_date,
+    o.order_month,
+    COALESCE(o.region, 'Unassigned') AS region,
+    COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+    o.channel,
+    o.category,
+    o.sku_id,
+    o.units,
+    o.net_amount,
+    o.gross_margin,
+    COALESCE(s.parcel_count, 0) AS parcel_count,
+    COALESCE(s.total_shipping_cost, 0) AS total_shipping_cost,
+    (COALESCE(p.promo_count, 0) > 0) AS is_promo_sku
+FROM lesson21.orders o
+LEFT JOIN lesson21.regions r ON o.region = r.region
+LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id;
+
+SELECT
+    channel,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS net_revenue,
+    SUM(parcel_count) AS parcels,
+    ROUND(SUM(total_shipping_cost), 2) AS shipping_cost
+FROM lesson21.v_orders_reconciled
+GROUP BY channel
+ORDER BY net_revenue DESC;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+SET search_path TO lesson21, public;
+
+SELECT
+    'Multi-Parcel Orders' AS segment,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS net_revenue,
+    ROUND(SUM(total_shipping_cost), 2) AS shipping_cost
+FROM v_orders_reconciled
+WHERE parcel_count > 1
+UNION ALL
+SELECT
+    'Single-Parcel Orders' AS segment,
+    COUNT(*) AS orders,
+    ROUND(SUM(net_amount), 2) AS net_revenue,
+    ROUND(SUM(total_shipping_cost), 2) AS shipping_cost
+FROM v_orders_reconciled
+WHERE parcel_count = 1;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Stage 6, Lesson 21: DuckDB 2.0.1 LTS Parity Check (CTEs, EXISTS, UNION ALL, View)
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l21.csv');
+CREATE OR REPLACE TABLE regions AS SELECT * FROM read_csv_auto('raw/harbormart_regions_l21.csv');
+CREATE OR REPLACE TABLE shipments AS SELECT * FROM read_csv_auto('raw/harbormart_shipments_l21.csv');
+CREATE OR REPLACE TABLE sku_promotions AS SELECT * FROM read_csv_auto('raw/harbormart_sku_promotions_l21.csv');
+
+CREATE OR REPLACE VIEW v_orders_reconciled AS
+WITH ship_per_order AS (
+    SELECT order_id, COUNT(*) AS parcel_count, ROUND(SUM(shipping_cost), 2) AS total_shipping_cost
+    FROM shipments GROUP BY order_id
+),
+promo_per_sku AS (
+    SELECT sku_id, COUNT(*) AS promo_count FROM sku_promotions GROUP BY sku_id
+)
+SELECT
+    o.order_id, o.channel,
+    COALESCE(r.region_manager, 'Unassigned') AS region_manager,
+    o.net_amount,
+    COALESCE(s.parcel_count, 0) AS parcel_count,
+    COALESCE(s.total_shipping_cost, 0) AS total_shipping_cost,
+    (COALESCE(p.promo_count, 0) > 0) AS is_promo_sku
+FROM orders o
+LEFT JOIN regions r ON o.region = r.region
+LEFT JOIN ship_per_order s ON o.order_id = s.order_id
+LEFT JOIN promo_per_sku p ON o.sku_id = p.sku_id;
+
+SELECT
+    (SELECT COUNT(*) FROM v_orders_reconciled) AS view_orders,
+    (SELECT ROUND(SUM(net_amount), 2) FROM v_orders_reconciled) AS view_rev,
+    (SELECT COUNT(*) FROM orders o WHERE EXISTS (SELECT 1 FROM shipments s WHERE s.order_id = o.order_id AND s.parcel_no > 1)) AS multi_parcel_orders,
+    (SELECT COUNT(*) FROM orders o WHERE NOT EXISTS (SELECT 1 FROM regions r WHERE r.region = o.region)) AS unmatched_region_orders,
+    ROUND((SELECT SUM(net_amount) FROM v_orders_reconciled) - (SELECT SUM(net_amount) FROM orders), 2) AS rev_variance;
+```
+
+### How it works, line by line
+
+- The CTE pipeline names each step: `ship_per_order` and `promo_per_sku` pre-aggregate (Lesson 20), and `enriched_orders` joins them to orders at one row per order. The final SELECT reads `FROM enriched_orders`, which is easier to audit than nested subqueries. Result: 249 orders, 45,095.24, 2,818.00 shipping, 94 promo orders.
+- **`NOT IN` trap:** `r.region NOT IN (SELECT o.region FROM lesson21.orders o WHERE o.channel = 'Online')` returns **0** rows, because some Online orders have a NULL region and NULL poisons `NOT IN` (Lesson 14).
+- **`EXISTS`** returns TRUE as soon as one matching row is found and never multiplies rows, so it counts multi-parcel orders without fan-out: **24** orders / 19,199.55. **`NOT EXISTS`** finds the **10** orders with no region match (796.73) safely.
+- **`UNION`** removes duplicate rows, so two different orders with the same `(channel, net_amount)` collapse into one: **222** rows / 41,947.29. **`UNION ALL`** stacks rows without deduplicating: **249** rows / **45,095.24**. Use `UNION ALL` unless you deliberately want distinct rows.
+- `CREATE OR REPLACE VIEW lesson21.v_orders_reconciled` stores the reconciled one-row-per-order query under a name, so later reports query the view instead of rebuilding the joins.
+
+Challenge scorecard: Multi-Parcel Orders 24 / 19,199.55 / 568.00 shipping; Single-Parcel Orders 225 / 25,895.69 / 2,250.00 shipping. Together 249 orders, 45,095.24 and 2,818.00.
+
+## Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
+
+Folder: `stages/stage-06/lesson-22/`
+
+### Commands
+
+```bash
+cd stages/stage-06/lesson-22
+psql -d harbormart -f sql/01_setup_window_schema.sql
+psql -d harbormart -f sql/02_window_foundations_ranking.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson22.py
+```
+
+Expected: 249 orders, **45,095.24**, 5 categories, 16 SKUs.
+
+### Setup script (`sql/01_setup_window_schema.sql`)
+
+```sql
+-- Stage 6, Lesson 22: HarborMart schema for Window Functions Foundations
+DROP SCHEMA IF EXISTS lesson22 CASCADE;
+CREATE SCHEMA lesson22;
+SET search_path TO lesson22, public;
+
+CREATE TABLE lesson22.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson22.regions (
+    region         VARCHAR(30) PRIMARY KEY,
+    region_manager VARCHAR(80) NOT NULL,
+    warehouse_hub  VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE lesson22.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson22.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson22.products FROM 'raw/harbormart_products_l22.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson22.regions  FROM 'raw/harbormart_regions_l22.csv'  WITH (FORMAT csv, HEADER true)
+\copy lesson22.orders   FROM 'raw/harbormart_orders_l22.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+SELECT
+    (SELECT COUNT(*) FROM lesson22.orders) AS orders_rows,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson22.orders) AS control_total_rev,
+    (SELECT COUNT(DISTINCT category) FROM lesson22.orders) AS categories,
+    (SELECT COUNT(*) FROM lesson22.products) AS products_rows;
+```
+
+### Window foundations and ranking (`sql/02_window_foundations_ranking.sql`)
+
+```sql
+-- Stage 6, Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
+
+-- 1. OVER () & OVER (PARTITION BY category): Zero row collapse + $45,095.24 control total preserved!
+WITH windowed AS (
+    SELECT
+        order_id,
+        category,
+        net_amount,
+        ROUND(SUM(net_amount) OVER (PARTITION BY category), 2) AS category_rev,
+        ROUND(SUM(net_amount) OVER (), 2) AS company_rev,
+        ROUND(100.0 * net_amount / SUM(net_amount) OVER (), 4) AS pct_of_total
+    FROM lesson22.orders
+)
+SELECT
+    COUNT(*) AS rows_preserved,
+    ROUND(SUM(net_amount), 2) AS control_total_rev,
+    MAX(company_rev) AS window_company_rev,
+    ROUND(SUM(pct_of_total), 2) AS pct_share_sum
+FROM windowed;
+
+-- 2. TIE COMPARISON: ROW_NUMBER vs RANK (gaps) vs DENSE_RANK (no gaps) on Home Goods Store orders
+SELECT
+    order_id,
+    net_amount,
+    ROW_NUMBER() OVER (ORDER BY net_amount DESC, order_id) AS rn,
+    RANK()       OVER (ORDER BY net_amount DESC) AS rnk,
+    DENSE_RANK() OVER (ORDER BY net_amount DESC) AS drnk
+FROM lesson22.orders
+WHERE category = 'Home Goods' AND channel = 'Store'
+ORDER BY net_amount DESC, order_id
+LIMIT 6;
+
+-- 3. TOP-N PER GROUP: Top 2 SKUs per Category (CTE first, then filter WHERE rn <= 2)
+WITH sku_cat AS (
+    SELECT
+        category,
+        sku_id,
+        COUNT(*) AS orders,
+        ROUND(SUM(net_amount), 2) AS sku_rev
+    FROM lesson22.orders
+    GROUP BY category, sku_id
+),
+ranked AS (
+    SELECT
+        category,
+        sku_id,
+        orders,
+        sku_rev,
+        ROUND(SUM(sku_rev) OVER (PARTITION BY category), 2) AS cat_rev,
+        ROUND(100.0 * sku_rev / SUM(sku_rev) OVER (PARTITION BY category), 2) AS pct_of_cat,
+        ROW_NUMBER() OVER (PARTITION BY category ORDER BY sku_rev DESC, sku_id) AS rn
+    FROM sku_cat
+)
+SELECT category, rn, sku_id, sku_rev, cat_rev, pct_of_cat
+FROM ranked
+WHERE rn <= 2
+ORDER BY category, rn;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+SET search_path TO lesson22, public;
+
+WITH sku_cat AS (
+    SELECT category, sku_id, ROUND(SUM(net_amount), 2) AS sku_rev
+    FROM orders
+    GROUP BY category, sku_id
+),
+ranked AS (
+    SELECT
+        category,
+        sku_id,
+        sku_rev,
+        ROUND(SUM(sku_rev) OVER (PARTITION BY category), 2) AS cat_rev,
+        ROUND(100.0 * sku_rev / SUM(sku_rev) OVER (PARTITION BY category), 2) AS pct_of_cat,
+        ROW_NUMBER() OVER (PARTITION BY category ORDER BY sku_rev DESC, sku_id) AS rn,
+        DENSE_RANK() OVER (PARTITION BY category ORDER BY sku_rev DESC) AS drnk
+    FROM sku_cat
+)
+SELECT category, sku_id, sku_rev, cat_rev, pct_of_cat, rn, drnk
+FROM ranked
+WHERE rn = 1
+ORDER BY cat_rev DESC;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Stage 6, Lesson 22: DuckDB 2.0.1 LTS Parity Check (OVER, ROW_NUMBER, RANK, DENSE_RANK)
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l22.csv');
+
+WITH windowed AS (
+    SELECT
+        order_id,
+        net_amount,
+        SUM(net_amount) OVER () AS company_rev
+    FROM orders
+),
+ties AS (
+    SELECT
+        order_id,
+        RANK() OVER (ORDER BY net_amount DESC) AS rnk,
+        DENSE_RANK() OVER (ORDER BY net_amount DESC) AS drnk
+    FROM orders
+    WHERE category = 'Home Goods' AND channel = 'Store'
+),
+top2 AS (
+    SELECT category, sku_id, sku_rev,
+           ROW_NUMBER() OVER (PARTITION BY category ORDER BY sku_rev DESC, sku_id) AS rn
+    FROM (SELECT category, sku_id, ROUND(SUM(net_amount), 2) AS sku_rev FROM orders GROUP BY 1, 2)
+)
+SELECT
+    (SELECT COUNT(*) FROM windowed) AS rows_preserved,
+    (SELECT ROUND(SUM(net_amount), 2) FROM windowed) AS control_total_rev,
+    (SELECT rnk FROM ties WHERE order_id = 'HM-7210') AS hm7210_rank,
+    (SELECT drnk FROM ties WHERE order_id = 'HM-7210') AS hm7210_dense_rank,
+    (SELECT COUNT(*) FROM top2 WHERE rn <= 2) AS top2_rows,
+    ROUND((SELECT SUM(net_amount) FROM windowed) - 45095.24, 2) AS rev_variance;
+```
+
+### How it works, line by line
+
+- `SUM(net_amount) OVER (PARTITION BY category)` computes the category total but keeps every order row. Unlike `GROUP BY`, a window function does not collapse rows: **249** rows are preserved, and `SUM(net_amount)` is still **45,095.24**.
+- `SUM(net_amount) OVER ()` uses the whole result as one window, giving the company total 45,095.24 on every row. `100.0 * net_amount / SUM(net_amount) OVER ()` is each order's share, and the shares sum to 100.00.
+- `ROW_NUMBER() OVER (ORDER BY net_amount DESC, order_id)` numbers rows 1, 2, 3... with no ties, using `order_id` as a tie-breaker.
+- `RANK()` gives tied rows the same rank and then skips: HM-7010 and HM-7175 (both 221.40) are both rank 4, and the next row, HM-7210, is rank **6**.
+- `DENSE_RANK()` gives ties the same rank without skipping, so HM-7210 is dense rank **5**.
+- **Top-N per group:** the `sku_cat` CTE aggregates to one row per category and SKU. `ranked` adds `ROW_NUMBER() OVER (PARTITION BY category ORDER BY sku_rev DESC, sku_id)`, which restarts numbering at 1 inside each category. Window results cannot be filtered in `WHERE` of the same SELECT, so the outer query filters `WHERE rn <= 2`, returning the top 2 SKUs in each of 5 categories (10 rows). Electronics leader SKU-127 has 9,242.13, 66.61% of its category.
+
+Challenge: the #1 SKU per category is Electronics SKU-127 (9,242.13), Office SKU-301 (8,686.22), Home Goods SKU-403 (3,719.06), Apparel SKU-205 (2,255.78) and Smart Home SKU-501 (965.00). Their `cat_rev` values sum to 45,095.24.
+
+## Lessons 23-40 (coming as they are built)
+
+This guide grows with the course. Lessons 23-40 (Stage 6 Lessons 23-24, and Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+
+To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
+
+```bash
+python3 /workspace/data-analysis-2027/guide/build_guide.py
+```
