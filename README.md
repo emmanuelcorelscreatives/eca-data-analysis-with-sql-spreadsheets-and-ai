@@ -1,5 +1,8 @@
 # Data Analysis with SQL, Spreadsheets and AI
 
+> **Copy-Pasteable SQL Queries, Spreadsheet Formulas & Line-by-Line Walkthrough Guide:** Read [COMMANDS_AND_CODE_GUIDE.md](./COMMANDS_AND_CODE_GUIDE.md) for every exact PostgreSQL 19 query, DuckDB command, spreadsheet formula, and failure-first reconciliation walkthrough across Stages 1–6.
+
+
 Emmanuel Corels Academy
 
 A beginner-to-intermediate practical course following a fictional retailer from raw records to checked insights and repeatable reports. Use Excel or Google Sheets, PostgreSQL, and critically checked AI assistance. Four applied projects build a spreadsheet sales snapshot, SQL analysis pack, dashboard and decision brief, and end-to-end capstone. Synthetic datasets, known control totals, metric definitions, and additional reporting periods support validation and refresh. The scope is applied descriptive and diagnostic analysis, not statistical modeling, machine learning, database administration, complex ETL, or full BI-platform training.
