@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-22 (Stages 1-6). Lessons 23-40 will be appended as they are built.
+**Covered in this edition:** Lessons 1-23 (Stages 1-6). Lessons 24-40 will be appended as they are built.
 
 ## Contents
 
@@ -40,7 +40,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
 - Stage 6: Readable SQL, CTEs, Window Functions & Project 2 (Lessons 21-24)
   - Lesson 21: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views
   - Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)
-- [Lessons 23-40 (coming as they are built)](#lessons-23-40-coming-as-they-are-built)
+  - Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth
+- [Lessons 24-40 (coming as they are built)](#lessons-24-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -136,7 +137,7 @@ python3 -m pytest -q tests/test_lesson01.py
 | Lessons | Folder to `cd` into | Main engine |
 | --- | --- | --- |
 | 1-2 | `harbormart-lab/` | PostgreSQL 19, DuckDB 2.0.1 LTS, Calc |
-| 3-22 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
+| 3-23 | `stages/stage-0X/lesson-NN/` | PostgreSQL 19 (Stages 1, 4-6), DuckDB 2.0.1 LTS, Calc |
 
 PostgreSQL lessons from Lesson 13 onward load their own schema (`lesson13`, `lesson14`, ...), so each lesson is self-contained and can be re-run safely.
 
@@ -4261,9 +4262,203 @@ SELECT
 
 Challenge: the #1 SKU per category is Electronics SKU-127 (9,242.13), Office SKU-301 (8,686.22), Home Goods SKU-403 (3,719.06), Apparel SKU-205 (2,255.78) and Smart Home SKU-501 (965.00). Their `cat_rev` values sum to 45,095.24.
 
-## Lessons 23-40 (coming as they are built)
+## Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth
 
-This guide grows with the course. Lessons 23-40 (Stage 6 Lessons 23-24, and Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Folder: `stages/stage-06/lesson-23/`
+
+### Commands
+
+```bash
+cd stages/stage-06/lesson-23
+psql -d harbormart -f sql/01_setup_frames_lag_schema.sql
+psql -d harbormart -f sql/02_running_totals_frames_lag_lead.sql
+duckdb -no-agent < sql/03_duckdb_parity_check.sql
+psql -d harbormart -f solution/challenge_solution.sql
+python3 verify_lesson23.py
+```
+
+Expected: 249 orders, **45,095.24** across 6 months (`2026-10` to `2027-03`), variance **0.00**.
+
+### Running totals, explicit frames, LAG/LEAD and MoM growth (`sql/02_running_totals_frames_lag_lead.sql`)
+
+```sql
+-- Stage 6, Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth
+
+-- 1. FAILURE-FIRST: Default RANGE frame lumps same-day peers vs explicit ROWS frame
+SELECT
+    order_date,
+    order_id,
+    net_amount,
+    ROUND(SUM(net_amount) OVER (ORDER BY order_date), 2) AS default_range_sum,
+    ROUND(SUM(net_amount) OVER (
+        ORDER BY order_date, order_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ), 2) AS explicit_rows_sum
+FROM lesson23.orders
+WHERE order_month = '2026-10'
+ORDER BY order_date, order_id
+LIMIT 6;
+
+-- 2. MONTHLY RUNNING TOTAL, 3-MONTH ROLLING AVERAGE, LAG/LEAD & NULLIF-SAFE MoM GROWTH
+WITH monthly AS (
+    SELECT
+        order_month,
+        COUNT(*) AS orders,
+        ROUND(SUM(net_amount), 2) AS month_rev
+    FROM lesson23.orders
+    GROUP BY order_month
+)
+SELECT
+    order_month,
+    orders,
+    month_rev,
+    ROUND(SUM(month_rev) OVER (
+        ORDER BY order_month
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ), 2) AS running_total,
+    ROUND(AVG(month_rev) OVER (
+        ORDER BY order_month
+        ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ), 2) AS rolling_3m_avg,
+    LAG(month_rev) OVER (ORDER BY order_month) AS prev_month_rev,
+    ROUND(
+        100.0 * (month_rev - LAG(month_rev) OVER (ORDER BY order_month))
+        / NULLIF(LAG(month_rev) OVER (ORDER BY order_month), 0),
+        2
+    ) AS mom_growth_pct,
+    LEAD(month_rev) OVER (ORDER BY order_month) AS next_month_rev
+FROM monthly
+ORDER BY order_month;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+SET search_path TO lesson23, public;
+
+WITH ch_monthly AS (
+    SELECT channel, order_month, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS month_rev
+    FROM orders
+    GROUP BY channel, order_month
+),
+win AS (
+    SELECT
+        channel,
+        order_month,
+        orders,
+        month_rev,
+        ROUND(SUM(month_rev) OVER (
+            PARTITION BY channel
+            ORDER BY order_month
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ), 2) AS channel_running_total,
+        LAG(month_rev) OVER (PARTITION BY channel ORDER BY order_month) AS prev_month_rev,
+        ROUND(month_rev - LAG(month_rev) OVER (PARTITION BY channel ORDER BY order_month), 2) AS mom_delta
+    FROM ch_monthly
+)
+SELECT * FROM win
+WHERE channel = 'Online'
+ORDER BY order_month;
+```
+
+### Script (`sql/01_setup_frames_lag_schema.sql`)
+
+```sql
+-- Stage 6, Lesson 23: HarborMart schema for Running Totals, Explicit Frames & LAG/LEAD
+DROP SCHEMA IF EXISTS lesson23 CASCADE;
+CREATE SCHEMA lesson23;
+SET search_path TO lesson23, public;
+
+CREATE TABLE lesson23.products (
+    sku_id    VARCHAR(20) PRIMARY KEY,
+    sku_name  VARCHAR(120) NOT NULL,
+    category  VARCHAR(40)  NOT NULL,
+    unit_cost NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0)
+);
+
+CREATE TABLE lesson23.regions (
+    region         VARCHAR(30) PRIMARY KEY,
+    region_manager VARCHAR(80) NOT NULL,
+    warehouse_hub  VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE lesson23.orders (
+    order_id     VARCHAR(30) PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    order_month  CHAR(7) NOT NULL,
+    region       VARCHAR(30),
+    channel      VARCHAR(30) NOT NULL,
+    category     VARCHAR(40) NOT NULL,
+    sku_id       VARCHAR(20) NOT NULL REFERENCES lesson23.products(sku_id),
+    sku_name     VARCHAR(120) NOT NULL,
+    units        INTEGER NOT NULL CHECK (units > 0),
+    net_amount   NUMERIC(10,2) NOT NULL CHECK (net_amount >= 0),
+    unit_cost    NUMERIC(10,2) NOT NULL CHECK (unit_cost >= 0),
+    cogs         NUMERIC(10,2) NOT NULL CHECK (cogs >= 0),
+    gross_margin NUMERIC(10,2) NOT NULL
+);
+
+\copy lesson23.products FROM 'raw/harbormart_products_l23.csv' WITH (FORMAT csv, HEADER true)
+\copy lesson23.regions  FROM 'raw/harbormart_regions_l23.csv'  WITH (FORMAT csv, HEADER true)
+\copy lesson23.orders   FROM 'raw/harbormart_orders_l23.csv'   WITH (FORMAT csv, HEADER true, NULL '')
+
+SELECT
+    (SELECT COUNT(*) FROM lesson23.orders) AS orders_rows,
+    (SELECT ROUND(SUM(net_amount), 2) FROM lesson23.orders) AS control_total_rev,
+    (SELECT COUNT(DISTINCT order_month) FROM lesson23.orders) AS months_count;
+```
+
+### Script (`sql/03_duckdb_parity_check.sql`)
+
+```sql
+-- Stage 6, Lesson 23: DuckDB 2.0.1 LTS Parity Check (Explicit Frames, Running Totals, LAG/LEAD)
+CREATE OR REPLACE TABLE orders AS SELECT * FROM read_csv_auto('raw/harbormart_orders_l23.csv');
+
+WITH oct_orders AS (
+    SELECT
+        order_id,
+        ROUND(SUM(net_amount) OVER (ORDER BY order_date), 2) AS range_sum,
+        ROUND(SUM(net_amount) OVER (ORDER BY order_date, order_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS rows_sum
+    FROM orders
+    WHERE order_month = '2026-10'
+),
+monthly AS (
+    SELECT order_month, ROUND(SUM(net_amount), 2) AS month_rev
+    FROM orders
+    GROUP BY order_month
+),
+m_win AS (
+    SELECT
+        order_month,
+        month_rev,
+        ROUND(SUM(month_rev) OVER (ORDER BY order_month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW), 2) AS running_total,
+        ROUND(AVG(month_rev) OVER (ORDER BY order_month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS rolling_3m_avg,
+        ROUND(100.0 * (month_rev - LAG(month_rev) OVER (ORDER BY order_month)) / NULLIF(LAG(month_rev) OVER (ORDER BY order_month), 0), 2) AS mom_growth_pct
+    FROM monthly
+)
+SELECT
+    (SELECT range_sum FROM oct_orders WHERE order_id = 'HM-7057') AS hm7057_range,
+    (SELECT rows_sum  FROM oct_orders WHERE order_id = 'HM-7057') AS hm7057_rows,
+    (SELECT MAX(running_total) FROM m_win) AS final_running_total,
+    (SELECT mom_growth_pct FROM m_win WHERE order_month = '2026-12') AS dec_mom_pct,
+    (SELECT rolling_3m_avg FROM m_win WHERE order_month = '2026-12') AS dec_rolling_3m,
+    ROUND((SELECT MAX(running_total) FROM m_win) - 45095.24, 2) AS rev_variance;
+```
+
+### How it works, line by line
+
+- **Default `RANGE` tie-lumping trap:** `SUM(net_amount) OVER (ORDER BY order_date)` omits an explicit frame, so SQL defaults to `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`. Because `RANGE` groups equal sort-key peers together, both `2026-10-01` orders (HM-7057 for 90.45 and HM-7217 for 196.00) jump immediately to **286.45** on row 1.
+- **Explicit `ROWS` frame + tie-breaker:** adding `order_id` to `ORDER BY order_date, order_id` and writing `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` counts physical rows one at a time, giving **90.45** on HM-7057 and **286.45** on HM-7217.
+- **Monthly CTE grain:** `WITH monthly AS (SELECT order_month, COUNT(*) AS orders, ROUND(SUM(net_amount), 2) AS month_rev FROM lesson23.orders GROUP BY order_month)` collapses 249 orders into 6 clean monthly rows so window offsets step one month at a time instead of one order at a time.
+- **Cumulative running total:** `SUM(month_rev) OVER (ORDER BY order_month ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` climbs from 15,626.97 in `2026-10` to 40,495.24 in `2026-12` and reaches the exact **45,095.24** control total in `2027-01`.
+- **3-month rolling average:** `AVG(month_rev) OVER (ORDER BY order_month ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` evaluates row by row at the boundary: `2026-10` averages 1 row (15,626.97), `2026-11` averages 2 rows (12,557.80), and `2026-12` averages all 3 rows (**13,498.41**).
+- **`LAG()`, `LEAD()` and `NULLIF`-safe MoM growth:** `LAG(month_rev)` peeks one row up (returning NULL on `2026-10`, -39.28% in `2026-11`, **+62.09%** in `2026-12`), while `LEAD(month_rev)` peeks one row down (returning NULL on `2027-03`). Wrapping the denominator in `NULLIF(LAG(month_rev) OVER (ORDER BY order_month), 0)` prevents a division-by-zero crash on `2027-03` because `2027-02` had 0.00 revenue.
+
+Challenge: `PARTITION BY channel ORDER BY order_month` resets both the running total and `LAG()` independently per sales channel; filtering to `Online` reconciles its final `channel_running_total` to **17,823.76**.
+
+## Lessons 24-40 (coming as they are built)
+
+This guide grows with the course. Lessons 24-40 (Stage 6 Lesson 24, and Stages 7-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
