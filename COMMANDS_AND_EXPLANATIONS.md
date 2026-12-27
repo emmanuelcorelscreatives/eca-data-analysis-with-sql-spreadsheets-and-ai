@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 30-40 (Stages 8-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 31-40 (Stages 8-10) will be appended as they are built.
 
 ## Contents
 
@@ -49,7 +49,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 28: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty
 - Stage 8: Checked AI-Assisted Analysis in 2027 (Lessons 29-32)
   - Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction)
-- [Lessons 30-40 (coming as they are built)](#lessons-30-40-coming-as-they-are-built)
+  - Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query (@get-data) & =PY() Snippets
+- [Lessons 31-40 (coming as they are built)](#lessons-31-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -5722,9 +5723,228 @@ SELECT region, COUNT(*) AS order_count, COUNT(DISTINCT customer_token) AS distin
 - **Pre-flight PII gate:** `scripts/scan_pii_leaks.py` scans prompts and CSVs with regexes for emails, phone numbers, and street addresses, aborting with exit code 1 before any model call if a leak is present.
 - **Local-first AI + golden reconciliation:** `scripts/run_schema_aware_prompt.py` auto-detects local Ollama (`http://127.0.0.1:11434/v1`) first or uses a configured OpenAI-compatible endpoint after the PII gate passes, saves the returned SQL, and `verify_lesson29.py` proves row-for-row equality against the golden baseline.
 
-## Lessons 30-40 (coming as they are built)
+## Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query (@get-data) & =PY() Snippets
 
-This guide grows with the course. Lessons 30-40 (Stage 8 Lessons 30-32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Auditing AI-generated spreadsheet formulas, Power Query M (@get-data) scripts, and Excel =PY() snippets before trusting a single total—reproducing four silent AI formula bugs inside LibreOffice Calc headless and reconciling the audited workbook against an independent pandas reference to $0.00 variance.
+
+### Commands
+
+```bash
+cd stages/stage-08/lesson-30
+python3 scripts/build_audit_workbooks.py
+python3 scripts/audit_workbook_and_py.py
+python3 py_snippets/harbormart_excel_py_audit.py
+python3 solution/challenge_solution.py
+python3 verify_lesson30.py
+```
+
+Expected: LibreOffice Calc recalculates both `formulas/ai_broken_workbook.xlsx` and `formulas/audited_fixed_workbook.xlsx`; the unedited AI formulas silently under-report Q1 revenue by **-$1,722.97** (**$21,378.97** vs **$23,101.94**) and January 2027 revenue by **-$1,288.25** (**$10,899.17** vs **$12,187.42**) while throwing **#N/A** on retired `SKU-999`; the audited workbook matches the pandas `=PY()` reference to **$0.00 variance** with **3** missing SKUs and **2** blank quantities quarantined explicitly.
+
+### Audited Spreadsheet Formulas (`formulas/audited_fixed_workbook.xlsx`)
+
+```excel
+# Orders sheet helper columns (Row 2, copied down to Row 121)
+K2 (region_clean)      =TRIM(C2)
+L2 (net_revenue_clean) =IF(ISNUMBER(J2), J2, VALUE(SUBSTITUTE(J2, "$", "")))
+M2 (unit_cost_lookup)  =IFERROR(INDEX(SKU_Catalog!$E$2:$E$16, MATCH(F2, SKU_Catalog!$A$2:$A$16, 0)), 0)
+N2 (lookup_status)     =IF(ISNA(MATCH(F2, SKU_Catalog!$A$2:$A$16, 0)), "MISSING_SKU", "OK")
+
+# Audit_Summary sheet (anchored ranges + half-open January boundary + control total)
+B2 (East Revenue)      =SUMIFS(Orders!$L$2:$L$121, Orders!$K$2:$K$121, A2)
+B7 (Jan 2027 Revenue)  =SUMIFS(Orders!$L$2:$L$121, Orders!$B$2:$B$121, ">="&DATE(2027,1,1), Orders!$B$2:$B$121, "<"&DATE(2027,2,1))
+B8 (Missing_SKU_Count) =COUNTIF(Orders!$N$2:$N$121, "MISSING_SKU")
+B9 (Blank_Qty_Count)   =COUNTBLANK(Orders!$G$2:$G$121)
+B11 (Variance)         =B6-B10
+```
+
+### Audited Power Query M (`powerquery/harbormart_get_data_audit.pq`)
+
+```powerquery
+// ============================================================================
+// Lesson 30: Auditing AI-Generated Power Query (@get-data) M Code
+// Note: Power Query M runs inside Microsoft Excel / Power BI Desktop.
+// On Linux we audit the M steps line-by-line and verify the exact same
+// transformations in Python/pandas (scripts/audit_workbook_and_py.py).
+// ============================================================================
+
+// --- [A] TYPICAL AI-GENERATED @get-data M SNIPPET (3 SILENT BUGS) ---
+/*
+let
+    Source = Csv.Document(File.Contents("harbormart_orders_messy_l30.csv"), [Delimiter=",", Encoding=65001]),
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    // BUG 1: Casts net_revenue_raw directly to number without stripping "$" or locale -> Errors on "$189.00" rows!
+    Typed = Table.TransformColumnTypes(PromotedHeaders, {{"net_revenue_raw", type number}}),
+    // BUG 2: No Text.Trim on region -> " East " becomes a 5th phantom region in Group By!
+    // BUG 3: No explicit null/blank handling on quantity or missing SKU check before summarizing!
+    Grouped = Table.Group(Typed, {"region"}, {{"TotalRev", each List.Sum([net_revenue_raw]), type number}})
+in
+    Grouped
+*/
+
+// --- [B] AUDITED PRODUCTION POWER QUERY M SNIPPET (SAFE & REPEATABLE) ---
+let
+    Source = Csv.Document(
+        File.Contents("data/harbormart_orders_messy_l30.csv"),
+        [Delimiter=",", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]
+    ),
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+    TrimmedRegion = Table.TransformColumns(PromotedHeaders, {{"region", Text.Trim, type text}}),
+    StrippedDollar = Table.TransformColumns(
+        TrimmedRegion,
+        {{"net_revenue_raw", each Text.Replace(_, "$", ""), type text}}
+    ),
+    TypedColumns = Table.TransformColumnTypes(
+        StrippedDollar,
+        {
+            {"order_timestamp", type datetime},
+            {"region", type text},
+            {"sku_id", type text},
+            {"quantity", Int64.Type},
+            {"unit_price", Currency.Type},
+            {"discount_pct", type number},
+            {"net_revenue_raw", Currency.Type}
+        },
+        "en-US"
+    ),
+    // Explicit half-open January 2027 flag: >= 2027-01-01 00:00:00 and < 2027-02-01 00:00:00
+    AddedJanFlag = Table.AddColumn(
+        TypedColumns,
+        "is_jan_2027",
+        each [order_timestamp] >= #datetime(2027, 1, 1, 0, 0, 0) and [order_timestamp] < #datetime(2027, 2, 1, 0, 0, 0),
+        type logical
+    ),
+    GroupedByRegion = Table.Group(
+        AddedJanFlag,
+        {"region"},
+        {
+            {"order_count", each Table.RowCount(_), Int64.Type},
+            {"blank_qty_rows", each List.Count(List.Select([quantity], each _ = null)), Int64.Type},
+            {"total_revenue", each List.Sum([net_revenue_raw]), Currency.Type}
+        }
+    ),
+    SortedRegions = Table.Sort(GroupedByRegion, {{"region", Order.Ascending}})
+in
+    SortedRegions
+```
+
+### Audited Excel `=PY()` & Pandas Verification (`py_snippets/harbormart_excel_py_audit.py`)
+
+```python
+"""
+Lesson 30: Auditing Excel =PY() Snippets (Reviewed Code + Real Pandas Execution)
+
+In Microsoft 365 Excel, =PY() runs Python in the cloud with xl("Orders[#All]", headers=True).
+Because =PY() cannot execute natively inside Linux LibreOffice, we NEVER fake Excel UI.
+Instead, we audit the exact =PY() logic line-by-line and execute the identical pandas
+transformation locally against the exact same HarborMart CSVs.
+
+--- UNSAFE AI-GENERATED =PY() SNIPPET (3 SILENT BUGS) ---
+df = xl("Orders[#All]", headers=True)
+# BUG 1: pd.to_numeric(..., errors="coerce") turns "$189.00" into NaN and silently drops revenue!
+df["rev"] = pd.to_numeric(df["net_revenue_raw"], errors="coerce")
+# BUG 2: No .str.strip() on region -> creates phantom " East " group!
+# BUG 3: df[df["order_timestamp"] <= "2027-01-31"] drops Jan 31 afternoon/evening timestamps!
+jan_rev = df[df["order_timestamp"] <= "2027-01-31"]["rev"].sum()
+"""
+
+from pathlib import Path
+import pandas as pd
+
+def run_audited_py_logic(data_dir: Path) -> dict:
+    """Audited =PY()-equivalent pandas transformation with zero silent drops."""
+    orders = pd.read_csv(data_dir / "harbormart_orders_messy_l30.csv", dtype={"net_revenue_raw": str})
+    skus = pd.read_csv(data_dir / "harbormart_sku_prices_l30.csv")
+
+    # 1) Clean region whitespace explicitly
+    orders["region_clean"] = orders["region"].astype(str).str.strip()
+
+    # 2) Strip "$" BEFORE numeric coercion, and assert ZERO NaNs produced!
+    orders["net_revenue_clean"] = (
+        orders["net_revenue_raw"].astype(str).str.replace("$", "", regex=False).str.strip().astype(float)
+    )
+    assert orders["net_revenue_clean"].isna().sum() == 0, "Unexpected NaN in net_revenue_clean!"
+
+    # 3) Parse timestamps and use half-open interval [2027-01-01, 2027-02-01)
+    orders["order_dt"] = pd.to_datetime(orders["order_timestamp"])
+    jan_mask = (orders["order_dt"] >= "2027-01-01") & (orders["order_dt"] < "2027-02-01")
+    jan_rev = round(float(orders.loc[jan_mask, "net_revenue_clean"].sum()), 2)
+
+    # 4) Left-join SKU catalog to quarantine missing SKUs explicitly
+    merged = orders.merge(skus[["sku_id", "unit_cost"]], on="sku_id", how="left")
+    missing_sku_count = int(merged["unit_cost"].isna().sum())
+    blank_qty_count = int(orders["quantity"].isna().sum())
+
+    by_region = (
+        orders.groupby("region_clean", as_index=True)["net_revenue_clean"]
+        .sum()
+        .round(2)
+        .to_dict()
+    )
+    total_rev = round(float(orders["net_revenue_clean"].sum()), 2)
+
+    return {
+        "by_region": by_region,
+        "total_revenue": total_rev,
+        "jan_2027_revenue": jan_rev,
+        "missing_sku_count": missing_sku_count,
+        "blank_qty_count": blank_qty_count,
+        "order_count": int(len(orders)),
+    }
+
+if __name__ == "__main__":
+    res = run_audited_py_logic(Path(__file__).resolve().parent.parent / "data")
+    print("=== AUDITED =PY() / PANDAS REFERENCE OUTPUT ===")
+    for k, v in res.items():
+        print(f"  {k}: {v}")
+```
+
+### Mini-challenge solution (`solution/challenge_solution.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 30 Challenge Solution: Half-open February 2027 + Channel reconciliation."""
+from pathlib import Path
+import pandas as pd
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+orders = pd.read_csv(DATA / "harbormart_orders_messy_l30.csv", dtype={"net_revenue_raw": str})
+
+orders["region_clean"] = orders["region"].astype(str).str.strip()
+orders["net_revenue_clean"] = (
+    orders["net_revenue_raw"].astype(str).str.replace("$", "", regex=False).str.strip().astype(float)
+)
+assert orders["net_revenue_clean"].isna().sum() == 0
+
+orders["order_dt"] = pd.to_datetime(orders["order_timestamp"])
+jan_rev = round(float(orders.loc[(orders["order_dt"] >= "2027-01-01") & (orders["order_dt"] < "2027-02-01"), "net_revenue_clean"].sum()), 2)
+feb_rev_safe = round(float(orders.loc[(orders["order_dt"] >= "2027-02-01") & (orders["order_dt"] < "2027-03-01"), "net_revenue_clean"].sum()), 2)
+feb_rev_broken = round(float(orders.loc[(orders["order_dt"] >= "2027-02-01") & (orders["order_dt"] <= "2027-02-28"), "net_revenue_clean"].sum()), 2)
+total_rev = round(float(orders["net_revenue_clean"].sum()), 2)
+
+by_channel = orders.groupby("channel")["net_revenue_clean"].sum().round(2).to_dict()
+variance = round((jan_rev + feb_rev_safe) - total_rev, 2)
+
+print(f"Jan 2027 (safe):   ${jan_rev:,.2f}")
+print(f"Feb 2027 (safe):   ${feb_rev_safe:,.2f}")
+print(f"Feb 2027 (broken): ${feb_rev_broken:,.2f} (diff: ${feb_rev_broken - feb_rev_safe:+,.2f})")
+print(f"Total Q1 Revenue:  ${total_rev:,.2f} (Jan+Feb variance: ${variance:.2f})")
+print(f"By Channel:        {by_channel}")
+assert abs(variance) < 0.005
+assert abs(sum(by_channel.values()) - total_rev) < 0.005
+print("CHALLENGE PASSED!")
+```
+
+### How it works, line by line
+
+- **Trap 1 — Absolute `$` locks:** Unanchored `SUMIFS(Orders!J2:J121, ...)` silently shifts down to `J3:J122`, `J4:J123`, `J5:J124` when dragged across regions. Locking `$L$2:$L$121` and `$K$2:$K$121` keeps the exact window fixed on every row.
+- **Trap 2 — Text-stored currency & spaces:** `TRIM(C2)` strips dirty spaces (`" East "`) and `VALUE(SUBSTITUTE(J2, "$", ""))` converts text-stored `"$189.00"` values into real numbers before `SUMIFS` runs, recovering the silent **-$1,722.97** drop.
+- **Trap 3 — Missing SKU quarantine:** Wrapping `INDEX/MATCH` in `IFERROR(..., 0)` prevents `SKU-999` from poisoning totals with `#N/A`, while `lookup_status` + `COUNTIF(..., "MISSING_SKU")` surfaces all **3** retired-SKU rows explicitly.
+- **Trap 4 — Half-open date intervals:** Because timestamps store time-of-day as fractional days (`2027-01-31 18:45` > `2027-01-31 00:00`), `<= DATE(2027,1,31)` silently drops **-$1,288.25**. Using `< DATE(2027,2,1)` (and `< #datetime(2027,2,1,0,0,0)` in Power Query M and `< "2027-02-01"` in pandas) captures every final-day timestamp.
+- **Honest cross-tool verification:** Excel Copilot `@get-data` and cloud `=PY()` are reviewed line-by-line as real M and Python code, while LibreOffice Calc headless recalculates the workbooks and `scripts/audit_workbook_and_py.py` proves **$0.00 variance** between Calc and pandas.
+
+## Lessons 31-40 (coming as they are built)
+
+This guide grows with the course. Lessons 31-40 (Stage 8 Lessons 31-32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
