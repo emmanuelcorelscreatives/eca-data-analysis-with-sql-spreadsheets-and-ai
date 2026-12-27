@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 31-40 (Stages 8-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 32-40 (Stages 8-10) will be appended as they are built.
 
 ## Contents
 
@@ -50,7 +50,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
 - Stage 8: Checked AI-Assisted Analysis in 2027 (Lessons 29-32)
   - Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows (Copilot Edit Mode, Local SQL AI & Redaction)
   - Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query (@get-data) & =PY() Snippets
-- [Lessons 31-40 (coming as they are built)](#lessons-31-40-coming-as-they-are-built)
+  - Lesson 31: Generating, Reviewing & Debugging PostgreSQL/DuckDB SQL with Minimal Examples
+- [Lessons 32-40 (coming as they are built)](#lessons-32-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -5942,9 +5943,219 @@ print("CHALLENGE PASSED!")
 - **Trap 4 — Half-open date intervals:** Because timestamps store time-of-day as fractional days (`2027-01-31 18:45` > `2027-01-31 00:00`), `<= DATE(2027,1,31)` silently drops **-$1,288.25**. Using `< DATE(2027,2,1)` (and `< #datetime(2027,2,1,0,0,0)` in Power Query M and `< "2027-02-01"` in pandas) captures every final-day timestamp.
 - **Honest cross-tool verification:** Excel Copilot `@get-data` and cloud `=PY()` are reviewed line-by-line as real M and Python code, while LibreOffice Calc headless recalculates the workbooks and `scripts/audit_workbook_and_py.py` proves **$0.00 variance** between Calc and pandas.
 
-## Lessons 31-40 (coming as they are built)
+## Lesson 31: Generating, Reviewing & Debugging PostgreSQL/DuckDB SQL with Minimal Examples
 
-This guide grows with the course. Lessons 31-40 (Stage 8 Lessons 31-32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Generating, reviewing, and debugging AI-written SQL across **PostgreSQL 19** and **DuckDB 2.0 LTS** using tiny Minimal Reproducible Examples (MREs) with hand-calculated answers—exposing join fan-out double counting, `EXPLAIN` plans, `NULL` collapse in `NOT IN`, PostgreSQL integer division truncation, implicit `RANGE` window frames, and timezone `DATE_TRUNC` drift.
+
+### Commands
+
+```bash
+cd stages/stage-08/lesson-31
+psql -d postgres -f sql/01_mre_join_fanout_and_grain.sql
+duckdb -no-agent -c ".read sql/01_mre_join_fanout_and_grain.sql"
+psql -d postgres -f sql/02_mre_null_not_in_and_int_div.sql
+psql -d postgres -f sql/03_mre_window_frame_and_timezone.sql
+psql -d postgres -f sql/04_mre_timezone_and_ratio.sql
+python3 scripts/run_dual_engine_audit.py
+python3 verify_lesson31.py
+```
+
+Expected: Both PostgreSQL 19 and DuckDB 2.0 LTS expose the exact same silent AI bugs (**$750.00** vs **$450.00** fan-out, **0** vs **3** `NOT IN` NULL collapse, **200.00** vs **150.00** tied `RANGE` frame, **2027-02-01** vs **2027-01-01** UTC vs `America/Chicago` month) plus the live dialect trap (**3 / 4 = 0** in PostgreSQL vs **0.75** in DuckDB), and both engines pass the challenge identically (**3, 600.00, 2, 33.33%**).
+
+### MRE 1: Join fan-out & grain pre-aggregation (`sql/01_mre_join_fanout_and_grain.sql`)
+
+```sql
+-- ============================================================================
+-- Lesson 31 MRE 1: Join Fan-Out Double Counting & GROUP BY Grain Audit
+-- Known hand-calculated answer:
+--   3 orders: East ($100 + $150 = $250.00), West ($200.00) -> Total = $450.00
+--   5 partial payments across those 3 orders -> Total paid = $450.00
+-- ============================================================================
+WITH orders_mre AS (
+    SELECT 101 AS order_id, 'East' AS region, CAST(100.00 AS DECIMAL(10,2)) AS order_total
+    UNION ALL SELECT 102, 'West', CAST(200.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 103, 'East', CAST(150.00 AS DECIMAL(10,2))
+),
+payments_mre AS (
+    SELECT 1 AS pay_id, 101 AS order_id, CAST(60.00 AS DECIMAL(10,2)) AS paid_amt
+    UNION ALL SELECT 2, 101, CAST(40.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 3, 102, CAST(120.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 4, 102, CAST(80.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 5, 103, CAST(150.00 AS DECIMAL(10,2))
+),
+-- [BROKEN AI SQL] Joining parent orders directly to 1-to-many payments inflates order_total!
+ai_broken AS (
+    SELECT
+        'AI_BROKEN_FANOUT' AS variant,
+        COUNT(*) AS row_count,
+        SUM(o.order_total) AS reported_revenue,
+        SUM(p.paid_amt) AS total_paid
+    FROM orders_mre o
+    JOIN payments_mre p ON o.order_id = p.order_id
+),
+-- [AUDITED FIX] Pre-aggregate payments to order_id grain BEFORE joining!
+pay_by_order AS (
+    SELECT order_id, COUNT(*) AS payment_parts, SUM(paid_amt) AS paid_amt
+    FROM payments_mre
+    GROUP BY order_id
+),
+audited_fixed AS (
+    SELECT
+        'AUDITED_PREAGG' AS variant,
+        COUNT(*) AS row_count,
+        SUM(o.order_total) AS reported_revenue,
+        SUM(p.paid_amt) AS total_paid
+    FROM orders_mre o
+    JOIN pay_by_order p ON o.order_id = p.order_id
+)
+SELECT * FROM ai_broken
+UNION ALL
+SELECT * FROM audited_fixed
+ORDER BY variant;
+```
+
+### MRE 2: `NULL` in `NOT IN` & anti-join fix (`sql/02_mre_null_not_in_and_int_div.sql`)
+
+```sql
+-- ============================================================================
+-- Lesson 31 MRE 2: NULL in NOT IN (3-Valued Logic) & Integer Division Audit
+-- Known hand-calculated answers:
+--   4 customers (C1..C4), 1 refunded customer (C2) + 1 NULL guest refund
+--   -> Non-refunded customers = 3 (C1, C3, C4)
+--   -> Conversion rate for 3 of 4 = 0.7500 (75.00%)
+-- ============================================================================
+WITH cust_mre AS (
+    SELECT 'C1' AS customer_id
+    UNION ALL SELECT 'C2'
+    UNION ALL SELECT 'C3'
+    UNION ALL SELECT 'C4'
+),
+refunds_mre AS (
+    SELECT 'C2' AS customer_id
+    UNION ALL SELECT NULL
+),
+ai_not_in AS (
+    -- BROKEN AI SQL: NOT IN returns 0 rows whenever the subquery contains ANY NULL!
+    SELECT 'AI_BROKEN_NOT_IN' AS check_name, COUNT(*) AS cust_count
+    FROM cust_mre
+    WHERE customer_id NOT IN (SELECT customer_id FROM refunds_mre)
+),
+audited_not_exists AS (
+    -- AUDITED FIX: NOT EXISTS handles NULLs safely in both PostgreSQL and DuckDB
+    SELECT 'AUDITED_NOT_EXISTS' AS check_name, COUNT(*) AS cust_count
+    FROM cust_mre c
+    WHERE NOT EXISTS (
+        SELECT 1 FROM refunds_mre r WHERE r.customer_id = c.customer_id
+    )
+)
+SELECT * FROM ai_not_in
+UNION ALL
+SELECT * FROM audited_not_exists
+ORDER BY check_name;
+```
+
+### MRE 3: Window frame defaults (`sql/03_mre_window_frame_and_timezone.sql`)
+
+```sql
+-- ============================================================================
+-- Lesson 31 MRE 3: Window Frame Defaults (RANGE vs ROWS) & Timezone DATE_TRUNC
+-- Known hand-calculated answers:
+--   Tied dates on 2027-01-02 ($50, $50):
+--     Default RANGE frame gives 100, 200, 200, 400 (clumps ties!)
+--     Explicit ROWS frame gives 100, 150, 200, 400 (true row-by-row running total)
+--   UTC timestamp '2027-02-01 01:30:00+00' = '2027-01-31 19:30:00' in America/Chicago!
+-- ============================================================================
+WITH sales_mre AS (
+    SELECT 1 AS sale_id, DATE '2027-01-01' AS sale_date, CAST(100.00 AS DECIMAL(10,2)) AS amt
+    UNION ALL SELECT 2, DATE '2027-01-02', CAST(50.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 3, DATE '2027-01-02', CAST(50.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 4, DATE '2027-01-03', CAST(200.00 AS DECIMAL(10,2))
+)
+SELECT
+    sale_id,
+    sale_date,
+    amt,
+    -- BROKEN AI DEFAULT: implicitly RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    SUM(amt) OVER (ORDER BY sale_date) AS ai_default_range_sum,
+    -- AUDITED FIX: deterministic tie-breaker + explicit ROWS frame
+    SUM(amt) OVER (
+        ORDER BY sale_date, sale_id
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS audited_rows_sum
+FROM sales_mre
+ORDER BY sale_id;
+```
+
+### MRE 4: Timezone `DATE_TRUNC` & safe division (`sql/04_mre_timezone_and_ratio.sql`)
+
+```sql
+-- ============================================================================
+-- Lesson 31 MRE 4: Timezone & DATE_TRUNC Month Boundary + Cross-Engine Division
+-- ============================================================================
+WITH tz_mre AS (
+    SELECT
+        'ORD-901' AS order_id,
+        TIMESTAMPTZ '2027-02-01 01:30:00+00' AS created_utc,
+        3 AS converted_cnt,
+        4 AS total_cnt
+)
+SELECT
+    order_id,
+    CAST(DATE_TRUNC('month', created_utc AT TIME ZONE 'UTC') AS DATE) AS ai_utc_month,
+    CAST(DATE_TRUNC('month', created_utc AT TIME ZONE 'America/Chicago') AS DATE) AS audited_chicago_month,
+    CAST(ROUND(CAST(converted_cnt AS DECIMAL(10,4)) / NULLIF(total_cnt, 0), 4) AS DECIMAL(10,4)) AS audited_safe_ratio
+FROM tz_mre;
+```
+
+### Mini-challenge solution (`solution/challenge_solution.sql`)
+
+```sql
+-- Lesson 31 Challenge Solution: Cross-Engine Audited Return-Rate MRE
+WITH orders_c AS (
+    SELECT 201 AS order_id, CAST(100.00 AS DECIMAL(10,2)) AS rev
+    UNION ALL SELECT 202, CAST(200.00 AS DECIMAL(10,2))
+    UNION ALL SELECT 203, CAST(300.00 AS DECIMAL(10,2))
+),
+shipments_c AS (
+    SELECT 1 AS ship_id, 201 AS order_id
+    UNION ALL SELECT 2, 201
+    UNION ALL SELECT 3, 202
+    UNION ALL SELECT 4, 202
+    UNION ALL SELECT 5, 203
+),
+returns_c AS (
+    SELECT 202 AS order_id
+    UNION ALL SELECT NULL
+),
+ship_by_order AS (
+    SELECT order_id, COUNT(*) AS ship_legs
+    FROM shipments_c
+    GROUP BY order_id
+)
+SELECT
+    COUNT(*) AS total_orders,
+    SUM(o.rev) AS total_revenue,
+    SUM(CASE WHEN NOT EXISTS (SELECT 1 FROM returns_c r WHERE r.order_id = o.order_id) THEN 1 ELSE 0 END) AS clean_orders,
+    ROUND(
+        100.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM returns_c r WHERE r.order_id = o.order_id) THEN 1 ELSE 0 END)
+        / NULLIF(COUNT(*), 0),
+        2
+    ) AS return_rate_pct
+FROM orders_c o
+JOIN ship_by_order s ON o.order_id = s.order_id;
+```
+
+### How it works, line by line
+
+- **Minimal Reproducible Example (MRE) workflow:** Shrink any suspicious AI query to 3–5 inline CTE rows whose exact answer you can verify in your head (`$450.00`, `3` clean customers, `0.7500`, `$150.00` running total) before ever debugging against millions of rows.
+- **Trap 1 — Join fan-out & `EXPLAIN`:** Joining `orders_mre` (3 rows) directly to 1-to-many `payments_mre` (5 rows) inflates revenue from `$450.00` to `$750.00` (`+$300.00` phantom revenue). `EXPLAIN (COSTS OFF)` reveals the join occurring before aggregation; pre-aggregating `payments_mre` to `order_id` grain inside `pay_by_order` restores exact `$450.00`.
+- **Trap 2 — `NULL` in `NOT IN` (3-valued logic):** A single `NULL` in `refunds_mre` makes `NOT IN` evaluate every row to `UNKNOWN` and return **0 rows** instead of **3**. Switching to `NOT EXISTS` returns all **3** non-refunded customers on both engines.
+- **Trap 3 — PostgreSQL vs DuckDB integer division:** `SELECT 3 / 4` silently truncates to **`0`** in PostgreSQL 19 while returning **`0.75`** in DuckDB 2.0 LTS. Casting to `DECIMAL(10,4)` and wrapping denominators in `NULLIF(den, 0)` returns **`0.7500`** identically on both engines.
+- **Trap 4 & 5 — Window frames & timezone `DATE_TRUNC`:** Default `RANGE` frames clump tied `2027-01-02` sales (`100, 200, 200, 400`), while `ORDER BY sale_date, sale_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` gives exact `100, 150, 200, 400`. Converting UTC timestamps with `AT TIME ZONE 'America/Chicago'` before `DATE_TRUNC('month', ...)` prevents late-night Jan 31 orders from leaking into February.
+
+## Lessons 32-40 (coming as they are built)
+
+This guide grows with the course. Lessons 32-40 (Stage 8 Lesson 32, and Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
