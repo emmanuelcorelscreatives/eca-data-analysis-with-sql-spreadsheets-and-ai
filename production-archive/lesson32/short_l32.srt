@@ -1,0 +1,151 @@
+1
+00:00:00,000 --> 00:00:01,542
+Your SQL can be one
+
+2
+00:00:01,542 --> 00:00:02,300
+hundred percent
+
+3
+00:00:02,300 --> 00:00:03,880
+right—and an AI
+
+4
+00:00:03,880 --> 00:00:05,080
+assistant can STILL
+
+5
+00:00:05,080 --> 00:00:05,940
+hallucinate your
+
+6
+00:00:05,940 --> 00:00:06,740
+executive summary!
+
+7
+00:00:07,960 --> 00:00:08,740
+Watch what a three-gate
+
+8
+00:00:08,740 --> 00:00:09,740
+hallucination audit
+
+9
+00:00:09,740 --> 00:00:10,720
+catches in seconds:
+
+10
+00:00:11,840 --> 00:00:13,240
+Gate one validates SQL
+
+11
+00:00:13,240 --> 00:00:14,820
+against DuckDB DESCRIBE
+
+12
+00:00:15,640 --> 00:00:16,759
+and PostgreSQL
+
+13
+00:00:16,759 --> 00:00:18,660
+information_schema,
+
+14
+00:00:19,100 --> 00:00:19,820
+blocking three
+
+15
+00:00:19,820 --> 00:00:20,760
+fabricated columns
+
+16
+00:00:20,760 --> 00:00:21,580
+before execution.
+
+17
+00:00:22,440 --> 00:00:23,480
+Gate two runs
+
+18
+00:00:23,480 --> 00:00:24,920
+golden-answer tests with
+
+19
+00:00:24,920 --> 00:00:27,340
+unit and Q1 2027 period
+
+20
+00:00:27,340 --> 00:00:28,620
+checks to verify
+
+21
+00:00:28,620 --> 00:00:29,540
+fifty-nine thousand
+
+22
+00:00:29,540 --> 00:00:29,839
+seven hundred fifty
+
+23
+00:00:29,839 --> 00:00:31,400
+dollars in revenue.
+
+24
+00:00:32,500 --> 00:00:33,400
+And Gate three parses
+
+25
+00:00:33,400 --> 00:00:34,100
+every dollar,
+
+26
+00:00:34,400 --> 00:00:34,720
+percent,
+
+27
+00:00:35,200 --> 00:00:36,640
+quarter, and ranking out
+
+28
+00:00:36,640 --> 00:00:38,220
+of the memo—catching a
+
+29
+00:00:38,220 --> 00:00:39,020
+made-up sixty-eight
+
+30
+00:00:39,020 --> 00:00:39,220
+thousand dollar
+
+31
+00:00:39,760 --> 00:00:40,000
+total,
+
+32
+00:00:40,760 --> 00:00:41,793
+a zero point four seven
+
+33
+00:00:41,793 --> 00:00:42,800
+percent unit bug,
+
+34
+00:00:42,800 --> 00:00:44,040
+and a flipped regional
+
+35
+00:00:44,040 --> 00:00:44,540
+leader!
+
+36
+00:00:45,460 --> 00:00:46,720
+Full Stage 8 finale lab
+
+37
+00:00:46,720 --> 00:00:48,260
+in Lesson 32 of Data
+
+38
+00:00:48,420 --> 00:00:49,740
+Analysis 2027!

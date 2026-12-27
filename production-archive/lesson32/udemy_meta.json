@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 32: Catching AI Hallucinations, Golden Tests & Narrative Audits (2027)",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "description": "Close out Stage 8 by building a repeatable 3-Gate AI Hallucination Audit Suite in Python, DuckDB 2.0 LTS, and PostgreSQL 19. Validate AI SQL against real DuckDB DESCRIBE and PostgreSQL information_schema catalogs before execution, run automated golden-answer regression tests with unit-consistency and time-period boundary checks, and audit AI-written executive narratives figure by figure to catch made-up numbers, 100x percentage errors, wrong quarters, and flipped rankings."
+}

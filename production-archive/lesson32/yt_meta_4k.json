@@ -1,0 +1,19 @@
+{
+  "title": "Data Analysis 2027 — Lesson 32: Catching AI Hallucinations & Narrative Audits",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nAI models do not just write buggy SQL — they confidently invent table and column names, fabricate executive revenue figures, mix up percentages by 100x (0.47% vs 47.24%), cite the wrong quarter, and reverse regional rankings.\n\nIn Lesson 32 — the Stage 8 Finale of Data Analysis 2027 (Stage 8: Checked AI-Assisted Analysis in 2027) — we build a repeatable 3-Gate AI Hallucination Audit Suite in Python backed by DuckDB 2.0 LTS and PostgreSQL 19:\n- Gate 1: Schema catalog validation (DuckDB DESCRIBE + PostgreSQL information_schema) catching 3 fabricated identifiers BEFORE running a query\n- Gate 2: Automated golden-answer regression tests with unit-consistency and Q1 2027 time-period boundary checks ($59,750.85 total, 180 orders, 47.24% margin)\n- Gate 3: Automated AI narrative claim auditing — extracting every dollar figure, percentage, quarter, and ranking claim to catch all 4 seeded hallucinations\n- Hands-on Channel Brief challenge & complete Stage 8 Checked-AI recap (Lessons 29-32)\n\nTimestamps:\n00:00 Stage 8 Finale: Why Plausible AI Hallucinations Are So Dangerous\n01:18 The 3-Gate Hallucination Audit Architecture\n02:36 Gate 1 Live: Blocking Fabricated Tables & Columns Before Execution\n04:06 Gate 2 Live: Automated Golden Tests, Unit & Time-Period Checks\n05:41 Why AI Narrative Summaries Hallucinate Even When SQL Is Right\n06:58 Gate 3 Live: Catching 4 Hallucinations in an AI Executive Memo\n08:26 Repeatable Audit Script, Challenge & verify_lesson32.py\n09:43 Stage 8 Complete & Preview of Stage 9\n\n#dataanalysis #aihallucinations #sql #duckdb #postgresql #dataquality #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "ai hallucinations",
+    "golden tests sql",
+    "narrative audit",
+    "duckdb 2.0",
+    "postgresql 19",
+    "information schema",
+    "checked ai analysis",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 8: Checked AI-Assisted Analysis in 2027",
+  "pinned_comment": "Have you ever caught an AI assistant inventing a column name, citing a made-up dollar figure, or flipping a ranking in an executive summary? Share what you caught or ask your Lesson 32 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, audit script, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

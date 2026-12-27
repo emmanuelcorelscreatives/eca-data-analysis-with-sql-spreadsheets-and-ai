@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 78.08,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome to the",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s02_prep.mp4",
+      "start": 78.08,
+      "end": 155.68,
+      "transition": "wipeleft",
+      "cue_phrase": "before we write",
+      "cue_time": 78.08
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s03_prep.mp4",
+      "start": 155.68,
+      "end": 246.0,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 155.68
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s04_prep.mp4",
+      "start": 246.0,
+      "end": 341.0,
+      "transition": "smoothright",
+      "cue_phrase": "once a query",
+      "cue_time": 246.0
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s05_prep.mp4",
+      "start": 341.0,
+      "end": 417.71,
+      "transition": "wiperight",
+      "cue_phrase": "here is the",
+      "cue_time": 341.0
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s06_prep.mp4",
+      "start": 417.71,
+      "end": 505.6,
+      "transition": "circleopen",
+      "cue_phrase": "let us watch",
+      "cue_time": 417.71
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s07_prep.mp4",
+      "start": 505.6,
+      "end": 583.12,
+      "transition": "slideup",
+      "cue_phrase": "now let us",
+      "cue_time": 505.6
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/outro_4k.mp4",
+      "start": 583.12,
+      "end": 651.435,
+      "transition": "fadeblack",
+      "cue_phrase": "you have just",
+      "cue_time": 583.12
+    }
+  ],
+  "audio_duration": 651.435
+}

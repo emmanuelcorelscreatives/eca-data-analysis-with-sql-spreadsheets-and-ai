@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson32/audio/lesson32_master.wav",
+  "audio_dur": 651.4352,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson32/lesson32_4k.mp4",
+  "master": null,
+  "total_frames": 19543,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 651.4333,
+      "frames": 19543
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 78.08,
+      "frame_start": 0,
+      "frame_end": 2342,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome to the"
+    },
+    {
+      "idx": 1,
+      "start": 78.08,
+      "end": 155.68,
+      "frame_start": 2342,
+      "frame_end": 4670,
+      "placed_start": 78.0667,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "before we write"
+    },
+    {
+      "idx": 2,
+      "start": 155.68,
+      "end": 246.0,
+      "frame_start": 4670,
+      "frame_end": 7380,
+      "placed_start": 155.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 246.0,
+      "end": 341.0,
+      "frame_start": 7380,
+      "frame_end": 10230,
+      "placed_start": 246.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "once a query"
+    },
+    {
+      "idx": 4,
+      "start": 341.0,
+      "end": 417.71,
+      "frame_start": 10230,
+      "frame_end": 12531,
+      "placed_start": 341.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "here is the"
+    },
+    {
+      "idx": 5,
+      "start": 417.71,
+      "end": 505.6,
+      "frame_start": 12531,
+      "frame_end": 15168,
+      "placed_start": 417.7,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "let us watch"
+    },
+    {
+      "idx": 6,
+      "start": 505.6,
+      "end": 583.12,
+      "frame_start": 15168,
+      "frame_end": 17494,
+      "placed_start": 505.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "now let us"
+    },
+    {
+      "idx": 7,
+      "start": 583.12,
+      "end": 651.435,
+      "frame_start": 17494,
+      "frame_end": 19543,
+      "placed_start": 583.1333,
+      "clip_path": "/workspace/data-analysis-2027/lesson32/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "you have just"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 17744,
+    "copied_frames": 1799
+  }
+}

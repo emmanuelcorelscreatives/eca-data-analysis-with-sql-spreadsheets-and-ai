@@ -33,6 +33,7 @@
 | 29 | https://youtu.be/JIyeNjZlPgI | https://youtube.com/shorts/EExPw1c-1kc |
 | 30 | https://youtu.be/dVeXzMDB2Js | https://youtube.com/shorts/DZ2QXSKoSOg |
 | 31 | https://youtu.be/BQRpwWErYDw | https://youtube.com/shorts/az5vYslSY0k |
+| 32 | https://youtu.be/S5f8gLQiAFc | https://youtube.com/shorts/w-PsYVjTN3o |
 
 Lessons 2+ are Members-only on YouTube; Shorts are Public.
-Udemy: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/ (course 7410957). L9–L19 = Lectures 114–124; L20–L31 = Lectures 125–136 (Stage 8 = Section 26).
+Udemy: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/ (course 7410957). L9–L19 = Lectures 114–124; L20–L32 = Lectures 125–137 (Stage 8 = Section 26, complete).
