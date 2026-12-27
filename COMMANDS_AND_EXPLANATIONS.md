@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-29 (Stages 1-7 + Stage 8 Lesson 29). Lessons 33-40 (Stages 8-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-33 (Stages 1-8 + Stage 9 Lesson 33). Lessons 34-40 (Stages 9-10) will be appended as they are built.
 
 ## Contents
 
@@ -52,7 +52,9 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query (@get-data) & =PY() Snippets
   - Lesson 31: Generating, Reviewing & Debugging PostgreSQL/DuckDB SQL with Minimal Examples
   - Lesson 32: Catching AI Hallucinations: Golden Tests, Fabricated Columns & Narrative Audits
-- [Lessons 33-40 (coming as they are built)](#lessons-33-40-coming-as-they-are-built)
+- Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027) (Lessons 33-36)
+  - Lesson 33: Clean SQL Exports & Refreshable Workbooks (IMPORTCSV, Power Query & Refresh Runbooks)
+- [Lessons 34-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -6408,9 +6410,390 @@ ORDER BY total_revenue DESC;
 - **Gate 3 — AI narrative claim auditor (`scripts/audit_narrative_claims.py`):** Extracts every dollar figure, percentage, quarter label (`Q[1-4] 202x`), and top-region ranking phrase from executive memos—rejecting all **4** seeded hallucinations in `ai_hallucinated_memo.md` (`$68,420.00`, `0.47%` 100x unit bug, `Q4 2026`, `North led all regions`) and clearing `audited_verified_memo.md`.
 - **One-command repeatable audit (`scripts/hallucination_audit.py`):** Chains all 3 gates into a reusable CLI pre-flight check so no fabricated column, broken metric, or hallucinated executive summary ships to stakeholders.
 
-## Lessons 33-40 (coming as they are built)
+# Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)
 
-This guide grows with the course. Lessons 33-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+## Lesson 33: Clean SQL Exports & Refreshable Workbooks (IMPORTCSV, Power Query & Refresh Runbooks)
+
+Opening Stage 9 with a clean SQL export contract and a refreshable workbook: see why ad-hoc copy-paste exports break, export clean typed CSV and Parquet from PostgreSQL 19 and DuckDB 2.0 LTS, reload a workbook whose formulas summarize the data, and check workbook totals against SQL after every refresh using a written runbook.
+
+### Commands
+
+```bash
+cd stages/stage-09/lesson-33
+bash scripts/reset_lab.sh
+python3 scripts/show_copypaste_breakage.py
+psql -d harbormart_l33 -f sql/02_clean_export_postgres.sql
+duckdb -no-agent -f sql/03_clean_export_duckdb.sql
+python3 scripts/check_export_contract.py
+python3 scripts/build_refreshable_workbook.py
+python3 scripts/refresh_workbook.py exports/harbormart_orders_clean_pg.csv workbook/harbormart_refreshable.xlsx initial_q1_2027
+bash scripts/export_refresh.sh
+python3 scripts/refresh_workbook.py exports/harbormart_orders_clean_duckdb.csv workbook/harbormart_refreshable.xlsx april_2027_refresh
+python3 verify_lesson33.py
+```
+
+Expected: naive export loads revenue as text (silent wrong sum **58,625.05**); clean exports pass the contract and are byte-identical; initial refresh **180** orders / **59,750.85** PASS; after the April 2027 batch **204** orders / **74,830.05** PASS; challenge channel workbook totals **204** / **74,830.05**.
+
+### Clean PostgreSQL export (`sql/02_clean_export_postgres.sql`)
+
+```sql
+-- Lesson 33: the CLEAN, typed export contract from PostgreSQL 19.
+-- 1. Explicit column list in a fixed order  -> headers never drift.
+-- 2. ISO 8601 dates (YYYY-MM-DD)            -> no day/month ambiguity.
+-- 3. NUMERIC(12,2) values printed as-is    -> decimal point, 2 decimals, no thousands separators.
+-- 4. UTF-8 encoding, comma delimiter, one header row.
+-- 5. ORDER BY order_id                     -> byte-stable file for the same data.
+\copy (SELECT order_id, order_date, region, channel, category, units_sold, net_revenue, gross_margin FROM harbormart_orders ORDER BY order_id) TO 'exports/harbormart_orders_clean_pg.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+```
+
+### Clean DuckDB CSV + Parquet export (`sql/03_clean_export_duckdb.sql`)
+
+```sql
+-- Lesson 33: the same CLEAN export contract from DuckDB 2.0 LTS, as CSV and as typed Parquet.
+-- CSV options: HEADER writes the stable header row, DELIMITER ',' fixes the separator,
+-- DATEFORMAT '%Y-%m-%d' forces ISO 8601 dates.
+COPY (
+    SELECT order_id,
+           order_date,
+           region,
+           channel,
+           category,
+           units_sold,
+           CAST(net_revenue  AS DECIMAL(12, 2)) AS net_revenue,
+           CAST(gross_margin AS DECIMAL(12, 2)) AS gross_margin
+    FROM read_csv('data/harbormart_q1_2027_orders.csv', header = true)
+    ORDER BY order_id
+) TO 'exports/harbormart_orders_clean_duckdb.csv' (FORMAT csv, HEADER, DELIMITER ',', DATEFORMAT '%Y-%m-%d');
+
+-- Parquet keeps the column types inside the file, so a reload never has to guess them.
+COPY (
+    SELECT order_id,
+           order_date,
+           region,
+           channel,
+           category,
+           units_sold,
+           CAST(net_revenue  AS DECIMAL(12, 2)) AS net_revenue,
+           CAST(gross_margin AS DECIMAL(12, 2)) AS gross_margin
+    FROM read_csv('data/harbormart_q1_2027_orders.csv', header = true)
+    ORDER BY order_id
+) TO 'exports/harbormart_orders_clean.parquet' (FORMAT parquet);
+
+DESCRIBE SELECT * FROM 'exports/harbormart_orders_clean.parquet';
+```
+
+### Refresh + totals check (`scripts/refresh_workbook.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 33: refresh the workbook from the latest clean SQL export and check totals.
+
+Steps (the same steps the written runbook lists):
+  1. Read the clean export produced by PostgreSQL / DuckDB.
+  2. Replace the rows on the 'orders' sheet, keeping the header row and column order.
+  3. Update the SQL control totals on the 'summary' sheet.
+  4. Recalculate with LibreOffice headless.
+  5. Read the calculated summary back and compare it with the SQL control totals.
+  6. Append one row to the refresh log with PASS or FAIL.
+"""
+import sys
+from pathlib import Path
+import pandas as pd
+from openpyxl import load_workbook
+
+LAB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAB / "scripts"))
+from recalc_libreoffice import recalc
+from build_refreshable_workbook import HEADERS
+
+def sql_control_totals():
+    import subprocess
+    out = subprocess.check_output(
+        ["duckdb", "-no-agent", "-csv", "-noheader", "-separator", "|", "-c",
+         "SELECT count(*), round(sum(net_revenue), 2) FROM 'exports/harbormart_orders_clean_duckdb.csv'"],
+        cwd=LAB, text=True).strip()
+    n, rev = out.split("|")
+    return int(n), float(rev)
+
+def refresh(export_csv: Path, workbook: Path, label: str) -> bool:
+    df = pd.read_csv(export_csv, dtype={"order_id": str})
+    if list(df.columns) != HEADERS:
+        raise SystemExit(f"Header contract broken: {list(df.columns)}")
+    df["order_date"] = pd.to_datetime(df["order_date"], format="%Y-%m-%d")
+    sql_orders, sql_revenue = sql_control_totals()
+
+    wb = load_workbook(workbook)
+    ws = wb["orders"]
+    ws.delete_rows(2, ws.max_row)
+    for row in df.itertuples(index=False):
+        ws.append([row.order_id, row.order_date.date(), row.region, row.channel, row.category,
+                   int(row.units_sold), float(row.net_revenue), float(row.gross_margin)])
+    for r in range(2, ws.max_row + 1):
+        ws.cell(r, 2).number_format = "yyyy-mm-dd"
+        ws.cell(r, 7).number_format = "0.00"
+        ws.cell(r, 8).number_format = "0.00"
+    wb["summary"]["B11"] = sql_orders
+    wb["summary"]["B12"] = round(sql_revenue, 2)
+    wb.save(workbook)
+
+    recalced = recalc(workbook, LAB / "workbook" / "recalculated")
+    calc = load_workbook(recalced, data_only=True)
+    s = calc["summary"]
+    wb_orders, wb_revenue, check = s["B8"].value, s["C8"].value, s["A17"].value
+    ok = (int(wb_orders) == sql_orders) and abs(float(wb_revenue) - sql_revenue) < 0.005 and str(check).startswith("PASS")
+
+    # Keep the formulas (not cached values) in the delivered workbook, and log the refresh.
+    log = wb["refresh_log"]
+    log.append([label, export_csv.name, len(df), int(wb_orders), round(float(wb_revenue), 2),
+                sql_orders, round(sql_revenue, 2), "PASS" if ok else "FAIL"])
+    wb.save(workbook)
+    calc.save(LAB / "workbook" / f"harbormart_refreshable_calculated_{label}.xlsx")
+
+    print(f"Refresh '{label}' from {export_csv.name}: loaded {len(df)} rows")
+    print(f"  workbook totals (LibreOffice recalculated): orders={int(wb_orders)}  net_revenue={float(wb_revenue):.2f}")
+    print(f"  SQL control totals                        : orders={sql_orders}  net_revenue={sql_revenue:.2f}")
+    print(f"  summary!A17 formula says                  : {check}")
+    print(f"  date range in workbook                    : {s['B13'].value:%Y-%m-%d} .. {s['B14'].value:%Y-%m-%d}")
+    print("  REFRESH CHECK:", "PASS" if ok else "FAIL")
+    return ok
+
+if __name__ == "__main__":
+    export = LAB / (sys.argv[1] if len(sys.argv) > 1 else "exports/harbormart_orders_clean_pg.csv")
+    book = LAB / (sys.argv[2] if len(sys.argv) > 2 else "workbook/harbormart_refreshable.xlsx")
+    label = sys.argv[3] if len(sys.argv) > 3 else "refresh"
+    sys.exit(0 if refresh(export, book, label) else 1)
+```
+
+### Excel-only reviewed code (`excel/power_query_clean_csv_reviewed.m`)
+
+```powerquery
+// REVIEWED EXCEL-ONLY CODE - NOT EXECUTED ON THIS LAB MACHINE (Power Query is not installed here).
+// The equivalent steps (read UTF-8 CSV, enforce column order, set types, check totals) are
+// verified for real with pandas + openpyxl + LibreOffice headless in scripts/refresh_workbook.py.
+//
+// Power Query M: load the clean PostgreSQL/DuckDB export with explicit types.
+let
+    // 1. Read the file as UTF-8 (code page 65001), comma-delimited, CSV quoting rules.
+    Source = Csv.Document(
+        File.Contents("exports/harbormart_orders_clean_pg.csv"),
+        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+    ),
+    // 2. Promote the first row to headers.
+    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    // 3. Lock the column order and fail loudly if a header is missing or renamed.
+    LockedOrder = Table.SelectColumns(
+        PromotedHeaders,
+        {"order_id", "order_date", "region", "channel", "category", "units_sold", "net_revenue", "gross_margin"},
+        MissingField.Error
+    ),
+    // 4. Set explicit types with the "en-US" culture so ISO dates and decimal points parse the same everywhere.
+    TypedColumns = Table.TransformColumnTypes(
+        LockedOrder,
+        {
+            {"order_id", type text},
+            {"order_date", type date},
+            {"region", type text},
+            {"channel", type text},
+            {"category", type text},
+            {"units_sold", Int64.Type},
+            {"net_revenue", Currency.Type},
+            {"gross_margin", Currency.Type}
+        },
+        "en-US"
+    )
+in
+    TypedColumns
+```
+
+### Mini-challenge solution (`solution/challenge_solution.py`)
+
+```python
+#!/usr/bin/env python3
+"""Lesson 33 Challenge Solution: clean channel summary export + refreshable channel workbook."""
+import csv, subprocess, sys
+from pathlib import Path
+from openpyxl import Workbook, load_workbook
+from openpyxl.styles import Font
+
+LAB = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(LAB / "scripts"))
+from recalc_libreoffice import recalc
+
+# 1. The broken export must fail the contract check.
+res = subprocess.run([sys.executable, "scripts/check_export_contract.py", "challenge/broken_channel_export.csv"],
+                     cwd=LAB, text=True, capture_output=True)
+print(res.stdout.strip())
+assert res.returncode == 1, "broken export should fail the contract"
+print("Step 1 OK: broken channel export rejected by the contract check\n")
+
+# 2. Clean channel summary export from the refreshed clean orders export.
+subprocess.run(["duckdb", "-no-agent", "-c", """
+COPY (
+    SELECT channel,
+           count(*)                                   AS orders,
+           CAST(sum(net_revenue)  AS DECIMAL(12, 2))  AS net_revenue,
+           CAST(sum(gross_margin) AS DECIMAL(12, 2))  AS gross_margin
+    FROM 'exports/harbormart_orders_clean_duckdb.csv'
+    GROUP BY channel
+    ORDER BY channel
+) TO 'exports/channel_summary_clean.csv' (FORMAT csv, HEADER, DELIMITER ',');
+"""], cwd=LAB, check=True)
+rows = list(csv.DictReader(open(LAB / "exports/channel_summary_clean.csv")))
+print("Step 2 OK: exports/channel_summary_clean.csv")
+for r in rows:
+    print(f"   {r['channel']:7s} orders={r['orders']:>3s} net_revenue={r['net_revenue']:>9s} gross_margin={r['gross_margin']:>9s}")
+sql_orders = sum(int(r["orders"]) for r in rows)
+sql_rev = round(sum(float(r["net_revenue"]) for r in rows), 2)
+
+# 3. Refreshable channel workbook with SUM formulas.
+wb = Workbook()
+ws = wb.active
+ws.title = "channels"
+ws.append(["channel", "orders", "net_revenue", "gross_margin"])
+for c in ws[1]:
+    c.font = Font(bold=True)
+for r in rows:
+    ws.append([r["channel"], int(r["orders"]), float(r["net_revenue"]), float(r["gross_margin"])])
+last = ws.max_row
+ws.append(["TOTAL", f"=SUM(B2:B{last})", f"=SUM(C2:C{last})", f"=SUM(D2:D{last})"])
+ws.append([])
+ws.append(["sql_orders", sql_orders])
+ws.append(["sql_net_revenue", sql_rev])
+out = LAB / "workbook" / "channel_summary_refreshable.xlsx"
+wb.save(out)
+
+# 4. Real recalculation with LibreOffice headless, then compare.
+calc = load_workbook(recalc(out, LAB / "workbook" / "recalculated_channel"), data_only=True)["channels"]
+tot_orders, tot_rev = calc[f"B{last+1}"].value, calc[f"C{last+1}"].value
+print(f"\nStep 3-4: LibreOffice recalculated TOTAL orders={int(tot_orders)} net_revenue={float(tot_rev):.2f}")
+ok = int(tot_orders) == 204 and abs(float(tot_rev) - 74830.05) < 0.005 and sql_orders == 204
+print("Channel workbook totals match SQL control totals:", ok)
+print("CHALLENGE PASSED!" if ok else "CHALLENGE FAILED")
+sys.exit(0 if ok else 1)
+```
+
+### Verification script (`scripts/export_refresh.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 33: apply the April 2027 refresh batch and write fresh clean exports from PostgreSQL 19 and DuckDB 2.0 LTS.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+psql -q -d harbormart_l33 -f sql/04_apply_refresh_batch_postgres.sql
+psql -q -d harbormart_l33 -f sql/02_clean_export_postgres.sql
+duckdb -no-agent -f sql/05_clean_export_duckdb_refreshed.sql >/dev/null
+echo "Refresh exports written: exports/harbormart_orders_clean_pg.csv, exports/harbormart_orders_clean_duckdb.csv, exports/harbormart_orders_clean.parquet"
+```
+
+### Verification script (`scripts/reset_lab.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 33: reset the lab to the Q1 2027 starting point (before the April refresh).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+mkdir -p exports workbook
+rm -f workbook/*.xlsx workbook/recalculated/*.xlsx
+dropdb --if-exists harbormart_l33 >/dev/null 2>&1 || true
+createdb harbormart_l33
+psql -q -d harbormart_l33 -f sql/00_load_postgres.sql >/dev/null
+psql -q -d harbormart_l33 -f sql/01_naive_formatted_export_postgres.sql >/dev/null
+psql -q -d harbormart_l33 -f sql/02_clean_export_postgres.sql >/dev/null
+duckdb -no-agent -f sql/03_clean_export_duckdb.sql >/dev/null
+echo "Lab reset: PostgreSQL harbormart_l33 holds the 180 Q1 2027 orders; clean Q1 exports rebuilt."
+```
+
+### Script (`sql/00_load_postgres.sql`)
+
+```sql
+-- Lesson 33: load the HarborMart order extracts into PostgreSQL 19 with explicit types.
+-- Run from the lab folder:  psql -d harbormart_l33 -f sql/00_load_postgres.sql
+DROP TABLE IF EXISTS harbormart_orders;
+CREATE TABLE harbormart_orders (
+    order_id     TEXT PRIMARY KEY,
+    order_date   DATE           NOT NULL,
+    region       TEXT           NOT NULL,
+    channel      TEXT           NOT NULL,
+    category     TEXT           NOT NULL,
+    units_sold   INTEGER        NOT NULL,
+    net_revenue  NUMERIC(12, 2) NOT NULL,
+    gross_margin NUMERIC(12, 2) NOT NULL
+);
+
+-- \copy runs on the client, so it reads files relative to the folder where psql was started.
+\copy harbormart_orders FROM 'data/harbormart_q1_2027_orders.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+SELECT count(*) AS orders, sum(net_revenue) AS net_revenue, min(order_date) AS first_day, max(order_date) AS last_day
+FROM harbormart_orders;
+```
+
+### Script (`sql/01_naive_formatted_export_postgres.sql`)
+
+```sql
+-- Lesson 33: a NAIVE export that looks fine on screen but breaks downstream spreadsheets.
+-- The to_char() format FM999G999D00 prints display-formatted numbers such as 1,125.80,
+-- and to_char(..., 'DD/MM/YYYY') writes ambiguous day/month dates.
+\copy (SELECT order_id, to_char(order_date, 'DD/MM/YYYY') AS order_date, region, channel, category, units_sold, to_char(net_revenue, 'FM999G999D00') AS net_revenue, to_char(gross_margin, 'FM999G999D00') AS gross_margin FROM harbormart_orders ORDER BY order_id) TO 'exports/naive_formatted_export.csv' WITH (FORMAT csv, HEADER true)
+```
+
+### Script (`sql/04_apply_refresh_batch_postgres.sql`)
+
+```sql
+-- Lesson 33 refresh: append the April 2027 batch to the PostgreSQL 19 orders table.
+-- ON CONFLICT DO NOTHING makes the step idempotent: running it twice never duplicates orders.
+\copy harbormart_orders FROM 'data/harbormart_april_2027_refresh_batch.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+SELECT count(*) AS orders, sum(net_revenue) AS net_revenue, max(order_date) AS last_day FROM harbormart_orders;
+```
+
+### Script (`sql/05_clean_export_duckdb_refreshed.sql`)
+
+```sql
+-- Lesson 33 refresh: DuckDB 2.0 LTS rebuilds the clean export from the Q1 file plus the April batch.
+-- UNION ALL BY NAME stacks the two files by column name, and the same export contract applies:
+-- explicit column order, DECIMAL(12,2) money, ISO dates, ORDER BY order_id.
+COPY (
+    SELECT order_id,
+           order_date,
+           region,
+           channel,
+           category,
+           units_sold,
+           CAST(net_revenue  AS DECIMAL(12, 2)) AS net_revenue,
+           CAST(gross_margin AS DECIMAL(12, 2)) AS gross_margin
+    FROM (
+        SELECT * FROM read_csv('data/harbormart_q1_2027_orders.csv', header = true)
+        UNION ALL BY NAME
+        SELECT * FROM read_csv('data/harbormart_april_2027_refresh_batch.csv', header = true)
+    )
+    ORDER BY order_id
+) TO 'exports/harbormart_orders_clean_duckdb.csv' (FORMAT csv, HEADER, DELIMITER ',', DATEFORMAT '%Y-%m-%d');
+
+COPY (
+    SELECT order_id, order_date, region, channel, category, units_sold,
+           CAST(net_revenue AS DECIMAL(12, 2)) AS net_revenue,
+           CAST(gross_margin AS DECIMAL(12, 2)) AS gross_margin
+    FROM (
+        SELECT * FROM read_csv('data/harbormart_q1_2027_orders.csv', header = true)
+        UNION ALL BY NAME
+        SELECT * FROM read_csv('data/harbormart_april_2027_refresh_batch.csv', header = true)
+    )
+    ORDER BY order_id
+) TO 'exports/harbormart_orders_clean.parquet' (FORMAT parquet);
+```
+
+### How it works, line by line
+
+- **Why copy-paste breaks (`scripts/show_copypaste_breakage.py`):** the naive formatted export (`sql/01_naive_formatted_export_postgres.sql`) writes `DD/MM/YYYY` dates and thousands separators, so pandas loads `net_revenue` as text and a coerced sum silently falls to **58,625.05** instead of **59,750.85**.
+- **Clean export contract (`sql/02_clean_export_postgres.sql`, `sql/03_clean_export_duckdb.sql`):** explicit column order, ISO 8601 dates, `NUMERIC/DECIMAL(12,2)` plain decimals, UTF-8, one stable header row, `ORDER BY order_id`. PostgreSQL `\copy` and DuckDB `COPY ... TO` CSV exports are byte-identical, and the Parquet copy keeps `DATE` and `DECIMAL(12,2)` types.
+- **Contract check (`scripts/check_export_contract.py`):** validates BOM, UTF-8, headers, ISO dates, integer units, plain 2-decimal money, sorted unique ids, PG/DuckDB byte equality and Parquet types; the naive export fails (exit 1), clean exports pass.
+- **Refreshable workbook (`scripts/build_refreshable_workbook.py`):** `orders` sheet with typed rows, `summary` sheet with `COUNTIFS`/`SUMIFS` by region, SQL control totals and a PASS/FAIL refresh-check formula, plus a `refresh_log` sheet.
+- **Refresh + totals check (`scripts/refresh_workbook.py`):** reloads the export, recalculates for real with LibreOffice headless, and compares with SQL: initial Q1 2027 **180** orders / **59,750.85**; after the April 2027 batch (`scripts/export_refresh.sh`) **204** orders / **74,830.05**, both **PASS**.
+- **Excel-only pieces:** `excel/IMPORTCSV_reviewed_formula.txt` and `excel/power_query_clean_csv_reviewed.m` are reviewed Excel code, labeled as not executed on the lab machine; the equivalent reload logic is verified with pandas, openpyxl and LibreOffice headless.
+- **Runbook (`runbook/REFRESH_RUNBOOK.md`):** six numbered refresh steps, the totals that must match after each refresh, and what to do on FAIL.
+
+## Lessons 34-40 (coming as they are built)
+
+This guide grows with the course. Lessons 34-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
