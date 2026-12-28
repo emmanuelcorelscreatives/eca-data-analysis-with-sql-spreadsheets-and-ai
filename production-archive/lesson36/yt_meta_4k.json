@@ -1,0 +1,17 @@
+{
+  "title": "Data Analysis 2027 — Lesson 36: Review-Ready Interactive Retail Dashboard & Brief",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA dashboard is not review-ready until someone else can re-run it. Project 3 publishes the clean SQL export, the refreshable workbook, the control totals, the exception table, the interactive filters, and a stakeholder brief with evidence links.\n\nIn Lesson 36 of Data Analysis 2027 (Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards), we pull Lessons 33 to 35 together:\n- A clean SQL export and a refreshable workbook\n- Control totals and an exception table\n- Region and channel filters, with KPIs tied to the control totals\n- PASS when both filters are All, and FILTERED VIEW when a slice is selected\n- A stakeholder brief with evidence links\n- A review checklist a reviewer can re-run\n\nTimestamps:\n00:00 A Dashboard Is Not Review-Ready Until Someone Else Can Re-Run It\n01:10 A Review Checklist Is an Inspection, Not a Decoration\n02:12 Live: Clean Export, Control Totals, and the Exception Table\n04:08 Live: Refreshable Workbook and the Filter Formulas\n06:06 Live: All, East, and East Store\n07:56 Stakeholder Brief, Evidence Links, and the Review Checklist\n09:50 Verification, the West Web Challenge, and Production Reality\n11:24 Stage 9 Complete: Project 3 Published for Review\n\n#dataanalysis #sql #postgresql #spreadsheets #dashboard #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "interactive dashboard",
+    "stakeholder brief",
+    "postgresql 19",
+    "spreadsheets",
+    "review checklist",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "pinned_comment": "When a filter narrows a dashboard, do you label that slice as a filtered view so nobody compares it with the full control total? Share how you let a reviewer re-run a published dashboard, or ask your Lesson 36 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson36/audio/lesson36_master.wav",
+  "audio_dur": 716.7152,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson36/lesson36_4k.mp4",
+  "master": null,
+  "total_frames": 21501,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 716.7,
+      "frames": 21501
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 70.58,
+      "frame_start": 0,
+      "frame_end": 2117,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back i'm"
+    },
+    {
+      "idx": 1,
+      "start": 70.58,
+      "end": 132.38,
+      "frame_start": 2117,
+      "frame_end": 3971,
+      "placed_start": 70.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "of a restaurant"
+    },
+    {
+      "idx": 2,
+      "start": 132.38,
+      "end": 248.84,
+      "frame_start": 3971,
+      "frame_end": 7465,
+      "placed_start": 132.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "us run this"
+    },
+    {
+      "idx": 3,
+      "start": 248.84,
+      "end": 366.58,
+      "frame_start": 7465,
+      "frame_end": 10997,
+      "placed_start": 248.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now refresh the"
+    },
+    {
+      "idx": 4,
+      "start": 366.58,
+      "end": 476.8,
+      "frame_start": 10997,
+      "frame_end": 14304,
+      "placed_start": 366.5667,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "show the published"
+    },
+    {
+      "idx": 5,
+      "start": 476.8,
+      "end": 589.94,
+      "frame_start": 14304,
+      "frame_end": 17698,
+      "placed_start": 476.8,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "a stakeholder brief"
+    },
+    {
+      "idx": 6,
+      "start": 589.94,
+      "end": 684.38,
+      "frame_start": 17698,
+      "frame_end": 20531,
+      "placed_start": 589.9333,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "run python 3"
+    },
+    {
+      "idx": 7,
+      "start": 684.38,
+      "end": 716.715,
+      "frame_start": 20531,
+      "frame_end": 21501,
+      "placed_start": 684.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "you have published"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 20784,
+    "copied_frames": 717
+  }
+}

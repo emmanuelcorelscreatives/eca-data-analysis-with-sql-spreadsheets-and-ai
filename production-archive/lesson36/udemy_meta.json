@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 36: Review-Ready Interactive Dashboard & Brief (2027)",
+  "udemy_section_title": "Stage 9: Repeatable SQL-to-Spreadsheet Pipelines & Dashboards (2027)",
+  "description": "Project 3 publishes a review-ready interactive retail dashboard and a stakeholder brief. Start from the clean SQL export and the refreshable workbook, confirm the control totals and the empty exception table, use region and channel filters, tie the unfiltered KPIs back to the control totals, link each brief claim to its evidence, and leave a review checklist a reviewer can re-run."
+}

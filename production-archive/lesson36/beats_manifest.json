@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 70.58,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s02_prep.mp4",
+      "start": 70.58,
+      "end": 132.38,
+      "transition": "wipeleft",
+      "cue_phrase": "of a restaurant",
+      "cue_time": 70.58
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s03_prep.mp4",
+      "start": 132.38,
+      "end": 248.84,
+      "transition": "slideleft",
+      "cue_phrase": "us run this",
+      "cue_time": 132.38
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s04_prep.mp4",
+      "start": 248.84,
+      "end": 366.58,
+      "transition": "smoothright",
+      "cue_phrase": "now refresh the",
+      "cue_time": 248.84
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s05_prep.mp4",
+      "start": 366.58,
+      "end": 476.8,
+      "transition": "wiperight",
+      "cue_phrase": "show the published",
+      "cue_time": 366.58
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s06_prep.mp4",
+      "start": 476.8,
+      "end": 589.94,
+      "transition": "circleopen",
+      "cue_phrase": "a stakeholder brief",
+      "cue_time": 476.8
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/s07_prep.mp4",
+      "start": 589.94,
+      "end": 684.38,
+      "transition": "slideup",
+      "cue_phrase": "run python 3",
+      "cue_time": 589.94
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson36/scenes/prepped/outro_4k.mp4",
+      "start": 684.38,
+      "end": 716.715,
+      "transition": "fadeblack",
+      "cue_phrase": "you have published",
+      "cue_time": 684.38
+    }
+  ],
+  "audio_duration": 716.715
+}

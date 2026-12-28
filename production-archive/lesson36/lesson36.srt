@@ -1,0 +1,435 @@
+1
+00:00:00,000 --> 00:00:05,700
+Welcome back, I'm Emmanuel Corels. A dashboard can look finished and still fail a review.
+
+2
+00:00:06,560 --> 00:00:11,360
+The reviewer does not only look at the tiles. The reviewer asks whether the numbers can be
+
+3
+00:00:11,360 --> 00:00:17,140
+rebuilt from the clean export, whether the control total still holds and whether every claim in the
+
+4
+00:00:17,140 --> 00:00:24,440
+brief points back to a query. Project 3 is that review. Lesson 33 gave us a clean SQL export
+
+5
+00:00:24,440 --> 00:00:30,460
+and a refreshable workbook. Lesson 34 added control totals and an exception table.
+
+6
+00:00:31,220 --> 00:00:36,920
+Lesson 35 designed a focus dashboard and an evidence-backed memo. Lesson 36
+
+7
+00:00:37,560 --> 00:00:42,740
+publishes those pieces as one review-ready interactive retail dashboard and a stakeholder brief.
+
+8
+00:00:43,580 --> 00:00:53,000
+The check table is still 225 orders, 225 distinct keys and $90,340 and 27 cents of net revenue.
+
+9
+00:00:53,000 --> 00:00:59,380
+From the 1st of January through the 31st of May. We will reload that export, prove the exception
+
+10
+00:00:59,380 --> 00:01:06,040
+table is empty, refresh the workbook, use region and channel filters, tie the unfiltered KPIs back
+
+11
+00:01:06,040 --> 00:01:11,580
+to the control totals and leave a checklist a reviewer can rerun. Think of a restaurant inspection.
+
+12
+00:01:12,420 --> 00:01:17,560
+The inspector does not accept a clean dining room as proof that the kitchen is safe. The inspector
+
+13
+00:01:17,560 --> 00:01:23,260
+follows a checklist, repeats the measurements and writes down what was checked. A review-ready
+
+14
+00:01:23,260 --> 00:01:28,300
+dashboard works the same way. The published page is the dining room. The clean export,
+
+15
+00:01:29,040 --> 00:01:33,160
+the control totals, the exception table and the evidence links are the kitchen.
+
+16
+00:01:33,900 --> 00:01:39,580
+If a reviewer cannot rerun those checks, the dashboard is only a picture. The interactive part
+
+17
+00:01:39,580 --> 00:01:46,240
+matters too. A stakeholder may want east only or east and store only. Those filters are useful
+
+18
+00:01:46,240 --> 00:01:52,520
+but a slice is not a new control total. When both filters say all, the filtered orders and
+
+19
+00:01:52,520 --> 00:01:58,380
+the filtered net revenue must equal the control totals and the time must say pass. When a filter
+
+20
+00:01:58,380 --> 00:02:03,700
+narrows the view, the page must say filtered view so nobody compares a slice with the full
+
+21
+00:02:03,700 --> 00:02:11,300
+$90,340 and 27 cents. That label is the difference between an interactive dashboard and a misleading one.
+
+22
+00:02:11,860 --> 00:02:17,460
+Let us run this live. All of the lab files for this lesson leave in the lesson 36 lab
+
+23
+00:02:17,460 --> 00:02:23,360
+folder of the course resources so you can run every command yourself. First we reset the lab
+
+24
+00:02:23,360 --> 00:02:31,120
+with bash scripts slash resetlab.sh. That creates the Habomatt L36 database, loads the control
+
+25
+00:02:31,120 --> 00:02:37,900
+export, writes the clean SQL export, builds the workbook and recalculates it. Now read the
+
+26
+00:02:37,900 --> 00:02:45,980
+control totals with psql-d Habomatt L36-f SQL slash 01 control totals PostgreSQL.sql.
+
+27
+00:02:46,900 --> 00:02:53,620
+Counts star returns the row count 225. Count distinct order ID returns the distinct keys
+
+28
+00:02:54,140 --> 00:02:59,700
+also 225. If those two deferred, a duplicate key would have inflated or hidden revenue.
+
+29
+00:03:00,320 --> 00:03:07,740
+Sum of net revenue returns 90,340.27. Mean and max of order date return the first of January
+
+30
+00:03:07,740 --> 00:03:12,560
+and the 31st of May. Those four checks are the proof that we are still on the checked table.
+
+31
+00:03:13,360 --> 00:03:21,740
+Next the exception table psql-d Habomatt L36-f SQL slash 02 exception table PostgreSQL.sql.
+
+32
+00:03:22,500 --> 00:03:27,740
+Read the branches one at a time. The first branch groups by order ID and keeps a group only when
+
+33
+00:03:27,740 --> 00:03:33,220
+having count star is greater than one. That catches a duplicate key. The next branch keeps a row
+
+34
+00:03:33,220 --> 00:03:38,820
+whose net revenue is null. The next keeps a negative net revenue. The next keeps a date outside the
+
+35
+00:03:38,820 --> 00:03:44,280
+controlled window. The last keeps a blank region or channel. Union all stacks those failures into
+
+36
+00:03:44,280 --> 00:03:50,240
+one exception list. On this checked export the result is 0 rows. 0 is the review result we want.
+
+37
+00:03:50,240 --> 00:03:59,060
+Then write the clean export with psql-d Habomatt L36-f SQL slash 03 export clean orders PostgreSQL.sql.
+
+38
+00:03:59,800 --> 00:04:05,880
+Copy sends the ordered rows to export slash orders clean export.csv. The workbook will read that file.
+
+39
+00:04:06,480 --> 00:04:11,260
+It will not read numbers typed by hand. Now refresh the workbook with Python 3 scripts
+
+40
+00:04:11,260 --> 00:04:18,060
+slash build interactive dashboard.py. The script reads the clean export and writes
+
+41
+00:04:18,060 --> 00:04:25,700
+workbook slash Habomatt interactive dashboard.xlsx. The order sheet holds every exported order.
+
+42
+00:04:26,680 --> 00:04:33,980
+The list sheet holds the drop down choices all east, north, south and west for region and all
+
+43
+00:04:33,980 --> 00:04:42,060
+mobile store and web for channel. The filter sheet puts those lists on two cells B4 for region and
+
+44
+00:04:42,060 --> 00:04:47,580
+B5 for channel with data validation. Those drop downs are the slices for this workbook.
+
+45
+00:04:48,240 --> 00:04:54,880
+Then look at the formulas with Python 3 scripts slash show dashboard.py formulas. B5 counts the
+
+46
+00:04:54,880 --> 00:05:01,420
+other IDs so the control rows stay on the full sheet. D5 sums net revenue so the control revenue
+
+47
+00:05:01,420 --> 00:05:08,720
+stays on the full sheet. B7 and D7 are the filtered KPIs. They use some products. Inside that formula
+
+48
+00:05:08,720 --> 00:05:14,020
+the region test is true when the order region equals the selected region or when the selected
+
+49
+00:05:14,020 --> 00:05:19,680
+region is all. The channel test works the same way. Multiplying the two tests keeps a row only
+
+50
+00:05:19,680 --> 00:05:24,240
+when both filters accept it. That is why all does not need a special copy of the table.
+
+51
+00:05:24,940 --> 00:05:31,300
+All simply accepts every row. B8 divides filtered revenue by filtered orders and returns zero if
+
+52
+00:05:31,300 --> 00:05:37,560
+the slice is empty so an empty slice does not divide by zero. B10 is the control tie. If both
+
+53
+00:05:37,560 --> 00:05:42,320
+filters are all it compares the filtered orders with the control rows and the filtered revenue
+
+54
+00:05:42,320 --> 00:05:48,580
+with the control revenue. Equal means pass. Not equal means fail. If either filter is not all
+
+55
+00:05:48,580 --> 00:05:54,240
+the formula returns filtered view instead of pass. That is deliberate. A slice should not claim to
+
+56
+00:05:54,240 --> 00:05:59,900
+be the control total. B11 reads the exception count from the exception sheet. Recalculate with
+
+57
+00:05:59,900 --> 00:06:05,760
+Python 3 scripts slash recalculibrioffice.py so LibreOffice writes the real formula results.
+
+58
+00:06:06,640 --> 00:06:12,020
+Show the published view with Python 3 scripts slash show dashboard.py values.
+
+59
+00:06:12,540 --> 00:06:21,980
+Both filters are all. Control rows are 225. Control net revenue is 90,300.27. Filtered
+
+60
+00:06:21,980 --> 00:06:30,420
+orders are 225. Filtered net revenue is the same 90,340.27. The control tie says pass.
+
+61
+00:06:30,980 --> 00:06:37,120
+Exception rows are zero. Before we change a filter pause and predict. If we set the region to
+
+62
+00:06:37,120 --> 00:06:42,680
+east and leave the channel on all will the control rows change and will the tie still say pass.
+
+63
+00:06:43,360 --> 00:06:49,820
+Now set the filter with Python 3 scripts slash apply filters.py east all and show the values again.
+
+64
+00:06:50,600 --> 00:06:56,900
+The control rows stay 225 because the control ties still reads the full order sheet. The filtered
+
+65
+00:06:56,900 --> 00:07:05,640
+orders become 71 and the filtered net revenue becomes 32,971.55. The tie now says filtered view.
+
+66
+00:07:06,340 --> 00:07:11,280
+The prediction holds. The control total does not move and the slice is labeled as a slice.
+
+67
+00:07:12,020 --> 00:07:18,260
+Next set east and store with Python 3 scripts slash apply filters.py east store. Filtered
+
+68
+00:07:18,260 --> 00:07:26,340
+orders become 26 and filtered net revenue becomes 12,836. The tie stays filtered view. Compare that
+
+69
+00:07:26,340 --> 00:07:35,540
+with the SQL slices. PSQL dash D, Habomatt, L36 dash F, SQL slash 04 filter slices, PostgreSQL.sql.
+
+70
+00:07:36,440 --> 00:07:42,260
+The query returns three rows. All and all, east and all and east and store. The counts and
+
+71
+00:07:42,260 --> 00:07:47,520
+revenues match the dashboard. The filter is interactive and the SQL is the evidence behind it.
+
+72
+00:07:48,080 --> 00:07:52,820
+Restore the published view with Python 3 scripts slash apply filters.py all all.
+
+73
+00:07:52,820 --> 00:07:56,100
+So the pages stakeholder opens first is the past view.
+
+74
+00:07:56,800 --> 00:08:02,360
+A stakeholder brief is not a second analysis. It is the short account of what the dashboard shows
+
+75
+00:08:02,900 --> 00:08:11,560
+and how a reviewer can check it. Read the evidence links with PSQL dash D, Habomatt, L36 dash F, SQL
+
+76
+00:08:11,560 --> 00:08:22,520
+slash 05, evidence links PostgreSQL.sql. Control says the checked export holds 225 orders and 90,340.27
+
+77
+00:08:23,320 --> 00:08:28,300
+and it names SQL slash 01, control totals PostgreSQL.sql.
+
+78
+00:08:29,260 --> 00:08:35,880
+Exception says the exception table returns zero rows. East says East all channels is 71 orders
+
+79
+00:08:35,880 --> 00:08:46,860
+and 32,971.55. East store says East and store is 26 orders and 12,836. Each row names the source
+
+80
+00:08:46,860 --> 00:08:54,120
+row count and the SQL file. Then show the evidence sheet with Python 3 scripts slash show dashboard.py
+
+81
+00:08:54,120 --> 00:08:59,760
+evidence. The evidence check column says tied when the dashboard value matches the claim.
+
+82
+00:09:00,400 --> 00:09:06,520
+Show the brief with Python 3 scripts slash show dashboard.py brief. The finding says the review
+
+83
+00:09:06,520 --> 00:09:13,060
+passes when both filters are all. The filter section lists all and all, East and all and East
+
+84
+00:09:13,060 --> 00:09:18,900
+and store. The evidence section repeats the query names. The caveat says a filtered view is a slice,
+
+85
+00:09:19,440 --> 00:09:24,980
+not a new control total. The recommendation says publish only after a reviewer reruns the verifier
+
+86
+00:09:24,980 --> 00:09:30,780
+and the control tie says pass with both filters set to all. Finally show the checklist with
+
+87
+00:09:30,780 --> 00:09:38,020
+Python 3 scripts slash show dashboard.py checklist. It lists the reset, the control totals, the empty
+
+88
+00:09:38,020 --> 00:09:43,880
+exception table, the clean export, the three filter views, the evidence links, the brief and the
+
+89
+00:09:43,880 --> 00:09:49,260
+verifier. A reviewer who follows those 10 steps can rerun the publish without asking how it was made.
+
+90
+00:09:49,980 --> 00:09:56,920
+Run Python 3 verify lesson 36.py. It resets the lab, checks the four control totals,
+
+91
+00:09:57,580 --> 00:10:03,720
+checks that the exception table is empty and checks that the clean export still has 225 orders
+
+92
+00:10:03,720 --> 00:10:12,740
+and 90,340.27. It checks the three SQL slices. Then it opens the recalculated workbook and checks
+
+93
+00:10:12,740 --> 00:10:19,580
+the control tiles, the all and all filtered KPIs, the pass result, the zero exceptions and the two
+
+94
+00:10:19,580 --> 00:10:25,060
+chats. It checks that the five evidence rows say tied and that the brief and the review checklist
+
+95
+00:10:25,060 --> 00:10:31,380
+are present. Then it applies East and all and East and store and checks the filtered orders,
+
+96
+00:10:31,940 --> 00:10:38,440
+the filtered revenue, the filtered view label and that the control rows stay 225. It restores
+
+97
+00:10:38,440 --> 00:10:44,000
+all and all and runs the challenge solution. The challenge has the reviewer to confirm the
+
+98
+00:10:44,000 --> 00:10:50,240
+West and Web Slice. Set that slice and compare it with challenge slash web slice PostgreSQL.SQL.
+
+99
+00:10:51,100 --> 00:10:59,940
+West and Web is 26 orders and 13,493.57. The tie says filtered view and the control rows stay 225.
+
+100
+00:11:01,160 --> 00:11:08,420
+A production reality check, a published dashboard often gets copied into email, slides or a
+
+101
+00:11:08,420 --> 00:11:13,980
+once it leaves the lab, a reviewer may see only the picture. Keep the checklist, the SQL files
+
+102
+00:11:13,980 --> 00:11:19,140
+and the evidence links beside the workbook and say filtered view whenever a filter is on.
+
+103
+00:11:19,620 --> 00:11:23,680
+A slice that is labeled as the full total is the failure this project is built to prevent.
+
+104
+00:11:24,380 --> 00:11:29,020
+You have published a review-ready interactive retail dashboard and a stakeholder brief.
+
+105
+00:11:29,980 --> 00:11:35,520
+The clean export, the refreshable workbook, the control totals, the exception table,
+
+106
+00:11:36,160 --> 00:11:40,840
+the filters and the evidence links now sit in one lab a reviewer can rerun.
+
+107
+00:11:41,460 --> 00:11:47,460
+Next, lesson 37 reads PostgreSQL Explained Plans and Practical Indexing.
+
+108
+00:11:48,120 --> 00:11:53,500
+Keep the control tie, the filtered view label and the review checklist beside every published
+
+109
+00:11:53,500 --> 00:11:56,000
+dashboard and I will see you in the next lesson.
