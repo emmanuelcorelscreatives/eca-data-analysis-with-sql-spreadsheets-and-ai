@@ -1,0 +1,5 @@
+{
+  "title": "Lesson 37: Reading EXPLAIN Plans & Practical Indexing (2027)",
+  "udemy_section_title": "Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027)",
+  "description": "Read PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) plans from the bottom up on 800,000 orders. Compare estimated and actual rows, loops, and shared hit versus read buffers. Then compare Seq Scan, Index Scan, Bitmap Heap Scan, and Index Only Scan, and Hash, Nested Loop, and Merge joins. Add single-column, composite, partial, and covering indexes, refresh stale statistics with ANALYZE, and see when an index does not help."
+}

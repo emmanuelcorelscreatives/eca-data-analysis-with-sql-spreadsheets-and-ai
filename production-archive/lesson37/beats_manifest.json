@@ -1,0 +1,77 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 54.88,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s02_prep.mp4",
+      "start": 54.88,
+      "end": 106.46,
+      "transition": "wipeleft",
+      "cue_phrase": "of a library",
+      "cue_time": 54.88
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s03_prep.mp4",
+      "start": 106.46,
+      "end": 189.52,
+      "transition": "slideleft",
+      "cue_phrase": "us run this",
+      "cue_time": 106.46
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s04_prep.mp4",
+      "start": 189.52,
+      "end": 254.28,
+      "transition": "smoothright",
+      "cue_phrase": "next create a",
+      "cue_time": 189.52
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s05_prep.mp4",
+      "start": 254.28,
+      "end": 324.84,
+      "transition": "wiperight",
+      "cue_phrase": "joints have plans",
+      "cue_time": 254.28
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s06_prep.mp4",
+      "start": 324.84,
+      "end": 400.22,
+      "transition": "circleopen",
+      "cue_phrase": "a composite index",
+      "cue_time": 324.84
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s07_prep.mp4",
+      "start": 400.22,
+      "end": 493.38,
+      "transition": "slideup",
+      "cue_phrase": "an index is",
+      "cue_time": 400.22
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/outro_4k.mp4",
+      "start": 493.38,
+      "end": 520.901,
+      "transition": "fadeblack",
+      "cue_phrase": "you have read",
+      "cue_time": 493.38
+    }
+  ],
+  "audio_duration": 520.901
+}

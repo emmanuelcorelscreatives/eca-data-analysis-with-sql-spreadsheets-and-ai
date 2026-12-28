@@ -1,0 +1,13 @@
+{
+  "title": "Read a PostgreSQL Plan Bottom-Up: Seq Scan, Index Scan, ANALYZE",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA query plan is read from the bottom up. On 800,000 orders, returned orders start as a sequential scan that removes 796,000 rows. A B-tree index on status turns that into an index scan. A covering index can answer with an index only scan and zero heap fetches. After 40,000 new returned orders, the estimate stays near 4,000 until ANALYZE updates the statistics.\n\nFrom Stage 10, Lesson 37 of Data Analysis 2027.\n\n#dataanalysis #sql #postgresql #shorts",
+  "tags": [
+    "postgresql",
+    "explain analyze",
+    "indexing",
+    "sql",
+    "shorts"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted"
+}

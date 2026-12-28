@@ -1,0 +1,99 @@
+1
+00:00:00,000 --> 00:00:01,400
+A query plan is read
+
+2
+00:00:01,400 --> 00:00:02,360
+from the bottom up.
+
+3
+00:00:03,320 --> 00:00:04,084
+On eight hundred
+
+4
+00:00:04,084 --> 00:00:05,000
+thousand orders,
+
+5
+00:00:05,480 --> 00:00:06,860
+returned orders start as
+
+6
+00:00:06,860 --> 00:00:08,480
+a sequential scan that
+
+7
+00:00:08,480 --> 00:00:09,517
+removes seven hundred
+
+8
+00:00:09,517 --> 00:00:10,560
+ninety-six thousand
+
+9
+00:00:10,560 --> 00:00:10,800
+rows.
+
+10
+00:00:11,840 --> 00:00:13,320
+A B-tree index on status
+
+11
+00:00:13,320 --> 00:00:14,840
+turns that into an index
+
+12
+00:00:14,840 --> 00:00:15,220
+scan.
+
+13
+00:00:16,080 --> 00:00:17,320
+A covering index can
+
+14
+00:00:17,320 --> 00:00:18,420
+answer with an index
+
+15
+00:00:18,420 --> 00:00:20,420
+only scan and zero heap
+
+16
+00:00:20,420 --> 00:00:20,880
+fetches.
+
+17
+00:00:21,700 --> 00:00:23,000
+After forty thousand new
+
+18
+00:00:23,000 --> 00:00:23,660
+returned orders,
+
+19
+00:00:24,340 --> 00:00:25,440
+the estimate stays near
+
+20
+00:00:25,440 --> 00:00:26,860
+four thousand until
+
+21
+00:00:26,860 --> 00:00:28,040
+ANALYZE updates the
+
+22
+00:00:28,040 --> 00:00:28,440
+statistics.
+
+23
+00:00:28,440 --> 00:00:30,660
+An index does not help
+
+24
+00:00:30,660 --> 00:00:31,960
+when almost every row
+
+25
+00:00:31,960 --> 00:00:32,280
+matches.

@@ -1,0 +1,17 @@
+{
+  "title": "Data Analysis 2027 — Lesson 37: Reading PostgreSQL 19 EXPLAIN Plans & Indexing",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA slow query is a plan you have not read yet. Lesson 37 opens Stage 10 on a real PostgreSQL 19 database with 800,000 HarborMart orders and 20,000 customers. We read EXPLAIN (ANALYZE, BUFFERS) plans from the bottom up, compare estimated and actual rows, read loops, and separate shared hit buffers from shared read buffers.\n\nIn Lesson 37 of Data Analysis 2027 (Stage 10: Query Performance, Reproducibility & End-to-End Capstone), we cover:\n- Seq Scan, Index Scan, Bitmap Heap Scan, and Index Only Scan\n- Hash Join, Nested Loop, Merge Join, sorts, and aggregates\n- B-tree single-column and composite indexes, and why column order matters\n- Partial indexes and INCLUDE covering indexes\n- ANALYZE and stale statistics\n- When an index does not help: low selectivity, functions on columns, and the write cost of indexes\n\nTimestamps:\n00:00 A Slow Query Is a Plan You Have Not Read Yet\n00:55 A Library Index Card, Not a Promise That Every Search Is Fast\n01:46 Live: Build the Table and Read a Seq Scan Bottom-Up\n03:09 Live: Index Scan, Bitmap Heap Scan, and Index Only Scan\n04:14 Live: Hash Join, Nested Loop, Merge Join, Sorts, and Aggregates\n05:25 Live: Composite Order, Partial Indexes, Covering Columns, and ANALYZE\n06:40 When an Index Does Not Help, Verification, and the Challenge\n08:13 Stage 10 Begins: Read the Plan Before You Add the Index\n\n#dataanalysis #sql #postgresql #queryplan #indexing #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "postgresql 19",
+    "explain analyze",
+    "query plan",
+    "indexing",
+    "sql performance",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027)",
+  "pinned_comment": "When you read a PostgreSQL plan, do you start at the bottom, where the most indented node runs first, and compare estimated rows with actual rows? Share a plan where an index did not help, or ask your Lesson 37 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

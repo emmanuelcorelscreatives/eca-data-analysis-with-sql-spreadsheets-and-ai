@@ -1,0 +1,46 @@
+{
+  "lesson": 37,
+  "voice_id": "yw448gjhxhdz",
+  "scenes": [
+    {
+      "id": "s01",
+      "title": "A Slow Query Is a Plan You Have Not Read Yet",
+      "text": "Welcome back. I'm Emmanuel Corels. A query can return the right rows and still be expensive, and the only honest way to see why is to read the plan PostgreSQL actually ran. Lesson 37 opens Stage 10. We will read EXPLAIN ANALYZE BUFFERS plans from the bottom up, on a real PostgreSQL 19 database with eight hundred thousand HarborMart orders and twenty thousand customers. A plan is a tree. The most indented node runs first, and its rows flow upward into the node above it. We will compare the estimated rows with the actual rows, read loops, and separate shared hit buffers from shared read buffers. Then we will add indexes and see which plans change, and which ones do not. The lab files for this lesson are in the lesson 37 lab folder of the course resources, so you can run every command yourself."
+    },
+    {
+      "id": "s02",
+      "title": "A Library Index Card, Not a Promise That Every Search Is Fast",
+      "text": "Think of a library. If you want one book and you know its catalog number, the index card sends you to one shelf. If you want every book in the building, walking shelf by shelf can be cheaper than reading thousands of cards and then walking to every shelf anyway. PostgreSQL makes the same choice. A sequential scan reads the table. An index scan uses the B-tree, then fetches the matching rows from the table, which PostgreSQL calls the heap. An index only scan can answer from the index itself when the needed columns are stored there and the visibility map is current. A bitmap heap scan collects matching row locations first, then reads the heap pages in order. None of these is always best. The plan tells you which one ran, how many rows it expected, and how many rows it actually produced."
+    },
+    {
+      "id": "s03",
+      "title": "Live: Build the Table and Read a Seq Scan Bottom-Up",
+      "text": "Let us run this live. First we reset the lab with bash scripts slash reset lab dot sh. That creates the harbormart l37 database, loads twenty thousand customers and eight hundred thousand orders, and runs ANALYZE so the planner starts with current statistics. The status counts show seven hundred eighty-four thousand completed orders, twelve thousand cancelled orders, and four thousand returned orders. Now read the baseline plan with psql dash d harbormart l37 dash f sql slash 01 seq scan baseline postgres dot sql. The script turns parallel workers off, so the plan stays one tree. EXPLAIN ANALYZE BUFFERS runs the query and prints what happened. Start at the bottom. Seq Scan on orders is the first work. Filter status equals returned keeps four thousand rows and removes seven hundred ninety-six thousand. The estimate on that node is close to four thousand, and the actual rows are four thousand. Buffers shared hit means the pages were already in memory. Execution Time at the bottom is the real time for this run. Timings change from run to run, so we compare the node, the rows, and the buffers, and we read the timing that this run printed."
+    },
+    {
+      "id": "s04",
+      "title": "Live: Index Scan, Bitmap Heap Scan, and Index Only Scan",
+      "text": "Next, create a B-tree index on status and run the same returned-orders query. The plan changes to Index Scan using orders status idx. Index Cond status equals returned is the lookup in the index. The index finds the four thousand returned orders, then the scan fetches those rows from the heap. That is why an index scan can still touch heap pages. Now look at region equals East. East is two hundred thousand of the eight hundred thousand orders, so the match is much larger. The plan is a Bitmap Heap Scan, and underneath it is a Bitmap Index Scan on orders region idx. The bitmap collects the matching locations, then the heap scan reads those pages in order. Heap Blocks exact tells you how many heap pages were visited. Then create a covering index on status that includes order id and net revenue, and vacuum the table. The returned-orders query becomes an Index Only Scan using orders status cover idx. Heap Fetches zero means the query did not need the heap. The included columns were already in the index."
+    },
+    {
+      "id": "s05",
+      "title": "Live: Hash Join, Nested Loop, Merge Join, Sorts, and Aggregates",
+      "text": "Joins have plans too. Read sql slash 05 joins postgres dot sql. The first plan joins returned orders to customers and groups by segment. Read it bottom-up. Seq Scan on customers feeds Hash, which builds the hash table. Index Scan on orders finds the returned orders. Hash Join matches customer id. HashAggregate groups the joined rows by segment, and Sort orders those three segment rows. The second plan is a Nested Loop, shown by turning hash joins and merge joins off so the method is visible. The outer Index Scan reads order ids from 100 through 120, twenty-one rows. The inner Index Scan on customers runs once for each of those rows, so its loops value is 21. That loops number is the point of a nested loop: the inner side repeats. The third plan is a Merge Join, shown by turning hash joins and nested loops off. Both inputs arrive in customer id order. Customers come from the primary key index. Orders are sorted by customer id, and the Sort node shows its method and memory. Merge Join then walks the two sorted inputs together."
+    },
+    {
+      "id": "s06",
+      "title": "Live: Composite Order, Partial Indexes, Covering Columns, and ANALYZE",
+      "text": "A composite index has an order. orders region date idx starts with region, then order date. orders date region idx starts with order date, then region. When the filter is region East and order date on or after the first of June, the plan uses orders region date idx, because the leading column is region. When the filter is only order date, the plan uses orders date region idx, because that index starts with order date. The leading column is the one the index can search first. A partial index stores only the rows that match its WHERE clause. orders returned partial idx stores only returned orders, and it is 104 kilobytes, much smaller than the full status index. The returned-orders query can use that small index. Then we test stale statistics. We insert forty thousand more returned orders and do not run ANALYZE. The actual rows become forty-four thousand, but the estimate stays near the old four thousand. The planner is still using the old picture of the table. After ANALYZE, the estimate moves close to forty-four thousand. ANALYZE does not change the rows. It updates the statistics the planner uses to estimate them."
+    },
+    {
+      "id": "s07",
+      "title": "When an Index Does Not Help, Verification, and the Challenge",
+      "text": "An index is not always the faster plan. status equals completed matches seven hundred eighty-four thousand rows, almost the whole table. Even with a status index present, the planner chooses a Seq Scan, because fetching almost every row through the index would cost more than reading the table. A function on the column can also block the useful lookup. lower of region equals east does not search the region index by equality. The region index may still be scanned, but lower of region is applied as a Filter, and the estimate can be far from the actual rows. Writing region equals East lets the same index use Index Cond. Indexes also have a write cost. Inserting two hundred thousand rows into a plain table is faster than inserting the same rows into a table with three secondary indexes, and the indexed table is larger, because each index is extra storage. Before we run the verifier, pause and predict: if a filter keeps almost every row, will adding an index make PostgreSQL use it? The completed-orders plan already answered that. It stayed a sequential scan. Run python3 verify lesson37 dot py. It resets the lab, checks the plan nodes and the stable row counts, and does not demand one memorized timing. The challenge asks you to explain cancelled Web orders before and after a composite index on status and channel. Before that index, status is the Index Cond and channel is a Filter. After it, the composite index can serve both predicates."
+    },
+    {
+      "id": "s08",
+      "title": "Stage 10 Begins: Read the Plan Before You Add the Index",
+      "text": "You have read PostgreSQL 19 plans from the bottom up, compared estimated and actual rows, and seen when an index helps and when it does not. Next, Lesson 38 covers reproducible analyst handovers, metric definition sheets, and quality checklists. Keep the bottom-up reading order, the estimated versus actual rows, and the leading column of each index beside every plan, and I will see you in the next lesson."
+    }
+  ]
+}

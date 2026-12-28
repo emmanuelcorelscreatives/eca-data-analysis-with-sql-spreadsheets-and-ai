@@ -1,0 +1,116 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson37/audio/lesson37_master.wav",
+  "audio_dur": 520.9013,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson37/lesson37_4k.mp4",
+  "master": null,
+  "total_frames": 15627,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 7,
+      "start": 0.0,
+      "end": 520.9,
+      "frames": 15627
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 54.88,
+      "frame_start": 0,
+      "frame_end": 1646,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back i'm"
+    },
+    {
+      "idx": 1,
+      "start": 54.88,
+      "end": 106.46,
+      "frame_start": 1646,
+      "frame_end": 3194,
+      "placed_start": 54.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "of a library"
+    },
+    {
+      "idx": 2,
+      "start": 106.46,
+      "end": 189.52,
+      "frame_start": 3194,
+      "frame_end": 5686,
+      "placed_start": 106.4667,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "us run this"
+    },
+    {
+      "idx": 3,
+      "start": 189.52,
+      "end": 254.28,
+      "frame_start": 5686,
+      "frame_end": 7628,
+      "placed_start": 189.5333,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "next create a"
+    },
+    {
+      "idx": 4,
+      "start": 254.28,
+      "end": 324.84,
+      "frame_start": 7628,
+      "frame_end": 9745,
+      "placed_start": 254.2667,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "joints have plans"
+    },
+    {
+      "idx": 5,
+      "start": 324.84,
+      "end": 400.22,
+      "frame_start": 9745,
+      "frame_end": 12007,
+      "placed_start": 324.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "a composite index"
+    },
+    {
+      "idx": 6,
+      "start": 400.22,
+      "end": 493.38,
+      "frame_start": 12007,
+      "frame_end": 14801,
+      "placed_start": 400.2333,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "an index is"
+    },
+    {
+      "idx": 7,
+      "start": 493.38,
+      "end": 520.901,
+      "frame_start": 14801,
+      "frame_end": 15627,
+      "placed_start": 493.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson37/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "you have read"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    7
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 7,
+    "encoded_frames": 15054,
+    "copied_frames": 573
+  }
+}
