@@ -1,0 +1,86 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 65.28,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s02_prep.mp4",
+      "start": 65.28,
+      "end": 172.14,
+      "transition": "wipeleft",
+      "cue_phrase": "start with the",
+      "cue_time": 65.28
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s03_prep.mp4",
+      "start": 172.14,
+      "end": 283.73,
+      "transition": "slideleft",
+      "cue_phrase": "now profile the",
+      "cue_time": 172.14
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s04a_prep.mp4",
+      "start": 283.73,
+      "end": 353.83,
+      "transition": "smoothright",
+      "cue_phrase": "staging is the",
+      "cue_time": 283.73
+    },
+    {
+      "id": "s04b",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s04b_prep.mp4",
+      "start": 353.83,
+      "end": 391.99,
+      "transition": "wiperight",
+      "cue_phrase": "and trimmed the",
+      "cue_time": 353.83
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s05_prep.mp4",
+      "start": 391.99,
+      "end": 523.59,
+      "transition": "circleopen",
+      "cue_phrase": "the intermediate layer",
+      "cue_time": 391.99
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s06_prep.mp4",
+      "start": 523.59,
+      "end": 632.21,
+      "transition": "slideup",
+      "cue_phrase": "model is not",
+      "cue_time": 523.59
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/s07_prep.mp4",
+      "start": 632.21,
+      "end": 724.67,
+      "transition": "wipetl",
+      "cue_phrase": "here is the",
+      "cue_time": 632.21
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson39/scenes/prepped/outro_4k.mp4",
+      "start": 724.67,
+      "end": 741.662,
+      "transition": "fadeblack",
+      "cue_phrase": "scope the business",
+      "cue_time": 724.67
+    }
+  ],
+  "audio_duration": 741.662
+}

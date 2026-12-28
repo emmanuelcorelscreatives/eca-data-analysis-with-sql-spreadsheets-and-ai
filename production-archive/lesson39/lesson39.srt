@@ -1,0 +1,435 @@
+1
+00:00:00,000 --> 00:00:05,320
+Welcome back. I'm Emmanuel Corels. A dashboard can look finished and still be wrong,
+
+2
+00:00:05,960 --> 00:00:12,920
+because the export underneath it was never scoped, profiled or tested. Lesson 39 is Capstone Part 1.
+
+3
+00:00:13,420 --> 00:00:20,400
+Scope the business question, profile the raw data and build validated SQL models. Lesson 40
+
+4
+00:00:20,400 --> 00:00:25,980
+will build a dashboard on the maths we validate here. If we skip this part, Part 2 will chat
+
+5
+00:00:25,980 --> 00:00:32,320
+duplicates, mix status spellings and often keys as if they were business results. We will use a
+
+6
+00:00:32,320 --> 00:00:38,800
+fresh Habomatt Plus subscription export on PostgreSQL 19. It is related to the Habomatt retail
+
+7
+00:00:38,800 --> 00:00:46,060
+work, but it is a different raw delivery, plans, customers, subscriptions and invoices with real
+
+8
+00:00:46,060 --> 00:00:55,960
+mess left in the files. The lab files for this lesson are in the lesson 39 lab folder of the
+
+9
+00:00:55,960 --> 00:01:01,800
+end. You will have a scoping document, a profile of the raw problems, cleaned models and a validation
+
+10
+00:01:01,800 --> 00:01:08,860
+report where every test says pass or fail. Start with the question, not with the cleaning. A scoping
+
+11
+00:01:08,860 --> 00:01:14,500
+document is like a walk order before a repair. If the walk order does not say what success means,
+
+12
+00:01:15,320 --> 00:01:19,040
+two careful people can clean the same files and still answer different questions.
+
+13
+00:01:19,860 --> 00:01:26,740
+Open docs slash scoping.md in the lesson 39 lab folder. The business question is this,
+
+14
+00:01:27,480 --> 00:01:33,100
+after the messy Habomatt Plus export is cleaned, which plans and regions produce paid subscription
+
+15
+00:01:33,100 --> 00:01:39,860
+revenue and how many subscriptions are active, paused or cancelled. The stakeholders are finance,
+
+16
+00:01:40,540 --> 00:01:46,680
+who needs paid revenue that reconciles, subscription operations, who needs the status counts and
+
+17
+00:01:46,680 --> 00:01:51,760
+regional managers who need revenue by region, including customers whose region was missing.
+
+18
+00:01:52,760 --> 00:01:57,560
+The decisions are where to focus retention work and whether missing regions and missing invoice
+
+19
+00:01:57,560 --> 00:02:03,340
+amounts are large enough to fix at the source. The metrics are paid revenue, subscription counts
+
+20
+00:02:03,340 --> 00:02:09,720
+by status, paid revenue by plan and by region and the exception counts. Grain matters here.
+
+21
+00:02:10,280 --> 00:02:15,780
+Math subscription is one rope a valid subscription. Math monthly revenue is one rope a invoice
+
+22
+00:02:15,780 --> 00:02:21,280
+month region and plan. If a later dashboard mixes those grains, it would double count.
+
+23
+00:02:21,920 --> 00:02:28,120
+Scope is the four row files, the PostgreSQL 19 models and the validation tests. Non-scope
+
+24
+00:02:28,120 --> 00:02:34,880
+is the dashboard, the executive brief and forecasting. Those belong to lesson 40. The acceptance criteria
+
+25
+00:02:34,880 --> 00:02:41,060
+are concrete. Every validation test prints pass. The subscription mat has one rope a valid subscription
+
+26
+00:02:41,760 --> 00:02:47,420
+and no often customers. Paid revenue in the subscription mat equals paid revenue in the monthly mat
+
+27
+00:02:47,420 --> 00:02:53,660
+and the two exported mat files are the files lesson 40 consumes. Now profile the raw files
+
+28
+00:02:53,660 --> 00:03:00,200
+before changing them. Profiling is the inspection before the repair. If you clean first, you can
+
+29
+00:03:00,200 --> 00:03:05,780
+hide the problem you were supposed to measure. The raw tables store every column as text, so
+
+30
+00:03:05,780 --> 00:03:13,560
+dollar signs, spaces and mixed case survive the load. Run the profile query in SQL slash 01 profile
+
+31
+00:03:13,560 --> 00:03:22,120
+row .sql. The first result compares rows with distinct keys. Raw customers has 8120 rows and
+
+32
+00:03:22,120 --> 00:03:30,520
+8 000 distinct customer IDs. So 120 rows are duplicates. Raw subscriptions has 21 24 distinct
+
+33
+00:03:30,520 --> 00:03:38,340
+subscription IDs. So 80 rows are duplicates. Raw invoices has 48,090 rows and 48 distinct invoice
+
+34
+00:03:38,340 --> 00:03:44,940
+IDs. So 60 rows are duplicates. Raw plans has four rows and no duplicates. The next result
+
+35
+00:03:44,940 --> 00:03:54,220
+leads the issues. Customers have 197 null regions and 152 null emails. 859 customer rows have a
+
+36
+00:03:54,220 --> 00:04:00,480
+region that needs a trim or a case fix. 45 subscriptions point at a customer ID that is not in the customer
+
+37
+00:04:00,480 --> 00:04:08,060
+file. 30 invoices point at a subscription ID that is not in the subscription file. 494 invoices have
+
+38
+00:04:08,150 --> 00:04:14,230
+a null amount and 2067 invoice amounts still contain a dollar sign. Then look at the status
+
+39
+00:04:14,230 --> 00:04:21,430
+values. Active appears as active as active and as active with spaces. Cancelled appears as cancelled,
+
+40
+00:04:22,090 --> 00:04:28,090
+cancelled, spaces and as the spelling cancelled. Pause has the same kind of variance. Payment
+
+41
+00:04:28,090 --> 00:04:37,470
+status has paid, paid with spaces, PAED and failed. Invoice dates run from 2NEZ01 to 2NEZ01
+
+42
+00:04:37,470 --> 00:04:43,150
+to 2NEZ01. That is the mess. None of these rows is safe to chat yet.
+
+43
+00:04:43,730 --> 00:04:50,670
+Staging is the first model layer. Its job is narrow. Make each source table typed, trimmed and unique.
+
+44
+00:04:51,450 --> 00:04:54,370
+Without deciding yet which rows are valid for the business question.
+
+45
+00:04:55,390 --> 00:05:06,210
+Look at CQL slash 02 staging dot cql. For plans, B-trim removes spaces and monthly price is cast to
+
+46
+00:05:06,210 --> 00:05:12,270
+numeric. For customers, customer ID becomes an integer and B-trim cleans the name.
+
+47
+00:05:13,110 --> 00:05:18,210
+The region expression is the important one. If region is null or blank after trimming,
+
+48
+00:05:18,770 --> 00:05:25,450
+the stage region becomes unknown. Otherwise, init cap of B-trim of region turns east with spaces
+
+49
+00:05:26,130 --> 00:05:31,670
+and E-est into east. A missing region is not deleted. It stays visible as unknown,
+
+50
+00:05:31,670 --> 00:05:37,310
+so regional managers can see how much revenue has no region. Email uses NULLIF,
+
+51
+00:05:37,630 --> 00:05:43,590
+so a blank email stays null instead of becoming an empty string. Then distinct on customer ID,
+
+52
+00:05:44,030 --> 00:05:50,750
+ordered by customer ID, keeps one row per customer. That removes the 120 duplicate customer rows.
+
+53
+00:05:51,570 --> 00:05:56,810
+For subscriptions, status is lower-case and trimmed. The spelling cancelled is mapped to cancelled,
+
+54
+00:05:57,370 --> 00:06:02,130
+because both spellings mean the same business state. A blank cancelled date becomes null.
+
+55
+00:06:02,790 --> 00:06:08,310
+Distinct on subscription ID keeps one row per subscription, which removes 80 duplicate rows
+
+56
+00:06:08,310 --> 00:06:15,490
+and leaves 20,045 subscriptions, including the offense. For invoices, replace removes the dollar
+
+57
+00:06:15,490 --> 00:06:21,990
+sign and a blank amount becomes null. Payment status is lower-case and trimmed. Distinct on invoice ID
+
+58
+00:06:21,990 --> 00:06:28,530
+removes 60 duplicate invoices and leaves 48,000 30 invoices. Staging does not drop offense.
+
+59
+00:06:29,290 --> 00:06:34,050
+It only makes the keys and values comparable. The intermediate layer decides which cleaned
+
+60
+00:06:34,050 --> 00:06:42,410
+rows can enter the mat. Look at SQL slash 03 intermediate .sql. In subscription exceptions,
+
+61
+00:06:42,970 --> 00:06:49,070
+keep subscription ID does not match a staged customer and labels them often customer. There
+
+62
+00:06:49,070 --> 00:06:54,510
+are 45 of those. Int Subscriptions valid keeps the subscriptions that do match a customer.
+
+63
+00:06:55,410 --> 00:07:01,390
+There are 12,000. Int invoice exceptions keeps invoices whose subscription is not in the valid
+
+64
+00:07:01,390 --> 00:07:07,810
+subscription set. Labored often subscription and invoices whose amount is null. Labored missing
+
+65
+00:07:07,810 --> 00:07:17,370
+amount. There are 30 often invoices and 494 missing amounts. So 524 invoices valid keeps invoices that
+
+66
+00:07:17,370 --> 00:07:24,750
+match a valid subscription and have an amount. There are 47,506. A missing amount is not turned
+
+67
+00:07:24,750 --> 00:07:30,310
+into zero. Zero would look like a free invoice. Norm means the export did not give us the amount.
+
+68
+00:07:31,010 --> 00:07:36,930
+So the row is set aside and counted. Now the maths in SQL slash 04 maths .sql.
+
+69
+00:07:37,670 --> 00:07:43,610
+Math subscription starts from valid subscriptions, joins the staged customer for region, joins the
+
+70
+00:07:43,610 --> 00:07:49,250
+staged plan for plan name and monthly price and left joins an invoice roll up. The roll up counts
+
+71
+00:07:49,250 --> 00:07:55,670
+invoices, counts paid invoices and sums amount only where payment status is paid. A subscription
+
+72
+00:07:55,670 --> 00:08:01,370
+with no valid invoice still stays with zero invoice counts. The grain is one row per subscription
+
+73
+00:08:02,010 --> 00:08:08,170
+and the mat has 12,000 rows. Mat monthly revenue groups valid invoices by invoice month, region,
+
+74
+00:08:08,170 --> 00:08:15,950
+plan ID and plan name. It stores paid invoices, paid revenue and failed invoices. It has 40 rows.
+
+75
+00:08:16,570 --> 00:08:30,570
+Paid revenue across the subscription mat is 126,750,000, 27 by plan business is 54461509 plus is 22976506 and
+
+76
+00:08:30,570 --> 00:08:42,570
+basic is 1143505 by region east is 56078782 west is 2198790 and unknown is 3050884.
+
+77
+00:08:43,210 --> 00:08:49,410
+A model is not validated because it ran. It is validated when tests compared with rules and
+
+78
+00:08:49,410 --> 00:08:58,650
+with control totals. Look at SQL slash 05 validation .sql. Each test has a name, an expected value,
+
+79
+00:08:58,650 --> 00:09:05,950
+an actual value and a status of pass or fail. Before we run it, pause and predict which control
+
+80
+00:09:05,950 --> 00:09:11,770
+total proves that the 45 often subscriptions were not silently lost. The first test checks
+
+81
+00:09:11,770 --> 00:09:18,030
+uniqueness. The mat subscription ID count minus the distinct subscription ID count must be zero.
+
+82
+00:09:18,930 --> 00:09:28,630
+The next two tests check not null on subscription ID and customer ID. Then,
+
+83
+00:09:28,630 --> 00:09:34,890
+and every mat plan exists in staged plans. Accepted values checks that status is only active,
+
+84
+00:09:35,390 --> 00:09:41,150
+paused or cancelled and that region is only east, north, south, west or unknown.
+
+85
+00:09:41,930 --> 00:09:47,310
+Now the control totals. The subscription control total compares distinct raw subscription IDs
+
+86
+00:09:48,630 --> 00:09:54,310
+12205 with mat subscriptions plus often subscription exceptions is either in the mat
+
+87
+00:09:54,310 --> 00:09:59,630
+or in the exception table. The paid revenue control total compares paid amounts in valid
+
+88
+00:09:59,630 --> 00:10:08,230
+invoices with paid revenue in the subscription mat. Both are 126375027. The last control total
+
+89
+00:10:08,230 --> 00:10:16,750
+compares the subscription mat with the monthly mat. Both are 126375027. All 10 tests print pass.
+
+90
+00:10:16,750 --> 00:10:23,590
+The refresh script writes output slash validation results.txt and it also exports output slash
+
+91
+00:10:23,590 --> 00:10:30,130
+mat subscription dot CSV and output slash mat monthly revenue dot CSV. Those two files are
+
+92
+00:10:30,130 --> 00:10:36,990
+what lesson 40 consumes. Here is the production reality check. In a local lab, we can reload the
+
+93
+00:10:36,990 --> 00:10:44,230
+sim 4 files and get the sim profile. In production, the export can change shape. A new status spelling,
+
+94
+00:10:44,230 --> 00:10:51,390
+a new currency symbol or a customer file that arrives late. Keep the raw tables as text. Keep
+
+95
+00:10:51,390 --> 00:10:56,370
+exceptions instead of deleting unexplained rows and fail the refresh when a validation test fails.
+
+96
+00:10:57,270 --> 00:11:00,890
+Also agree the grain in the scoping document before anyone builds a chart.
+
+97
+00:11:01,630 --> 00:11:08,330
+Run Python 3 verify lesson 39 dot py. It rebuilds the lab, checks PostgreSQL 19,
+
+98
+00:11:09,050 --> 00:11:13,970
+checks the raw counts and the mess we profiled, checks the mat row counts and paid revenue,
+
+99
+00:11:14,550 --> 00:11:19,310
+checks that all 10 validation tests pass and checks that both mat exports exist.
+
+100
+00:11:20,050 --> 00:11:25,890
+It prints all lesson 39 checks passed. The challenge asks you to add two tests. Accepted
+
+101
+00:11:25,890 --> 00:11:31,670
+payments status 0 valid invoices whose payment status is not paid or failed. Invoice exceptions
+
+102
+00:11:31,670 --> 00:11:38,610
+recorded expects 524. The original tests must stay pass. The solution is in the solution folder.
+
+103
+00:11:39,250 --> 00:11:45,170
+Recap the path. Scope the question, the grain and the acceptance criteria. Profile duplicates,
+
+104
+00:11:45,490 --> 00:11:51,490
+nulls, variants, offends and date coverage. Stage the cleaned unique rows. Move invalid
+
+105
+00:11:51,490 --> 00:11:56,810
+relationships and missing amounts into exception tables. Build the subscription mat and the monthly
+
+106
+00:11:56,810 --> 00:12:03,670
+mat. Then prove uniqueness, not null keys, referential integrity, accepted values and control
+
+107
+00:12:03,670 --> 00:12:09,850
+totals. Scope the business question before you clean the export. Profile the raw mess. Stage
+
+108
+00:12:09,850 --> 00:12:15,910
+the cleaned rows, set exceptions aside and validate the mat before anyone builds a dashboard on it.
+
+109
+00:12:16,910 --> 00:12:20,950
+The validated mat from this lesson at a starting point for capstone part 2.

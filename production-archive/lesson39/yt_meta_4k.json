@@ -1,0 +1,15 @@
+{
+  "title": "Data Analysis 2027 \u2014 Lesson 39: Capstone Part 1, Validated SQL Models",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA dashboard built on a messy export repeats the mess. Lesson 39 scopes the HarborMart Plus subscription question, profiles the raw files, and builds validated PostgreSQL 19 models.\n\nIn Lesson 39 of Data Analysis 2027 (Stage 10: Query Performance, Reproducibility & End-to-End Capstone), we cover:\n- A scoping document with the business question, stakeholders, decisions, metrics, grain, scope, non-scope, and acceptance criteria\n- Raw-data profiling for row counts, nulls, duplicates, orphan keys, value variants, and date coverage\n- Staging, intermediate, and mart models with clear cleaning rules\n- Validation tests for uniqueness, not-null keys, referential integrity, accepted values, and control totals\n- Validated mart exports that Lesson 40 uses for the dashboard\n\n#dataanalysis #sql #postgresql #capstone #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "postgresql 19",
+    "capstone",
+    "sql models",
+    "data profiling",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "pinned_comment": "Before you build a dashboard, which raw problem would you check first: duplicates, nulls, or orphan keys? Share the check you trust, or ask your Lesson 39 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

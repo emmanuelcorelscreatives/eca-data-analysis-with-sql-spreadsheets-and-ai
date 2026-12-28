@@ -1,0 +1,10 @@
+{
+  "model": "base.en",
+  "fp16": false,
+  "repetitions": 0,
+  "master_segments": 109,
+  "short_segments": 7,
+  "emmanuel_corels_srt_count": 1,
+  "spelled_trejj_hits": 0,
+  "notes": "Whisper base.en audit of Lesson 39 master and Short transcripts. No repeated segments or triple repeated words. Emmanuel Corels appears once in the master captions."
+}

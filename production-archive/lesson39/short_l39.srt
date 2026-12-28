@@ -1,0 +1,95 @@
+1
+00:00:00,000 --> 00:00:01,520
+A dashboard built on a
+
+2
+00:00:01,520 --> 00:00:02,920
+messy export repeats the
+
+3
+00:00:02,920 --> 00:00:03,120
+mess.
+
+4
+00:00:04,000 --> 00:00:04,880
+Scope the business
+
+5
+00:00:04,880 --> 00:00:05,960
+question before you
+
+6
+00:00:05,960 --> 00:00:06,620
+clean anything.
+
+7
+00:00:07,420 --> 00:00:08,620
+Profile the raw files
+
+8
+00:00:08,620 --> 00:00:09,420
+for duplicates,
+
+9
+00:00:09,780 --> 00:00:11,380
+nulls, orphan keys,
+
+10
+00:00:12,140 --> 00:00:12,720
+and mixed status
+
+11
+00:00:12,720 --> 00:00:13,300
+spellings.
+
+12
+00:00:14,020 --> 00:00:15,220
+Stage the cleaned rows,
+
+13
+00:00:15,900 --> 00:00:16,840
+set exceptions aside,
+
+14
+00:00:17,640 --> 00:00:18,460
+and validate the mart
+
+15
+00:00:18,460 --> 00:00:19,780
+with pass or fail tests.
+
+16
+00:00:20,760 --> 00:00:21,620
+The subscription mart
+
+17
+00:00:21,620 --> 00:00:22,740
+and the monthly mart
+
+18
+00:00:22,740 --> 00:00:23,880
+must agree on paid
+
+19
+00:00:23,880 --> 00:00:24,180
+revenue.
+
+20
+00:00:25,160 --> 00:00:26,200
+If those checks fail,
+
+21
+00:00:26,720 --> 00:00:27,680
+do not chart the result.
+
+22
+00:00:27,680 --> 00:00:29,540
+Only then should Lesson
+
+23
+00:00:29,540 --> 00:00:31,000
+40 build the dashboard
+
+24
+00:00:31,000 --> 00:00:32,400
+on that validated mart.
