@@ -1,0 +1,5 @@
+plan_id,plan_name,monthly_price
+P1,Basic,9.99
+P2,Plus,19.99
+P3,Family,29.99
+P4,Business,49.99

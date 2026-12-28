@@ -60,7 +60,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
 - Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027) (Lessons 37-40)
   - Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing
   - Lesson 38: Reproducible Analyst Handovers, Metric Definition Sheets & Quality Checklists
-- [Lessons 39-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
+  - Lesson 39: Capstone Part 1: Scope the Business Question, Profile Raw Data & Build Validated SQL Models
+- [Lesson 40 (coming as it is built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -8948,9 +8949,467 @@ COPY (
 - **Fresh clone:** reproduce_fresh_clone.sh copies source files and excludes previous outputs. The clone must rebuild the outputs. Matching SHA-256 values prove the rebuild, not a file copy.
 - **Challenge:** add cancelled_orders with SQL SELECT count(*) FROM orders WHERE status = 'cancelled'. On this seed the result is 12000. The result query must include the new metric, and the original six metrics must stay unchanged.
 
-## Lessons 39-40 (coming as they are built)
+## Lesson 39: Capstone Part 1: Scope the Business Question, Profile Raw Data & Build Validated SQL Models
 
-This guide grows with the course. Lessons 39-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Lesson 39 is Capstone Part 1. It scopes a HarborMart Plus subscription question, profiles a messy multi-table export, and builds validated PostgreSQL 19 models in staging, intermediate, and mart layers. Lesson 40 builds the dashboard on the validated marts.
+
+### Commands
+
+```bash
+cd stages/stage-10/lesson-39
+bash scripts/refresh.sh
+psql -d harbormart_l39 -f sql/01_profile_raw.sql
+cat docs/scoping.md
+cat outputs/validation_results.txt
+python3 verify_lesson39.py
+```
+
+Expected on this lab: raw customers **8120** rows and **8000** distinct ids, so **120** duplicate rows; **197** null regions and **152** null emails; **859** region values that need trim or case cleanup. Raw subscriptions **12125** rows and **12045** distinct ids, with **45** orphan customer keys. Raw invoices **48090** rows and **48030** distinct ids, with **2067** dollar-sign amounts, **494** null amounts, and **30** orphan subscription keys. Staging keeps **8000** customers, **12045** subscriptions, and **48030** invoices. The mart keeps **12000** subscriptions and **40** monthly rows. Paid revenue is **1263750.27**. All **10** validation tests print **PASS**. The verifier prints **ALL LESSON 39 CHECKS PASSED**.
+
+### Load raw export (sql/00_load_raw.sql)
+
+```sql
+-- Lesson 39: load the messy HarborMart Plus subscription export as text.
+DROP TABLE IF EXISTS raw_invoices;
+DROP TABLE IF EXISTS raw_subscriptions;
+DROP TABLE IF EXISTS raw_customers;
+DROP TABLE IF EXISTS raw_plans;
+
+CREATE TABLE raw_plans (
+  plan_id text,
+  plan_name text,
+  monthly_price text
+);
+CREATE TABLE raw_customers (
+  customer_id text,
+  customer_name text,
+  region text,
+  signup_date text,
+  email text
+);
+CREATE TABLE raw_subscriptions (
+  subscription_id text,
+  customer_id text,
+  plan_id text,
+  status text,
+  start_date text,
+  cancel_date text
+);
+CREATE TABLE raw_invoices (
+  invoice_id text,
+  subscription_id text,
+  invoice_date text,
+  amount text,
+  payment_status text
+);
+
+\copy raw_plans FROM 'raw/plans.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy raw_customers FROM 'raw/customers.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy raw_subscriptions FROM 'raw/subscriptions.csv' WITH (FORMAT csv, HEADER true, NULL '')
+\copy raw_invoices FROM 'raw/invoices.csv' WITH (FORMAT csv, HEADER true, NULL '')
+```
+
+### Profile raw data (sql/01_profile_raw.sql)
+
+```sql
+-- Lesson 39: profile the raw export before any cleaning.
+\pset footer off
+SELECT 'raw_customers' AS table_name, count(*) AS rows, count(DISTINCT customer_id) AS distinct_keys,
+       count(*) - count(DISTINCT customer_id) AS duplicate_rows
+FROM raw_customers
+UNION ALL
+SELECT 'raw_subscriptions', count(*), count(DISTINCT subscription_id),
+       count(*) - count(DISTINCT subscription_id)
+FROM raw_subscriptions
+UNION ALL
+SELECT 'raw_invoices', count(*), count(DISTINCT invoice_id),
+       count(*) - count(DISTINCT invoice_id)
+FROM raw_invoices
+UNION ALL
+SELECT 'raw_plans', count(*), count(DISTINCT plan_id),
+       count(*) - count(DISTINCT plan_id)
+FROM raw_plans
+ORDER BY 1;
+
+SELECT 'customers_null_region' AS issue, count(*) AS rows FROM raw_customers WHERE region IS NULL
+UNION ALL SELECT 'customers_null_email', count(*) FROM raw_customers WHERE email IS NULL
+UNION ALL SELECT 'customers_region_case_or_space', count(*) FROM raw_customers
+  WHERE region IS NOT NULL AND region <> initcap(btrim(region))
+UNION ALL SELECT 'subscriptions_orphan_customer', count(*) FROM raw_subscriptions s
+  WHERE NOT EXISTS (SELECT 1 FROM raw_customers c WHERE c.customer_id = s.customer_id)
+UNION ALL SELECT 'invoices_orphan_subscription', count(*) FROM raw_invoices i
+  WHERE NOT EXISTS (SELECT 1 FROM raw_subscriptions s WHERE s.subscription_id = i.subscription_id)
+UNION ALL SELECT 'invoices_null_amount', count(*) FROM raw_invoices WHERE amount IS NULL
+UNION ALL SELECT 'invoices_dollar_amount', count(*) FROM raw_invoices WHERE amount LIKE '$%'
+ORDER BY 1;
+
+SELECT coalesce(quote_literal(status), 'NULL') AS status_value, count(*) AS rows
+FROM raw_subscriptions
+GROUP BY status
+ORDER BY rows DESC, status_value;
+
+SELECT coalesce(quote_literal(payment_status), 'NULL') AS payment_status_value, count(*) AS rows
+FROM raw_invoices
+GROUP BY payment_status
+ORDER BY rows DESC, payment_status_value;
+
+SELECT min(invoice_date) AS first_invoice_date, max(invoice_date) AS last_invoice_date,
+       count(DISTINCT left(invoice_date, 7)) AS invoice_months
+FROM raw_invoices;
+```
+
+### Staging models (sql/02_staging.sql)
+
+```sql
+-- Lesson 39: staging models. Clean types, trim text, and keep one row per key.
+DROP TABLE IF EXISTS stg_invoices;
+DROP TABLE IF EXISTS stg_subscriptions;
+DROP TABLE IF EXISTS stg_customers;
+DROP TABLE IF EXISTS stg_plans;
+
+CREATE TABLE stg_plans AS
+WITH cleaned AS (
+  SELECT
+    btrim(plan_id) AS plan_id,
+    btrim(plan_name) AS plan_name,
+    btrim(monthly_price)::numeric(10,2) AS monthly_price
+  FROM raw_plans
+)
+SELECT * FROM cleaned;
+
+CREATE TABLE stg_customers AS
+WITH cleaned AS (
+  SELECT
+    customer_id::integer AS customer_id,
+    btrim(customer_name) AS customer_name,
+    CASE
+      WHEN region IS NULL OR btrim(region) = '' THEN 'Unknown'
+      ELSE initcap(btrim(region))
+    END AS region,
+    signup_date::date AS signup_date,
+    NULLIF(btrim(email), '') AS email
+  FROM raw_customers
+),
+deduped AS (
+  SELECT DISTINCT ON (customer_id) *
+  FROM cleaned
+  ORDER BY customer_id
+)
+SELECT * FROM deduped;
+
+CREATE TABLE stg_subscriptions AS
+WITH cleaned AS (
+  SELECT
+    subscription_id::integer AS subscription_id,
+    customer_id::integer AS customer_id,
+    btrim(plan_id) AS plan_id,
+    CASE lower(btrim(status))
+      WHEN 'canceled' THEN 'cancelled'
+      ELSE lower(btrim(status))
+    END AS status,
+    start_date::date AS start_date,
+    NULLIF(btrim(cancel_date), '')::date AS cancel_date
+  FROM raw_subscriptions
+),
+deduped AS (
+  SELECT DISTINCT ON (subscription_id) *
+  FROM cleaned
+  ORDER BY subscription_id
+)
+SELECT * FROM deduped;
+
+CREATE TABLE stg_invoices AS
+WITH cleaned AS (
+  SELECT
+    invoice_id::integer AS invoice_id,
+    subscription_id::integer AS subscription_id,
+    invoice_date::date AS invoice_date,
+    NULLIF(replace(btrim(amount), '$', ''), '')::numeric(10,2) AS amount,
+    lower(btrim(payment_status)) AS payment_status
+  FROM raw_invoices
+),
+deduped AS (
+  SELECT DISTINCT ON (invoice_id) *
+  FROM cleaned
+  ORDER BY invoice_id
+)
+SELECT * FROM deduped;
+```
+
+### Intermediate models (sql/03_intermediate.sql)
+
+```sql
+-- Lesson 39: intermediate models. Separate valid rows from exceptions.
+DROP TABLE IF EXISTS int_invoice_exceptions;
+DROP TABLE IF EXISTS int_subscription_exceptions;
+DROP TABLE IF EXISTS int_invoices_valid;
+DROP TABLE IF EXISTS int_subscriptions_valid;
+
+CREATE TABLE int_subscription_exceptions AS
+SELECT s.*, 'orphan_customer' AS exception_reason
+FROM stg_subscriptions s
+LEFT JOIN stg_customers c ON c.customer_id = s.customer_id
+WHERE c.customer_id IS NULL;
+
+CREATE TABLE int_subscriptions_valid AS
+SELECT s.*
+FROM stg_subscriptions s
+JOIN stg_customers c ON c.customer_id = s.customer_id;
+
+CREATE TABLE int_invoice_exceptions AS
+SELECT i.*,
+       CASE
+         WHEN s.subscription_id IS NULL THEN 'orphan_subscription'
+         WHEN i.amount IS NULL THEN 'missing_amount'
+         ELSE 'other'
+       END AS exception_reason
+FROM stg_invoices i
+LEFT JOIN int_subscriptions_valid s ON s.subscription_id = i.subscription_id
+WHERE s.subscription_id IS NULL OR i.amount IS NULL;
+
+CREATE TABLE int_invoices_valid AS
+SELECT i.*
+FROM stg_invoices i
+JOIN int_subscriptions_valid s ON s.subscription_id = i.subscription_id
+WHERE i.amount IS NOT NULL;
+```
+
+### Marts (sql/04_marts.sql)
+
+```sql
+-- Lesson 39: marts that Lesson 40 will use for the dashboard.
+DROP TABLE IF EXISTS mart_monthly_revenue;
+DROP TABLE IF EXISTS mart_subscription;
+
+CREATE TABLE mart_subscription AS
+WITH invoice_rollup AS (
+  SELECT
+    subscription_id,
+    count(*) AS invoice_count,
+    count(*) FILTER (WHERE payment_status = 'paid') AS paid_invoice_count,
+    coalesce(sum(amount) FILTER (WHERE payment_status = 'paid'), 0)::numeric(12,2) AS paid_revenue
+  FROM int_invoices_valid
+  GROUP BY subscription_id
+)
+SELECT
+  s.subscription_id,
+  s.customer_id,
+  c.region,
+  s.plan_id,
+  p.plan_name,
+  p.monthly_price,
+  s.status,
+  s.start_date,
+  s.cancel_date,
+  coalesce(r.invoice_count, 0) AS invoice_count,
+  coalesce(r.paid_invoice_count, 0) AS paid_invoice_count,
+  coalesce(r.paid_revenue, 0)::numeric(12,2) AS paid_revenue
+FROM int_subscriptions_valid s
+JOIN stg_customers c ON c.customer_id = s.customer_id
+JOIN stg_plans p ON p.plan_id = s.plan_id
+LEFT JOIN invoice_rollup r ON r.subscription_id = s.subscription_id;
+
+CREATE TABLE mart_monthly_revenue AS
+SELECT
+  date_trunc('month', i.invoice_date)::date AS invoice_month,
+  c.region,
+  s.plan_id,
+  p.plan_name,
+  count(*) FILTER (WHERE i.payment_status = 'paid') AS paid_invoices,
+  coalesce(sum(i.amount) FILTER (WHERE i.payment_status = 'paid'), 0)::numeric(12,2) AS paid_revenue,
+  count(*) FILTER (WHERE i.payment_status = 'failed') AS failed_invoices
+FROM int_invoices_valid i
+JOIN int_subscriptions_valid s ON s.subscription_id = i.subscription_id
+JOIN stg_customers c ON c.customer_id = s.customer_id
+JOIN stg_plans p ON p.plan_id = s.plan_id
+GROUP BY 1, 2, 3, 4;
+```
+
+### Validation tests (sql/05_validation.sql)
+
+```sql
+-- Lesson 39: validation tests. One row per test, with PASS or FAIL.
+\pset footer off
+WITH tests AS (
+  SELECT 1 AS ord, 'unique_mart_subscription_id' AS test_name,
+         '0' AS expected,
+         (count(*) - count(DISTINCT subscription_id))::text AS actual
+  FROM mart_subscription
+  UNION ALL
+  SELECT 2, 'not_null_mart_subscription_id', '0',
+         count(*) FILTER (WHERE subscription_id IS NULL)::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 3, 'not_null_mart_customer_id', '0',
+         count(*) FILTER (WHERE customer_id IS NULL)::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 4, 'referential_mart_customer', '0',
+         count(*)::text
+  FROM mart_subscription m
+  LEFT JOIN stg_customers c ON c.customer_id = m.customer_id
+  WHERE c.customer_id IS NULL
+  UNION ALL
+  SELECT 5, 'referential_mart_plan', '0',
+         count(*)::text
+  FROM mart_subscription m
+  LEFT JOIN stg_plans p ON p.plan_id = m.plan_id
+  WHERE p.plan_id IS NULL
+  UNION ALL
+  SELECT 6, 'accepted_status_values', '0',
+         count(*) FILTER (WHERE status NOT IN ('active', 'paused', 'cancelled'))::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 7, 'accepted_region_values', '0',
+         count(*) FILTER (WHERE region NOT IN ('East', 'North', 'South', 'West', 'Unknown'))::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 8, 'control_total_subscriptions_raw_to_mart',
+         (SELECT count(DISTINCT subscription_id)::text FROM raw_subscriptions),
+         (
+           (SELECT count(*) FROM mart_subscription)
+           + (SELECT count(*) FROM int_subscription_exceptions)
+         )::text
+  UNION ALL
+  SELECT 9, 'control_total_paid_revenue_valid_to_mart',
+         (SELECT coalesce(sum(amount), 0)::numeric(12,2)::text
+          FROM int_invoices_valid WHERE payment_status = 'paid'),
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_subscription)
+  UNION ALL
+  SELECT 10, 'control_total_paid_revenue_mart_to_monthly',
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_subscription),
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_monthly_revenue)
+)
+SELECT test_name, expected, actual,
+       CASE WHEN expected = actual THEN 'PASS' ELSE 'FAIL' END AS status
+FROM tests
+ORDER BY ord;
+```
+
+### Verification script (`scripts/refresh.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 39: rebuild raw tables, staging, intermediate models, marts, and validation outputs.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PAGER=cat
+export PSQL_PAGER=cat
+
+dropdb --if-exists harbormart_l39
+createdb harbormart_l39
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/00_load_raw.sql >/dev/null
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/02_staging.sql >/dev/null
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/03_intermediate.sql >/dev/null
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/04_marts.sql >/dev/null
+
+mkdir -p outputs
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/01_profile_raw.sql > outputs/profile_raw.txt
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -f sql/05_validation.sql > outputs/validation_results.txt
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -c "\copy mart_subscription TO 'outputs/mart_subscription.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -c "\copy mart_monthly_revenue TO 'outputs/mart_monthly_revenue.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -c "\copy int_invoice_exceptions TO 'outputs/invoice_exceptions.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l39 -v ON_ERROR_STOP=1 -c "\copy int_subscription_exceptions TO 'outputs/subscription_exceptions.csv' WITH (FORMAT csv, HEADER true)"
+
+if grep -q FAIL outputs/validation_results.txt; then
+  echo "Lesson 39 validation FAILED"
+  cat outputs/validation_results.txt
+  exit 1
+fi
+echo "Lesson 39 refresh complete."
+echo "mart_subscription rows: $(psql -d harbormart_l39 -Atc 'SELECT count(*) FROM mart_subscription')"
+echo "mart_monthly_revenue rows: $(psql -d harbormart_l39 -Atc 'SELECT count(*) FROM mart_monthly_revenue')"
+echo "paid revenue: $(psql -d harbormart_l39 -Atc 'SELECT round(sum(paid_revenue), 2) FROM mart_subscription')"
+```
+
+### Script (`solution/05_validation.sql`)
+
+```sql
+-- Lesson 39: validation tests. One row per test, with PASS or FAIL.
+\pset footer off
+WITH tests AS (
+  SELECT 1 AS ord, 'unique_mart_subscription_id' AS test_name,
+         '0' AS expected,
+         (count(*) - count(DISTINCT subscription_id))::text AS actual
+  FROM mart_subscription
+  UNION ALL
+  SELECT 2, 'not_null_mart_subscription_id', '0',
+         count(*) FILTER (WHERE subscription_id IS NULL)::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 3, 'not_null_mart_customer_id', '0',
+         count(*) FILTER (WHERE customer_id IS NULL)::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 4, 'referential_mart_customer', '0',
+         count(*)::text
+  FROM mart_subscription m
+  LEFT JOIN stg_customers c ON c.customer_id = m.customer_id
+  WHERE c.customer_id IS NULL
+  UNION ALL
+  SELECT 5, 'referential_mart_plan', '0',
+         count(*)::text
+  FROM mart_subscription m
+  LEFT JOIN stg_plans p ON p.plan_id = m.plan_id
+  WHERE p.plan_id IS NULL
+  UNION ALL
+  SELECT 6, 'accepted_status_values', '0',
+         count(*) FILTER (WHERE status NOT IN ('active', 'paused', 'cancelled'))::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 7, 'accepted_region_values', '0',
+         count(*) FILTER (WHERE region NOT IN ('East', 'North', 'South', 'West', 'Unknown'))::text
+  FROM mart_subscription
+  UNION ALL
+  SELECT 8, 'control_total_subscriptions_raw_to_mart',
+         (SELECT count(DISTINCT subscription_id)::text FROM raw_subscriptions),
+         (
+           (SELECT count(*) FROM mart_subscription)
+           + (SELECT count(*) FROM int_subscription_exceptions)
+         )::text
+  UNION ALL
+  SELECT 9, 'control_total_paid_revenue_valid_to_mart',
+         (SELECT coalesce(sum(amount), 0)::numeric(12,2)::text
+          FROM int_invoices_valid WHERE payment_status = 'paid'),
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_subscription)
+  UNION ALL
+  SELECT 10, 'accepted_payment_status', '0',
+         count(*) FILTER (WHERE payment_status NOT IN ('paid', 'failed'))::text
+  FROM int_invoices_valid
+  UNION ALL
+  SELECT 11, 'invoice_exceptions_recorded', '524',
+         count(*)::text
+  FROM int_invoice_exceptions
+  UNION ALL
+  SELECT 12, 'control_total_paid_revenue_mart_to_monthly',
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_subscription),
+         (SELECT coalesce(sum(paid_revenue), 0)::numeric(12,2)::text FROM mart_monthly_revenue)
+)
+SELECT test_name, expected, actual,
+       CASE WHEN expected = actual THEN 'PASS' ELSE 'FAIL' END AS status
+FROM tests
+ORDER BY ord;
+```
+
+### How it works, line by line
+
+- **Scoping doc:** docs/scoping.md writes the business question before any cleaning. The question is which plans and regions produce paid subscription revenue, and how many subscriptions are active, paused, or cancelled. Stakeholders are Finance, subscription operations, and regional managers.
+- **Grain:** mart_subscription is one row per valid subscription. mart_monthly_revenue is one row per invoice month, region, and plan. A dashboard that mixes those grains will double count.
+- **Raw text columns:** every raw column is text, so dollar signs, spaces, and mixed case survive the load. Cleaning happens in staging, not while loading.
+- **Duplicates:** count(*) minus count(DISTINCT key) is the duplicate-row count. Customers have 120 duplicate rows, subscriptions 80, and invoices 60.
+- **DISTINCT ON:** staging orders by the key and keeps the first row. That removes exact duplicate exports without changing the surviving values.
+- **Region:** initcap(btrim(region)) turns ' east ' and 'EAST' into East. A null or blank region becomes Unknown, so the customer stays in the mart and the missing region stays visible.
+- **Status:** lower(btrim(status)) collapses ACTIVE, Active, and padded values. canceled is mapped to cancelled, because both spellings mean the same business state.
+- **Amount:** replace removes a leading dollar sign, and a blank amount becomes NULL. Those missing amounts are exceptions, not zeros. Treating them as zero would understate nothing and hide the missing export.
+- **Orphans:** a subscription whose customer is missing, and an invoice whose subscription is missing, cannot join to the mart. They are written to exception tables so the dropped rows can be counted.
+- **Control total:** distinct raw subscription ids are 12045. The mart has 12000 valid subscriptions, and the exception table has 45 orphan subscriptions. 12000 + 45 = 12045, so no subscription disappeared without a reason.
+- **Paid revenue:** only payment_status = 'paid' is summed. Failed invoices stay in the invoice count but not in paid revenue. Both marts total 1263750.27.
+- **Part 2 outputs:** outputs/mart_subscription.csv and outputs/mart_monthly_revenue.csv are the validated files Lesson 40 consumes.
+- **Challenge:** add accepted_payment_status, expecting 0 invalid payment statuses, and invoice_exceptions_recorded, expecting 524. The original tests must stay PASS.
+
+## Lesson 40 (coming as it is built)
+
+This guide grows with the course. Lesson 40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 

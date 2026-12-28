@@ -1,0 +1,41 @@
+    table_name     | rows  | distinct_keys | duplicate_rows 
+-------------------+-------+---------------+----------------
+ raw_customers     |  8120 |          8000 |            120
+ raw_invoices      | 48090 |         48030 |             60
+ raw_plans         |     4 |             4 |              0
+ raw_subscriptions | 12125 |         12045 |             80
+
+             issue              | rows 
+--------------------------------+------
+ customers_null_email           |  152
+ customers_null_region          |  197
+ customers_region_case_or_space |  859
+ invoices_dollar_amount         | 2067
+ invoices_null_amount           |  494
+ invoices_orphan_subscription   |   30
+ subscriptions_orphan_customer  |   45
+
+ status_value  | rows 
+---------------+------
+ 'active'      | 7688
+ ' ACTIVE '    | 1380
+ 'paused'      |  957
+ 'cancelled'   |  870
+ 'Active'      |  641
+ ' PAUSED '    |  173
+ ' CANCELLED ' |  172
+ 'canceled'    |   94
+ 'Paused'      |   78
+ 'Cancelled'   |   72
+
+ payment_status_value | rows  
+----------------------+-------
+ 'paid'               | 44233
+ 'failed'             |  1549
+ ' Paid '             |  1257
+ 'PAID'               |  1051
+
+ first_invoice_date | last_invoice_date | invoice_months 
+--------------------+-------------------+----------------
+ 2027-01-01         | 2027-05-27        |              5
+
