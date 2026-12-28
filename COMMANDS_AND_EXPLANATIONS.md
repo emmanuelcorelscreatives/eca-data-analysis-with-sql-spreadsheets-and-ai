@@ -61,7 +61,7 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing
   - Lesson 38: Reproducible Analyst Handovers, Metric Definition Sheets & Quality Checklists
   - Lesson 39: Capstone Part 1: Scope the Business Question, Profile Raw Data & Build Validated SQL Models
-- [Lesson 40 (coming as it is built)](#lessons-34-40-coming-as-they-are-built)
+  - Lesson 40: Capstone Part 2: Build the Refreshable Dashboard, Audit AI Contributions & Present the Executive Brief
 
 ## Environment Setup
 
@@ -9407,12 +9407,267 @@ ORDER BY ord;
 - **Part 2 outputs:** outputs/mart_subscription.csv and outputs/mart_monthly_revenue.csv are the validated files Lesson 40 consumes.
 - **Challenge:** add accepted_payment_status, expecting 0 invalid payment statuses, and invoice_exceptions_recorded, expecting 524. The original tests must stay PASS.
 
-## Lesson 40 (coming as it is built)
+## Lesson 40: Capstone Part 2: Build the Refreshable Dashboard, Audit AI Contributions & Present the Executive Brief
 
-This guide grows with the course. Lesson 40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Lesson 40 is Capstone Part 2 and the course finale. It builds a refreshable dashboard on the validated Lesson 39 marts, records an audit log of AI contributions, and presents an executive brief whose findings match the validated numbers.
 
-To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
+### Commands
 
 ```bash
-python3 /workspace/data-analysis-2027/guide/build_guide.py
+cd stages/stage-10/lesson-40
+bash scripts/refresh.sh
+psql -d harbormart_l40 -c "SELECT * FROM v_dashboard_kpi;"
+psql -d harbormart_l40 -c "SELECT round(sum(s.paid_revenue),2) AS joined_paid_revenue FROM mart_subscription s JOIN mart_monthly_revenue m ON m.plan_id = s.plan_id;"
+cat outputs/dashboard_checks.txt
+python3 verify_lesson40.py
 ```
+
+Expected on this lab: **12000** valid subscriptions, **9600** active, **1200** paused, and **1200** cancelled. Paid revenue is **1263750.27** in both marts. Business is **574535.07**, Family **344615.09**, Plus **229765.06**, and Basic **114835.05**. East is **560787.82** and Unknown is **30508.84**. The wrong-grain join on plan_id sums to **12637502.70**. All **8** dashboard checks print **PASS**. The verifier prints **Lesson 40 verification PASSED**.
+
+### Load the validated marts (sql/00_load_marts.sql)
+
+```sql
+-- Lesson 40: load the validated Lesson 39 marts. Do not reload the raw export.
+DROP VIEW IF EXISTS v_dashboard_monthly CASCADE;
+DROP VIEW IF EXISTS v_dashboard_status CASCADE;
+DROP VIEW IF EXISTS v_dashboard_region CASCADE;
+DROP VIEW IF EXISTS v_dashboard_plan CASCADE;
+DROP VIEW IF EXISTS v_dashboard_kpi CASCADE;
+DROP TABLE IF EXISTS mart_monthly_revenue;
+DROP TABLE IF EXISTS mart_subscription;
+DROP TABLE IF EXISTS l39_subscription_exceptions;
+DROP TABLE IF EXISTS l39_invoice_exceptions;
+
+CREATE TABLE mart_subscription (
+  subscription_id integer,
+  customer_id integer,
+  region text,
+  plan_id text,
+  plan_name text,
+  monthly_price numeric(12,2),
+  status text,
+  start_date date,
+  cancel_date date,
+  invoice_count integer,
+  paid_invoice_count integer,
+  paid_revenue numeric(12,2)
+);
+
+CREATE TABLE mart_monthly_revenue (
+  invoice_month date,
+  region text,
+  plan_id text,
+  plan_name text,
+  paid_invoices integer,
+  paid_revenue numeric(12,2),
+  failed_invoices integer
+);
+
+CREATE TABLE l39_subscription_exceptions (
+  subscription_id integer,
+  customer_id integer,
+  plan_id text,
+  status text,
+  start_date date,
+  cancel_date date,
+  exception_reason text
+);
+
+CREATE TABLE l39_invoice_exceptions (
+  invoice_id integer,
+  subscription_id integer,
+  invoice_date date,
+  amount numeric(12,2),
+  payment_status text,
+  exception_reason text
+);
+
+\copy mart_subscription FROM 'inputs/mart_subscription.csv' WITH (FORMAT csv, HEADER true)
+\copy mart_monthly_revenue FROM 'inputs/mart_monthly_revenue.csv' WITH (FORMAT csv, HEADER true)
+\copy l39_subscription_exceptions FROM 'inputs/subscription_exceptions.csv' WITH (FORMAT csv, HEADER true)
+\copy l39_invoice_exceptions FROM 'inputs/invoice_exceptions.csv' WITH (FORMAT csv, HEADER true)
+```
+
+### Dashboard views (sql/01_dashboard_views.sql)
+
+```sql
+-- Lesson 40: dashboard views on the validated marts.
+-- Each view keeps one grain, so a chart cannot double count.
+
+CREATE VIEW v_dashboard_kpi AS
+SELECT
+  (SELECT count(*) FROM mart_subscription) AS valid_subscriptions,
+  (SELECT count(*) FILTER (WHERE status = 'active') FROM mart_subscription) AS active_subscriptions,
+  (SELECT count(*) FILTER (WHERE status = 'paused') FROM mart_subscription) AS paused_subscriptions,
+  (SELECT count(*) FILTER (WHERE status = 'cancelled') FROM mart_subscription) AS cancelled_subscriptions,
+  (SELECT round(sum(paid_revenue), 2) FROM mart_subscription) AS paid_revenue,
+  (SELECT round(sum(paid_revenue), 2) FROM mart_monthly_revenue) AS monthly_paid_revenue,
+  (SELECT count(*) FROM l39_subscription_exceptions) AS subscription_exceptions,
+  (SELECT count(*) FROM l39_invoice_exceptions) AS invoice_exceptions;
+
+CREATE VIEW v_dashboard_plan AS
+SELECT
+  plan_name,
+  count(*) AS subscriptions,
+  round(sum(paid_revenue), 2) AS paid_revenue,
+  round(100.0 * sum(paid_revenue) / sum(sum(paid_revenue)) OVER (), 1) AS revenue_share_pct
+FROM mart_subscription
+GROUP BY plan_name;
+
+CREATE VIEW v_dashboard_region AS
+SELECT
+  region,
+  count(*) AS subscriptions,
+  round(sum(paid_revenue), 2) AS paid_revenue,
+  round(100.0 * sum(paid_revenue) / sum(sum(paid_revenue)) OVER (), 1) AS revenue_share_pct
+FROM mart_subscription
+GROUP BY region;
+
+CREATE VIEW v_dashboard_status AS
+SELECT
+  status,
+  count(*) AS subscriptions,
+  round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS subscription_share_pct
+FROM mart_subscription
+GROUP BY status;
+
+CREATE VIEW v_dashboard_monthly AS
+SELECT
+  invoice_month,
+  sum(paid_invoices) AS paid_invoices,
+  sum(failed_invoices) AS failed_invoices,
+  round(sum(paid_revenue), 2) AS paid_revenue
+FROM mart_monthly_revenue
+GROUP BY invoice_month;
+```
+
+### Dashboard checks (sql/02_dashboard_checks.sql)
+
+```sql
+-- Lesson 40: dashboard checks. Every row must print PASS before the brief is trusted.
+WITH kpi AS (
+  SELECT * FROM v_dashboard_kpi
+),
+plan_total AS (
+  SELECT round(sum(paid_revenue), 2) AS paid_revenue FROM v_dashboard_plan
+),
+region_total AS (
+  SELECT round(sum(paid_revenue), 2) AS paid_revenue FROM v_dashboard_region
+),
+month_total AS (
+  SELECT round(sum(paid_revenue), 2) AS paid_revenue FROM v_dashboard_monthly
+),
+status_total AS (
+  SELECT sum(subscriptions) AS subscriptions FROM v_dashboard_status
+)
+SELECT 'kpi_matches_subscription_mart' AS check_name,
+       (SELECT round(sum(paid_revenue), 2) FROM mart_subscription)::text AS expected,
+       kpi.paid_revenue::text AS actual,
+       CASE WHEN kpi.paid_revenue = (SELECT round(sum(paid_revenue), 2) FROM mart_subscription) THEN 'PASS' ELSE 'FAIL' END AS status
+FROM kpi
+UNION ALL
+SELECT 'subscription_mart_matches_monthly_mart',
+       kpi.paid_revenue::text,
+       kpi.monthly_paid_revenue::text,
+       CASE WHEN kpi.paid_revenue = kpi.monthly_paid_revenue THEN 'PASS' ELSE 'FAIL' END
+FROM kpi
+UNION ALL
+SELECT 'plan_view_reconciles_to_kpi',
+       kpi.paid_revenue::text,
+       plan_total.paid_revenue::text,
+       CASE WHEN kpi.paid_revenue = plan_total.paid_revenue THEN 'PASS' ELSE 'FAIL' END
+FROM kpi, plan_total
+UNION ALL
+SELECT 'region_view_reconciles_to_kpi',
+       kpi.paid_revenue::text,
+       region_total.paid_revenue::text,
+       CASE WHEN kpi.paid_revenue = region_total.paid_revenue THEN 'PASS' ELSE 'FAIL' END
+FROM kpi, region_total
+UNION ALL
+SELECT 'monthly_view_reconciles_to_kpi',
+       kpi.paid_revenue::text,
+       month_total.paid_revenue::text,
+       CASE WHEN kpi.paid_revenue = month_total.paid_revenue THEN 'PASS' ELSE 'FAIL' END
+FROM kpi, month_total
+UNION ALL
+SELECT 'status_view_counts_every_subscription',
+       kpi.valid_subscriptions::text,
+       status_total.subscriptions::text,
+       CASE WHEN kpi.valid_subscriptions = status_total.subscriptions THEN 'PASS' ELSE 'FAIL' END
+FROM kpi, status_total
+UNION ALL
+SELECT 'plan_view_one_row_per_plan',
+       (SELECT count(DISTINCT plan_name) FROM mart_subscription)::text,
+       (SELECT count(*) FROM v_dashboard_plan)::text,
+       CASE WHEN (SELECT count(*) FROM v_dashboard_plan) = (SELECT count(DISTINCT plan_name) FROM mart_subscription) THEN 'PASS' ELSE 'FAIL' END
+UNION ALL
+SELECT 'monthly_view_one_row_per_month',
+       (SELECT count(DISTINCT invoice_month) FROM mart_monthly_revenue)::text,
+       (SELECT count(*) FROM v_dashboard_monthly)::text,
+       CASE WHEN (SELECT count(*) FROM v_dashboard_monthly) = (SELECT count(DISTINCT invoice_month) FROM mart_monthly_revenue) THEN 'PASS' ELSE 'FAIL' END
+ORDER BY 1;
+```
+
+### Verification script (`scripts/refresh.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 40: reload the validated Lesson 39 marts, rebuild dashboard views,
+# export the view CSVs, rebuild the spreadsheet, and run dashboard checks.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PAGER=cat
+export PSQL_PAGER=cat
+
+dropdb --if-exists harbormart_l40
+createdb harbormart_l40
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -f sql/00_load_marts.sql >/dev/null
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -f sql/01_dashboard_views.sql >/dev/null
+
+mkdir -p outputs dashboard
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -c "\copy (SELECT * FROM v_dashboard_kpi) TO 'outputs/dashboard_kpi.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -c "\copy (SELECT * FROM v_dashboard_plan ORDER BY paid_revenue DESC) TO 'outputs/dashboard_plan.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -c "\copy (SELECT * FROM v_dashboard_region ORDER BY paid_revenue DESC) TO 'outputs/dashboard_region.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -c "\copy (SELECT * FROM v_dashboard_status ORDER BY subscriptions DESC) TO 'outputs/dashboard_status.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -c "\copy (SELECT * FROM v_dashboard_monthly ORDER BY invoice_month) TO 'outputs/dashboard_monthly.csv' WITH (FORMAT csv, HEADER true)"
+psql -d harbormart_l40 -v ON_ERROR_STOP=1 -f sql/02_dashboard_checks.sql > outputs/dashboard_checks.txt
+
+python3 scripts/build_dashboard.py
+
+if grep -q FAIL outputs/dashboard_checks.txt; then
+  echo "Lesson 40 dashboard checks FAILED"
+  cat outputs/dashboard_checks.txt
+  exit 1
+fi
+echo "Lesson 40 refresh complete."
+echo "paid revenue: $(psql -d harbormart_l40 -Atc 'SELECT paid_revenue FROM v_dashboard_kpi')"
+echo "valid subscriptions: $(psql -d harbormart_l40 -Atc 'SELECT valid_subscriptions FROM v_dashboard_kpi')"
+```
+
+### Script (`solution/failed_invoices_check.sql`)
+
+```sql
+-- Lesson 40 challenge solution: failed invoices preserved from the monthly mart to the dashboard view.
+SELECT
+  'failed_invoices_preserved' AS check_name,
+  (SELECT sum(failed_invoices) FROM mart_monthly_revenue)::text AS expected,
+  (SELECT sum(failed_invoices) FROM v_dashboard_monthly)::text AS actual,
+  CASE
+    WHEN (SELECT sum(failed_invoices) FROM mart_monthly_revenue)
+       = (SELECT sum(failed_invoices) FROM v_dashboard_monthly)
+    THEN 'PASS' ELSE 'FAIL'
+  END AS status;
+```
+
+### How it works, line by line
+
+- **Inputs:** inputs/ holds copies of the Lesson 39 validated marts, exception tables, and validation results. The refresh loads those files. It does not reload or reclean the raw export.
+- **One grain per view:** v_dashboard_plan groups mart_subscription by plan_name. v_dashboard_region groups the same mart by region. v_dashboard_monthly groups mart_monthly_revenue by invoice_month. None of the views joins the two marts.
+- **KPI view:** filtered counts give active, paused, and cancelled. Paid revenue is read from both marts so the dashboard can compare them. Exception counts stay visible: 45 subscription exceptions and 524 invoice exceptions.
+- **Share:** the window sum(sum(paid_revenue)) OVER () is the total across groups, so each row's share is its paid revenue divided by that total.
+- **Wrong-grain join:** joining mart_subscription to mart_monthly_revenue on plan_id repeats each subscription once for each monthly row of that plan. Each plan has 10 monthly rows, so the sum becomes 12637502.70, ten times 1263750.27. The query succeeds and the number is still wrong.
+- **Refresh:** scripts/refresh.sh recreates harbormart_l40, loads the marts, creates the views, exports the CSVs, runs the checks, and calls scripts/build_dashboard.py. The script exits if any check prints FAIL.
+- **Workbook:** dashboard/harbormart_plus_dashboard.xlsx has KPI, By plan, By region, By status, and Monthly sheets, built from the exported CSVs. Unknown stays on the region sheet so the regions still sum to 1263750.27.
+- **AI audit:** audit/ai_contribution_audit.csv stores the prompt, the AI output, the human verification, the human change, the verified result, and the status. Five drafts were corrected against SQL. The headline draft was accepted after the plan and region views were checked.
+- **Executive brief:** docs/executive_brief.md ties each finding to a validated number. April and May paid revenue are lower because the raw invoice export has fewer invoices in those months, 8040 and 4005, against 12015 in each of January, February, and March. The brief does not treat that drop as proven churn.
+- **Challenge:** add failed_invoices_preserved, comparing sum(failed_invoices) in v_dashboard_monthly with mart_monthly_revenue. Both are 1533, so the solution prints PASS.

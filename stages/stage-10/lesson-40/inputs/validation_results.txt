@@ -1,0 +1,13 @@
+                 test_name                  |  expected  |   actual   | status 
+--------------------------------------------+------------+------------+--------
+ unique_mart_subscription_id                | 0          | 0          | PASS
+ not_null_mart_subscription_id              | 0          | 0          | PASS
+ not_null_mart_customer_id                  | 0          | 0          | PASS
+ referential_mart_customer                  | 0          | 0          | PASS
+ referential_mart_plan                      | 0          | 0          | PASS
+ accepted_status_values                     | 0          | 0          | PASS
+ accepted_region_values                     | 0          | 0          | PASS
+ control_total_subscriptions_raw_to_mart    | 12045      | 12045      | PASS
+ control_total_paid_revenue_valid_to_mart   | 1263750.27 | 1263750.27 | PASS
+ control_total_paid_revenue_mart_to_monthly | 1263750.27 | 1263750.27 | PASS
+

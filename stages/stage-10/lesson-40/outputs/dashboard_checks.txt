@@ -1,0 +1,12 @@
+               check_name               |  expected  |   actual   | status 
+----------------------------------------+------------+------------+--------
+ kpi_matches_subscription_mart          | 1263750.27 | 1263750.27 | PASS
+ monthly_view_one_row_per_month         | 5          | 5          | PASS
+ monthly_view_reconciles_to_kpi         | 1263750.27 | 1263750.27 | PASS
+ plan_view_one_row_per_plan             | 4          | 4          | PASS
+ plan_view_reconciles_to_kpi            | 1263750.27 | 1263750.27 | PASS
+ region_view_reconciles_to_kpi          | 1263750.27 | 1263750.27 | PASS
+ status_view_counts_every_subscription  | 12000      | 12000      | PASS
+ subscription_mart_matches_monthly_mart | 1263750.27 | 1263750.27 | PASS
+(8 rows)
+
