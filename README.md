@@ -1,4 +1,4 @@
-# Data Analysis with SQL, Spreadsheets and AI
+# Data Analysis 2027: SQL, Spreadsheets & AI
 
 > **Start here:** [Commands, Code & Line-by-Line Explanation Guide](COMMANDS_AND_EXPLANATIONS.md) ([PDF version](COMMANDS_AND_EXPLANATIONS.pdf)). Copy and paste every command, SQL query and spreadsheet formula from the course, with a line-by-line explanation of how each one works.
 
@@ -12,7 +12,7 @@ A beginner-to-intermediate practical course following a fictional retailer from 
 
 Data Analysis 2027: SQL, Spreadsheets & AI, taught by Emmanuel Corels.
 
-Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson 10 purge milestone. The rebuilt lessons are indexed here as they are completed.
+All 10 stages (40 hands-on labs) of the 2027 curriculum are indexed below. Legacy folders (`lessons/`, `practice/`, `runs/`) remain intact for reference.
 
 ### Stage 1: Analyst Mindset, Grain & Modern Workspace
 
@@ -41,8 +41,49 @@ Legacy folders (`lessons/`, `practice/`, `runs/`) stay in place until the Lesson
 - [Stage 4, Lesson 14: SQL NULL & Three-Valued Logic (The #1 Source of Missing Rows)](stages/stage-04/lesson-14/README.md) — HarborMart PostgreSQL 19 NULL audit (246 orders, 9 NULL regions = $796.73), three-valued logic traps (= NULL, != 'West', NOT IN with NULL) vs. IS NULL, IS DISTINCT FROM, NOT EXISTS, and NULLS LAST, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 14 cheat sheet](stages/stage-04/lesson-14/Lesson_14_Cheat_Sheet.pdf)
 - [Stage 4, Lesson 15: Business Categories with CASE, Safe Division (NULLIF/COALESCE) & Casting](stages/stage-04/lesson-15/README.md) — HarborMart PostgreSQL 19 CASE order tiers (249 orders, $45,095.24), division-by-zero crash vs. NULLIF + COALESCE safe margin, integer division trap vs. ::NUMERIC casting, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 15 cheat sheet](stages/stage-04/lesson-15/Lesson_15_Cheat_Sheet.pdf)
 - [Stage 4, Lesson 16: Text Cleaning, Timestamps & Reporting Period Buckets (DATE_TRUNC, EXTRACT)](stages/stage-04/lesson-16/README.md) — HarborMart PostgreSQL 19 dirty text cleanup with TRIM + INITCAP (19 raw region labels collapse to 6), mixed date parsing, DATE_TRUNC month buckets and EXTRACT quarter/weekday splits that reconcile to $45,095.24, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 16 cheat sheet](stages/stage-04/lesson-16/Lesson_16_Cheat_Sheet.pdf)
+
+### Stage 5: SQL Aggregation, Joins & Preventing Metric Inflation
+
 - [Stage 5, Lesson 17: GROUP BY, Output Grain, WHERE vs HAVING & FILTER](stages/stage-05/lesson-17/README.md) — HarborMart PostgreSQL 19 GROUP BY output grain (249 orders collapse to 6 region rows, region and channel produce 19 rows), WHERE versus HAVING, FILTER paid and zero-dollar counts, DuckDB 2.0.1 LTS parity ($0.00 variance), mini-challenge, and [Lesson 17 cheat sheet](stages/stage-05/lesson-17/Lesson_17_Cheat_Sheet.pdf)
 - [Stage 5, Lesson 18: Business Ratios, Return Rates & Weighted Averages (Fixing Bad Denominators)](stages/stage-05/lesson-18/README.md) — HarborMart PostgreSQL 19 ratio of sums vs. average of ratios (55.74% weighted Gross Margin vs. wrong 44.38% AVG of order margins and 52.94% AVG of region margins; $105.61 weighted ASP vs. $88.51), integer division fix with 100.0 *, all-order (8.43%) vs. paid-order (8.54%) return rates with NULLIF guarding zero-paid Direct, DuckDB 2.0.1 LTS parity (0.00% variance), category mini-challenge, and [Lesson 18 cheat sheet](stages/stage-05/lesson-18/Lesson_18_Cheat_Sheet.pdf)
+
+- [Stage 5, Lesson 19: INNER JOIN, LEFT JOIN & Catching One-to-Many / Many-to-Many Fan-Out Traps](stages/stage-05/lesson-19/README.md) — [Lesson 19 cheat sheet](stages/stage-05/lesson-19/Lesson_19_Cheat_Sheet.pdf)
+- [Stage 5, Lesson 20: Pre-Aggregating Before Joining & Reconciling Revenue Control Totals](stages/stage-05/lesson-20/README.md) — [Lesson 20 cheat sheet](stages/stage-05/lesson-20/Lesson_20_Cheat_Sheet.pdf)
+
+### Stage 6: Readable SQL, CTEs, Window Functions & Project 2
+
+- [Stage 6, Lesson 21: Common Table Expressions (CTEs), EXISTS, UNION ALL & Reusable Views](stages/stage-06/lesson-21/README.md) — [Lesson 21 cheat sheet](stages/stage-06/lesson-21/Lesson_21_Cheat_Sheet.pdf)
+- [Stage 6, Lesson 22: Window Functions Foundations (OVER, ROW_NUMBER, RANK, DENSE_RANK)](stages/stage-06/lesson-22/README.md) — [Lesson 22 cheat sheet](stages/stage-06/lesson-22/Lesson_22_Cheat_Sheet.pdf)
+- [Stage 6, Lesson 23: Running Totals, Explicit Frames, LAG/LEAD & Period-over-Period Growth](stages/stage-06/lesson-23/README.md) — [Lesson 23 cheat sheet](stages/stage-06/lesson-23/Lesson_23_Cheat_Sheet.pdf)
+- [Stage 6, Lesson 24 (Project 2): Deliver a Validated SQL Executive Analysis Pack](stages/stage-06/lesson-24/README.md) — [Lesson 24 cheat sheet](stages/stage-06/lesson-24/Lesson_24_Cheat_Sheet.pdf)
+
+### Stage 7: DuckDB 2.0 LTS & Exploratory Analytical Judgment
+
+- [Stage 7, Lesson 25: Querying Large CSV, JSON & Parquet Files Directly with DuckDB 2.0 LTS](stages/stage-07/lesson-25/README.md) — [Lesson 25 cheat sheet](stages/stage-07/lesson-25/Lesson_25_Cheat_Sheet.pdf)
+- [Stage 7, Lesson 26: Bridging DuckDB & PostgreSQL 19 (Zero-ETL Local Exploration & COPY Pipelines)](stages/stage-07/lesson-26/README.md) — [Lesson 26 cheat sheet](stages/stage-07/lesson-26/Lesson_26_Cheat_Sheet.pdf)
+- [Stage 7, Lesson 27: Distributions, Mean vs Median, Segmentation & Simpson's Paradox](stages/stage-07/lesson-27/README.md) — [Lesson 27 cheat sheet](stages/stage-07/lesson-27/Lesson_27_Cheat_Sheet.pdf)
+- [Stage 7, Lesson 28: Fair Period Comparisons, Correlation vs Causation & Communicating Uncertainty](stages/stage-07/lesson-28/README.md) — [Lesson 28 cheat sheet](stages/stage-07/lesson-28/Lesson_28_Cheat_Sheet.pdf)
+
+### Stage 8: Checked AI-Assisted Analysis
+
+- [Stage 8, Lesson 29: Schema-Aware Prompting & Privacy-First Local AI Workflows](stages/stage-08/lesson-29/README.md) — [Lesson 29 cheat sheet](stages/stage-08/lesson-29/Lesson_29_Cheat_Sheet.pdf)
+- [Stage 8, Lesson 30: Generating & Auditing Spreadsheet Formulas, Power Query & =PY() Snippets](stages/stage-08/lesson-30/README.md) — [Lesson 30 cheat sheet](stages/stage-08/lesson-30/Lesson_30_Cheat_Sheet.pdf)
+- [Stage 8, Lesson 31: Generating, Reviewing & Debugging PostgreSQL/DuckDB SQL with Minimal Examples](stages/stage-08/lesson-31/README.md) — [Lesson 31 cheat sheet](stages/stage-08/lesson-31/Lesson_31_Cheat_Sheet.pdf)
+- [Stage 8, Lesson 32: Catching AI Hallucinations: Golden Tests, Fabricated Columns & Narrative Audits](stages/stage-08/lesson-32/README.md) — [Lesson 32 cheat sheet](stages/stage-08/lesson-32/Lesson_32_Cheat_Sheet.pdf)
+
+### Stage 9: Repeatable Pipelines, Dashboards & Project 3
+
+- [Stage 9, Lesson 33: Clean SQL Exports & Refreshable Workbooks](stages/stage-09/lesson-33/README.md) — [Lesson 33 cheat sheet](stages/stage-09/lesson-33/Lesson_33_Cheat_Sheet.pdf)
+- [Stage 9, Lesson 34: Automated Control Totals, Exception Tables & Month-2 Data Refresh Stress Test](stages/stage-09/lesson-34/README.md) — [Lesson 34 cheat sheet](stages/stage-09/lesson-34/Lesson_34_Cheat_Sheet.pdf)
+- [Stage 9, Lesson 35: Designing Focused Executive Dashboards & Evidence-Backed Business Memos](stages/stage-09/lesson-35/README.md) — [Lesson 35 cheat sheet](stages/stage-09/lesson-35/Lesson_35_Cheat_Sheet.pdf)
+- [Stage 9, Lesson 36 (Project 3): Publish a Review-Ready Interactive Retail Dashboard & Stakeholder Brief](stages/stage-09/lesson-36/README.md) — [Lesson 36 cheat sheet](stages/stage-09/lesson-36/Lesson_36_Cheat_Sheet.pdf)
+
+### Stage 10: Query Performance, Reproducibility & End-to-End Capstone
+
+- [Stage 10, Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing](stages/stage-10/lesson-37/README.md) — [Lesson 37 cheat sheet](stages/stage-10/lesson-37/Lesson_37_Cheat_Sheet.pdf)
+- [Stage 10, Lesson 38: Reproducible Analyst Handovers, Metric Definition Sheets & Quality Checklists](stages/stage-10/lesson-38/README.md) — [Lesson 38 cheat sheet](stages/stage-10/lesson-38/Lesson_38_Cheat_Sheet.pdf)
+- [Stage 10, Lesson 39: Capstone Part 1 — Scope the Business Question, Profile Raw Data & Build Validated SQL Models](stages/stage-10/lesson-39/README.md) — [Lesson 39 cheat sheet](stages/stage-10/lesson-39/Lesson_39_Cheat_Sheet.pdf)
+- [Stage 10, Lesson 40: Capstone Part 2 — Build the Refreshable Dashboard, Audit AI Contributions & Present the Executive Brief](stages/stage-10/lesson-40/README.md) — [Lesson 40 cheat sheet](stages/stage-10/lesson-40/Lesson_40_Cheat_Sheet.pdf)
 
 ## Start here
 
