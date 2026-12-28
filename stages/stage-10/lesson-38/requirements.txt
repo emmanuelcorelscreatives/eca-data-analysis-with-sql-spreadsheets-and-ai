@@ -1,0 +1,3 @@
+# Lesson 38 uses the Python standard library and the PostgreSQL 19 client.
+# No third-party Python package is required.
+# Exact runtime versions are pinned in environment.lock.

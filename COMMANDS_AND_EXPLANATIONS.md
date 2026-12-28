@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-37 (Stages 1-9 + Stage 10 Lesson 37). Lessons 38-40 (Stage 10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-38 (Stages 1-9 + Stage 10 Lessons 37-38). Lessons 39-40 (Stage 10) will be appended as they are built.
 
 ## Contents
 
@@ -59,7 +59,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 36: Project 3: Publish a Review-Ready Interactive Retail Dashboard & Stakeholder Brief
 - Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027) (Lessons 37-40)
   - Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing
-- [Lessons 38-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
+  - Lesson 38: Reproducible Analyst Handovers, Metric Definition Sheets & Quality Checklists
+- [Lessons 39-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -8717,9 +8718,239 @@ echo "Lesson 37 lab reset: harbormart_l37 with 800,000 orders and 20,000 custome
 - **Write cost:** inserting 200,000 rows into a plain table is faster than inserting the same rows into a table with three secondary indexes. One captured run printed 184.490 ms plain and 803.567 ms indexed. The indexed table was 18 MB and the plain table was 14 MB.
 - **Challenge:** cancelled Web orders use orders_status_idx, with status as the Index Cond and channel as a Filter. After orders_status_channel_idx on (status, channel) is created, this lab's planner still chose orders_status_idx. Creating an index does not force PostgreSQL to use it.
 
-## Lessons 38-40 (coming as they are built)
+## Lesson 38: Reproducible Analyst Handovers, Metric Definition Sheets & Quality Checklists
 
-This guide grows with the course. Lessons 38-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Lesson 38 builds a reproducible HarborMart handover on PostgreSQL 19.0 with 800,000 orders and 20,000 customers. One refresh command loads pinned seeds, generates a metric definition sheet, validates that sheet against the SQL outputs, writes a quality checklist with PASS or FAIL, and packages a handover zip with SHA-256 checksums. A fresh clone then rebuilds the outputs and proves they match.
+
+### Commands
+
+```bash
+cd stages/stage-10/lesson-38
+bash scripts/refresh.sh
+cat outputs/metric_results.csv
+cat outputs/metric_definition_sheet.csv
+cat outputs/quality_checklist.csv
+cat outputs/handover_package/MANIFEST.csv
+bash scripts/reproduce_fresh_clone.sh
+python3 verify_lesson38.py
+```
+
+Expected on this lab: environment PASS for Python **3.13.5** and PostgreSQL **19.0**; **800,000** orders and **20,000** customers. Metric results: completed orders **784000**, completed net revenue **368746560.00**, returned orders **4000**, return rate **0.5000**, average completed order value **470.34**, web completed net revenue **122649400.52**. All six definition checks print **PASS**, and the validator prints **METRIC VALIDATION PASSED**. The quality checklist has seven checks, all **PASS**, including freshness **2027-06-30**. The handover zip is **4848** bytes with SHA-256 **d40af7dddf14175042ce0ae00e3b06330d07eff8aba4c0b4fd4b3508347c29ef**. The fresh clone prints **REPRODUCTION PASSED**. The verifier prints **ALL LESSON 38 CHECKS PASSED**. Naive all-status revenue is **375872800.00**, and the cancelled-plus-returned difference is **7126240.00**. The challenge metric cancelled_orders is **12000**.
+
+### Schema (sql/00_schema_postgres.sql)
+
+```sql
+-- Lesson 38: deterministic HarborMart seed load for a reproducible handover.
+-- Seeds are generated with fixed formulas, exported once, and reloaded from seeds/.
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS customers;
+
+CREATE TABLE customers (
+  customer_id integer PRIMARY KEY,
+  segment text NOT NULL,
+  home_region text NOT NULL
+);
+
+CREATE TABLE orders (
+  order_id integer PRIMARY KEY,
+  customer_id integer NOT NULL REFERENCES customers(customer_id),
+  order_date date NOT NULL,
+  region text NOT NULL,
+  channel text NOT NULL,
+  status text NOT NULL,
+  net_revenue numeric(10,2) NOT NULL
+);
+```
+
+### Metric results (sql/01_metric_results_postgres.sql)
+
+```sql
+-- Lesson 38: compute the HarborMart metric results that the definition sheet must match.
+-- Each metric is one row: metric_name, metric_value.
+-- Grain of the result file is one row per metric, not one row per order.
+\pset footer off
+COPY (
+  SELECT 'completed_orders' AS metric_name, count(*)::numeric AS metric_value
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'completed_net_revenue', round(sum(net_revenue), 2)
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'returned_orders', count(*)::numeric
+  FROM orders WHERE status = 'returned'
+  UNION ALL
+  SELECT 'return_rate_pct', round(100.0 * count(*) FILTER (WHERE status = 'returned') / count(*), 4)
+  FROM orders
+  UNION ALL
+  SELECT 'average_completed_order_value', round(avg(net_revenue), 2)
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'web_completed_net_revenue', round(sum(net_revenue), 2)
+  FROM orders WHERE status = 'completed' AND channel = 'Web'
+  ORDER BY 1
+) TO STDOUT WITH (FORMAT csv, HEADER true);
+```
+
+### Quality checklist (sql/02_quality_checklist_postgres.sql)
+
+```sql
+-- Lesson 38: automated data quality checklist. One row per check, with PASS or FAIL.
+\pset footer off
+COPY (
+WITH checks AS (
+  SELECT 1 AS ord, 'orders_row_count' AS check_name, '800000' AS expected, count(*)::text AS actual
+  FROM orders
+  UNION ALL
+  SELECT 2, 'customers_row_count', '20000', count(*)::text FROM customers
+  UNION ALL
+  SELECT 3, 'null_order_keys', '0', count(*)::text
+  FROM orders
+  WHERE order_id IS NULL OR customer_id IS NULL OR order_date IS NULL OR status IS NULL OR net_revenue IS NULL
+  UNION ALL
+  SELECT 4, 'duplicate_order_id', '0', (count(*) - count(DISTINCT order_id))::text FROM orders
+  UNION ALL
+  SELECT 5, 'referential_integrity_missing_customers', '0', count(*)::text
+  FROM orders o
+  LEFT JOIN customers c ON c.customer_id = o.customer_id
+  WHERE c.customer_id IS NULL
+  UNION ALL
+  SELECT 6, 'control_total_status_counts', (SELECT count(*)::text FROM orders),
+         (SELECT sum(n)::text FROM (SELECT count(*) AS n FROM orders GROUP BY status) s)
+  UNION ALL
+  SELECT 7, 'freshness_max_order_date', '2027-06-30', max(order_date)::text FROM orders
+)
+SELECT check_name, expected, actual,
+       CASE WHEN expected = actual THEN 'PASS' ELSE 'FAIL' END AS status
+FROM checks
+ORDER BY ord
+) TO STDOUT WITH (FORMAT csv, HEADER true);
+```
+
+### Refresh script (scripts/refresh.sh)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 38: one-command refresh. Rebuilds the database from pinned seeds,
+# writes metric results, the metric definition sheet, the quality checklist,
+# and a deterministic handover package.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PAGER=cat
+export PSQL_PAGER=cat
+
+python3 scripts/check_environment.py
+
+dropdb --if-exists harbormart_l38
+createdb harbormart_l38
+psql -d harbormart_l38 -v ON_ERROR_STOP=1 -f sql/00_schema_postgres.sql >/dev/null
+psql -d harbormart_l38 -v ON_ERROR_STOP=1 -c "\\copy customers FROM 'seeds/customers.csv' WITH (FORMAT csv, HEADER true)" >/dev/null
+gunzip -c seeds/orders.csv.gz | psql -d harbormart_l38 -v ON_ERROR_STOP=1 -c "\\copy orders FROM STDIN WITH (FORMAT csv, HEADER true)" >/dev/null
+psql -d harbormart_l38 -v ON_ERROR_STOP=1 -c "ANALYZE customers; ANALYZE orders;" >/dev/null
+
+mkdir -p outputs
+psql -d harbormart_l38 -v ON_ERROR_STOP=1 -f sql/01_metric_results_postgres.sql > outputs/metric_results.csv
+python3 scripts/build_metric_sheet.py
+psql -d harbormart_l38 -v ON_ERROR_STOP=1 -f sql/02_quality_checklist_postgres.sql > outputs/quality_checklist.csv
+python3 scripts/validate_metric_sheet.py
+python3 scripts/build_handover.py
+
+echo "Lesson 38 refresh complete."
+echo "orders: $(psql -d harbormart_l38 -Atc 'SELECT count(*) FROM orders')"
+echo "customers: $(psql -d harbormart_l38 -Atc 'SELECT count(*) FROM customers')"
+```
+
+### Verification script (`scripts/reproduce_fresh_clone.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 38: copy the lab to a fresh folder, refresh it, and compare output hashes.
+set -euo pipefail
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+CLONE="${1:-/tmp/l38_fresh_clone}"
+rm -rf "$CLONE"
+mkdir -p "$CLONE"
+# Copy source files only. Do not copy previous outputs, so the clone must rebuild them.
+tar -C "$SRC" --exclude=./outputs --exclude=./__pycache__ -cf - . | tar -C "$CLONE" -xf -
+echo "Fresh clone: $CLONE"
+(cd "$CLONE" && bash scripts/refresh.sh >/tmp/l38_clone_refresh.log)
+echo "Comparing SHA-256 of reproduced outputs"
+fail=0
+for f in metric_results.csv metric_definition_sheet.csv quality_checklist.csv handover_package.zip; do
+  a=$(sha256sum "$SRC/outputs/$f" | awk '{print $1}')
+  b=$(sha256sum "$CLONE/outputs/$f" | awk '{print $1}')
+  if [ "$a" = "$b" ]; then
+    echo "PASS $f $a"
+  else
+    echo "FAIL $f original=$a clone=$b"
+    fail=1
+  fi
+done
+if [ "$fail" -ne 0 ]; then
+  echo "REPRODUCTION FAILED"
+  exit 1
+fi
+echo "REPRODUCTION PASSED: fresh clone hashes match"
+```
+
+### Script (`solution/01_metric_results_postgres.sql`)
+
+```sql
+-- Lesson 38: compute the HarborMart metric results that the definition sheet must match.
+-- Each metric is one row: metric_name, metric_value.
+-- Grain of the result file is one row per metric, not one row per order.
+\pset footer off
+COPY (
+  SELECT 'completed_orders' AS metric_name, count(*)::numeric AS metric_value
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'completed_net_revenue', round(sum(net_revenue), 2)
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'returned_orders', count(*)::numeric
+  FROM orders WHERE status = 'returned'
+  UNION ALL
+  SELECT 'return_rate_pct', round(100.0 * count(*) FILTER (WHERE status = 'returned') / count(*), 4)
+  FROM orders
+  UNION ALL
+  SELECT 'average_completed_order_value', round(avg(net_revenue), 2)
+  FROM orders WHERE status = 'completed'
+  UNION ALL
+  SELECT 'web_completed_net_revenue', round(sum(net_revenue), 2)
+  FROM orders WHERE status = 'completed' AND channel = 'Web'
+  UNION ALL
+  SELECT 'cancelled_orders', count(*)::numeric
+  FROM orders WHERE status = 'cancelled'
+  ORDER BY 1
+) TO STDOUT WITH (FORMAT csv, HEADER true);
+```
+
+### Script (`sql/00_generate_seeds_postgres.sql`)
+
+```sql
+-- Lesson 38: generate deterministic HarborMart seeds.
+\copy (SELECT g AS customer_id, (ARRAY['Consumer','Corporate','Small Business'])[1 + (g % 3)] AS segment, (ARRAY['East','North','South','West'])[1 + (g % 4)] AS home_region FROM generate_series(1, 20000) AS g ORDER BY g) TO 'seeds/customers.csv' WITH (FORMAT csv, HEADER true)
+\copy (SELECT g AS order_id, 1 + (g % 20000) AS customer_id, (DATE '2027-01-01' + ((g * 7) % 181)) AS order_date, (ARRAY['East','North','South','West'])[1 + (g % 4)] AS region, (ARRAY['Store','Web','Mobile'])[1 + (g % 3)] AS channel, CASE WHEN g % 200 = 0 THEN 'returned' WHEN g % 50 = 0 THEN 'cancelled' ELSE 'completed' END AS status, round((20 + (g % 900) + (g % 7) * 0.13)::numeric, 2) AS net_revenue FROM generate_series(1, 800000) AS g ORDER BY g) TO 'seeds/orders.csv' WITH (FORMAT csv, HEADER true)
+```
+
+### How it works, line by line
+
+- **Seeds:** customers.csv and orders.csv.gz are fixed inputs. Reloading them rebuilds the same 20,000 customers and 800,000 orders. A seed is something the next analyst can hash.
+- **environment.lock:** pins Python 3.13.5 and PostgreSQL 19.0. check_environment.py compares the pinned versions with the versions actually installed and prints PASS only when they match.
+- **refresh.sh:** one command checks the environment, recreates harbormart_l38, creates the tables, loads the seeds, runs ANALYZE, writes metric results, builds the definition sheet, writes the quality checklist, validates the sheet, and builds the handover package.
+- **Metric definition sheet:** each row stores the metric name, business definition, SQL, grain, filters, owner, and caveats. build_metric_sheet.py adds result_value from outputs/metric_results.csv.
+- **Validation:** validate_metric_sheet.py runs each SQL statement in the sheet and compares that result with metric_results.csv and with the sheet. A definition is a handover document only when the words, the SQL, and the result agree.
+- **Return rate:** returned orders divided by all orders, times 100. The denominator includes cancelled orders. That caveat is written on the sheet so the next analyst does not change the denominator.
+- **Quality checks:** row counts, null keys, duplicate order ids, referential integrity, the status control total, and freshness. Each row has expected, actual, and PASS or FAIL.
+- **Freshness:** max(order_date) is compared with the declared date 2027-06-30, not with today's clock. A clock would make tomorrow's checklist different even if the data did not change.
+- **Naive revenue:** summing net_revenue across every status returns 375872800.00. Completed net revenue is 368746560.00. The difference, 7126240.00, is revenue on cancelled and returned orders. The naive query is not broken. It answers a different question.
+- **Manifest:** MANIFEST.csv stores path, SHA-256, and bytes for each packaged file. A checksum changes if the file contents change.
+- **Deterministic zip:** members are sorted and the timestamp is fixed at 2027-01-01, so the archive hash does not change just because the clock changed.
+- **Fresh clone:** reproduce_fresh_clone.sh copies source files and excludes previous outputs. The clone must rebuild the outputs. Matching SHA-256 values prove the rebuild, not a file copy.
+- **Challenge:** add cancelled_orders with SQL SELECT count(*) FROM orders WHERE status = 'cancelled'. On this seed the result is 12000. The result query must include the new metric, and the original six metrics must stay unchanged.
+
+## Lessons 39-40 (coming as they are built)
+
+This guide grows with the course. Lessons 39-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 

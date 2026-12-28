@@ -1,0 +1,3 @@
+# Lesson 38 pinned environment. The refresh checks these exact versions.
+python=3.13.5
+postgresql=19.0
