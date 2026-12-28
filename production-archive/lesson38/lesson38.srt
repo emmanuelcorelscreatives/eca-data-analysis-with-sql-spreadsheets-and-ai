@@ -1,0 +1,467 @@
+1
+00:00:00,000 --> 00:00:06,060
+Welcome back. I'm Emmanuel Corels. A report can be correct today and still be impossible to
+
+2
+00:00:06,060 --> 00:00:11,980
+hand over tomorrow. If the next analyst cannot rebuild the same tables, rerun the same metric
+
+3
+00:00:11,980 --> 00:00:17,660
+definitions and prove the same quality checks, the numbers are snapshot, not a hand over.
+
+4
+00:00:18,600 --> 00:00:24,980
+Lesson 38 is about reproducible analyst handovers, metric definition sheets and quality checklists.
+
+5
+00:00:25,620 --> 00:00:32,680
+We will use the HarborMart data on PostgreSQL 19 with 800,000 orders and 20,000 customers.
+
+6
+00:00:33,700 --> 00:00:39,320
+The goal is concrete. One command refreshes the project from pinned seeds. A metric definition
+
+7
+00:00:39,320 --> 00:00:47,140
+sheet records each metric's name, business definition, SQL, grain, filters, owner and caveats.
+
+8
+00:00:48,020 --> 00:00:53,240
+And we check that sheet against the SQL that actually ran. An automated checklist marks row
+
+9
+00:00:53,240 --> 00:01:00,240
+counts, nulls, duplicates, referential integrity, control totals and freshness as pass or fail.
+
+10
+00:01:00,960 --> 00:01:05,620
+Then we zip the handover with a manifest of checksums, copy the project into a fresh folder,
+
+11
+00:01:06,200 --> 00:01:11,500
+run it again and prove the outputs matched by comparing hashes. The lab files for this lesson
+
+12
+00:01:11,500 --> 00:01:16,900
+are in the Lesson 38 lab folder of the course resources, so you can run every command yourself.
+
+13
+00:01:17,460 --> 00:01:22,260
+Think of handing a meal to another cook. If you hand over only the finished plate,
+
+14
+00:01:22,980 --> 00:01:26,360
+the next cook can look at it but cannot make the same meal again.
+
+15
+00:01:27,180 --> 00:01:32,720
+If you hand over the recipe card, the measured ingredients, the oven setting and a checklist
+
+16
+00:01:32,720 --> 00:01:38,840
+that says the dish is done only when the center is cooked, the next cook can repeat it. A reproducible
+
+17
+00:01:38,840 --> 00:01:44,120
+handover is that recipe card. The seeds are the measured ingredients. The pinned environment
+
+18
+00:01:44,120 --> 00:01:49,700
+is the oven setting because a different tool version can change a result even when the recipe looks
+
+19
+00:01:49,700 --> 00:01:55,380
+the same. The refresh script is the one instruction that says start from the ingredients and follow
+
+20
+00:01:55,380 --> 00:02:01,120
+every step. The metric definition sheet says what each number means, which rows it includes
+
+21
+00:02:01,640 --> 00:02:07,120
+and what it leaves out. The quality check list is the don nest test. The check sum is the proof
+
+22
+00:02:07,120 --> 00:02:12,840
+that the second plate matches the first. A screenshot of a dashboard is the finished plate. It can be
+
+23
+00:02:13,000 --> 00:02:18,080
+useful but it does not tell the next analyst how the number was made or whether a second run
+
+24
+00:02:18,080 --> 00:02:23,540
+would produce it again. Let us run this live. First look at the project layout with LS.
+
+25
+00:02:24,600 --> 00:02:32,040
+The seeds folder holds customers.csv and orders.csv.gz. Those files were generated with fixed formulas,
+
+26
+00:02:32,780 --> 00:02:42,000
+so every reload starts from the same rows. Environment.lockpins.python3.13.5 and Postgresql19.0
+
+27
+00:02:42,640 --> 00:02:49,080
+Requirements.txt says this lab uses the Python standard library only, so there is no on-pin
+
+28
+00:02:49,080 --> 00:02:55,220
+package to drift. The scripts folder holds refresh.sh, the one command that rebuilds everything.
+
+29
+00:02:55,980 --> 00:03:00,860
+Read that script with nl. It changes into the lab folder, checks the pinned environment,
+
+30
+00:03:01,560 --> 00:03:06,880
+drops and recreates the HarborMart L38 database, creates the customers and orders tables,
+
+31
+00:03:07,440 --> 00:03:12,400
+and loads the seed files. The order seed is compressed, so the script streams it through
+
+32
+00:03:12,400 --> 00:03:18,360
+gonzip into copy. Then it runs analyze, writes the metric results, builds the metric definition
+
+33
+00:03:18,360 --> 00:03:24,400
+sheet, writes the quality check list, validates the sheet against the SQL outputs, and builds the
+
+34
+00:03:24,400 --> 00:03:32,540
+handover package. Now run bash script slash refresh.sh, the environment check prints Python expected 3.13.5
+
+35
+00:03:32,540 --> 00:03:41,240
+and actual 3.13.5 and PostgreSQL expected 19.0 and actual 19.0, then environment pass.
+
+36
+00:03:41,840 --> 00:03:49,440
+After the load, the refresh prints orders 80000 and customers 20000. Why load seeds instead of
+
+37
+00:03:49,440 --> 00:03:54,560
+regenerating rows inside the refresh? Because a seed file is an input you can hash and handover.
+
+38
+00:03:55,020 --> 00:03:59,900
+If the generator ever changed, the seed hash would change, and the handover would show that the
+
+39
+00:03:59,900 --> 00:04:05,040
+ingredients were not the same. The one command matters for the same reason. If the refresh is a
+
+40
+00:04:05,040 --> 00:04:10,700
+list of remembered steps, the next analyst can skip one. If it is one script, the path from seeds
+
+41
+00:04:10,700 --> 00:04:15,640
+to outputs is written down. A metric without a definition is a number with a nickname.
+
+42
+00:04:16,820 --> 00:04:29,880
+Two analysts can both say revenue and mean different filters. Open metrics slash metric
+
+43
+00:04:29,880 --> 00:04:36,320
+The grain, the filters, the owner, and the caveats. Completed orders means orders that
+
+44
+00:04:36,320 --> 00:04:42,900
+finish successfully and were not cancelled or returned. Its SQL is select count star from orders
+
+45
+00:04:42,900 --> 00:04:49,520
+where status equals completed. The grain of the sheet is one row per metric, not one row per order.
+
+46
+00:04:50,340 --> 00:04:56,520
+The filter is status equals completed. The owner is retail analytics. The caveat says cancelled
+
+47
+00:04:56,520 --> 00:05:02,260
+and returned orders are excluded. Completed net revenue sums net revenue on completed orders
+
+48
+00:05:02,260 --> 00:05:08,840
+only. Returned orders count status returned, which is 4000. Return rate percent divides
+
+49
+00:05:08,840 --> 00:05:15,320
+returned orders by all orders and multiplies by 100. Its caveat matters. The denominator is
+
+50
+00:05:15,320 --> 00:05:21,080
+every order, including cancelled orders. Average completed order value is the average net revenue
+
+51
+00:05:21,080 --> 00:05:27,100
+of completed orders, not an average per customer. Web completed net revenue keeps only completed
+
+52
+00:05:27,100 --> 00:05:34,000
+orders whose channel is web. Now read output slash metric results dot CSV. Completed orders are
+
+53
+00:05:34,000 --> 00:05:44,980
+784,000. Completed net revenue is 368746560.00. Returned rate percent is 0.500.00. Average
+
+54
+00:05:44,980 --> 00:05:54,580
+completed order value is 470.34. Web completed net revenue is 122649400.52. The generated sheet,
+
+55
+00:05:54,940 --> 00:06:00,660
+output slash metric definition sheet dot CSV copies those definitions and adds result value.
+
+56
+00:06:01,340 --> 00:06:06,300
+Then the validator runs each SQL statement in the sheet against the live database and compares
+
+57
+00:06:06,300 --> 00:06:12,840
+three things. The SQL result, the metric results file, and the sheet. Every metric prints pass and
+
+58
+00:06:12,840 --> 00:06:17,500
+the validator prints metric validation passed. Why validate instead of trusting the sheet?
+
+59
+00:06:18,160 --> 00:06:22,620
+Because a definition can drift from the query that produced the number. If someone edits the
+
+60
+00:06:22,620 --> 00:06:27,700
+business definition and leaves the SQL alone or edits the SQL and forgets the stored result,
+
+61
+00:06:28,200 --> 00:06:32,160
+the comparison fails. The sheet is only a handover document when it's words,
+
+62
+00:06:32,740 --> 00:06:37,500
+its SQL and its result agree. A definition sheet says what a metric means.
+
+63
+00:06:38,180 --> 00:06:44,160
+Equality Checklist says whether the tables on the native are safe to use. Read output slash
+
+64
+00:06:44,160 --> 00:06:51,400
+quality checklist dot CSV. Each row has a check name, an expected value, an actual value,
+
+65
+00:06:51,880 --> 00:06:59,940
+and a status of pass or fail. Orders row count expects 800,000 and the actual count is 800,000.
+
+66
+00:06:59,940 --> 00:07:05,680
+So the status is pass. Customers row count expects 20,000 and matches.
+
+67
+00:07:06,520 --> 00:07:14,280
+Null order keys counts orders where order ID, customer ID, order date, status, or net revenue is
+
+68
+00:07:14,280 --> 00:07:21,280
+null. The expected count is zero and the actual count is zero. Duplicate order ID compares the
+
+69
+00:07:21,280 --> 00:07:26,680
+row count with the count of distinct order IDs. The difference is zero so there are no duplicate
+
+70
+00:07:26,680 --> 00:07:31,960
+order IDs. Referential integrity missing customers left joins orders to customers
+
+71
+00:07:32,600 --> 00:07:38,760
+and counts orders whose customer ID is missing from customers. That count is zero. The control
+
+72
+00:07:38,760 --> 00:07:45,500
+total adds the status counts and compares that sum with the orders row count. Both sides are 800,000,
+
+73
+00:07:45,860 --> 00:07:51,560
+so no status group was dropped or double counted. Freshness compares the maximum order date with
+
+74
+00:07:51,690 --> 00:08:00,330
+declared as of date. 2027 Ozuk Sectan both are 2027 Ozuk Sectan freshness passes. Why use a
+
+75
+00:08:00,330 --> 00:08:05,350
+declared date instead of today's clock? Because a clock changes every day and a handover that
+
+76
+00:08:05,350 --> 00:08:10,390
+depends on the clock cannot reproduce the same checklist tomorrow. Freshness here means the seat
+
+77
+00:08:10,390 --> 00:08:14,690
+covers the period the handover claims, not that the file was downloaded this morning.
+
+78
+00:08:15,390 --> 00:08:20,670
+Before we compare a naive revenue number with a defined one, pause and predict. If revenue
+
+79
+00:08:20,670 --> 00:08:26,290
+includes canceled and returned orders, will it match completed net revenue? Run the naive sum
+
+80
+00:08:26,290 --> 00:08:36,110
+of net revenue across every status. It returns 375872800 ZON00 completed net revenue is 36874650,
+
+81
+00:08:37,210 --> 00:08:42,130
+which is the revenue sitting on canceled and returned orders. The naive number is not a broken
+
+82
+00:08:42,130 --> 00:08:47,650
+query. It answers a different question. That is why the definition sheet records the filter and
+
+83
+00:08:47,650 --> 00:08:54,250
+the caveats. Now package the handover. The refresh already built outputs slash handover package
+
+84
+00:08:54,850 --> 00:09:00,830
+and output slash handover package.zip. List the package. It contains the readme,
+
+85
+00:09:01,270 --> 00:09:06,290
+the environment lock, requirements, the metric definitions, the metric results,
+
+86
+00:09:06,890 --> 00:09:13,890
+the definition sheet, the quality checklist and the refresh script plus manifest.csv. Read the
+
+87
+00:09:14,210 --> 00:09:21,710
+first. Each row stores a path, a SH8256 checksum and a byte count. The checksum is a fingerprint
+
+88
+00:09:21,710 --> 00:09:28,070
+of the file contents. If one character changes, the fingerprint changes. The zip is written with
+
+89
+00:09:28,070 --> 00:09:34,310
+sorted member names and a fixed timestamp of the 1st of January, 2027. So the archive itself does
+
+90
+00:09:34,310 --> 00:09:43,410
+not change just because the clock changed. The zip SH8256 for this handover is D40AF7DDDF14175042.
+
+91
+00:09:53,830 --> 00:09:57,590
+CE0AE00E3B06330D07EFF8ABA4C0B4FD4B3508347C29EF and the zip is 4848 bytes. A package is not
+
+92
+00:09:57,590 --> 00:10:03,230
+reproducible until a second run proves it. Run bash script slash reproduce fresh clone hashes match.
+
+93
+00:10:03,850 --> 00:10:08,670
+Why exclude the old outputs from the copy? Because copying yesterday's outputs would prove only
+
+94
+00:10:08,670 --> 00:10:13,250
+that files can be copied. The fresh clone has to start from the seeds, the pinned environment
+
+95
+00:10:13,250 --> 00:10:19,790
+and the scripts and arrive at the same bytes. A handover breaks in ordinary ways. If the environment
+
+96
+00:10:19,790 --> 00:10:26,610
+is not pinned, a letter python or PostgreSQL version can format a number differently and the
+
+97
+00:10:26,610 --> 00:10:33,030
+hash comparison fails even when the business logic did not change. If the metric SQL is stored somewhere
+
+98
+00:10:33,030 --> 00:10:38,390
+else from the definition, the next analyst can run a query that no longer matches the words on the
+
+99
+00:10:38,390 --> 00:10:43,850
+sheet. If the zip stores the current time, two identical folders produce two different
+
+100
+00:10:43,850 --> 00:10:49,410
+archives and the hash check reports a false failure. If freshness uses the wall clock,
+
+101
+00:10:49,950 --> 00:10:55,110
+the checklist changes tomorrow even when the data did not. The production reality check is
+
+102
+00:10:55,110 --> 00:11:00,570
+that a local hash match proves the lab inputs and scripts reproduce these outputs. It does not
+
+103
+00:11:00,570 --> 00:11:06,450
+prove that a warehouse extract, a late arriving order or a changed business rule is still the same.
+
+104
+00:11:07,090 --> 00:11:13,350
+In production, pin the extract date, store the seed or snapshot checksum and treat a changed hash
+
+105
+00:11:13,350 --> 00:11:21,290
+as a question to investigate, not as a number to overwrite. Run python3verifylesson38.py. It
+
+106
+00:11:21,290 --> 00:11:27,870
+refreshes the lab, checks PostgreSQL 19, checks the six metric values, checks the definition sheet
+
+107
+00:11:27,870 --> 00:11:33,730
+columns and the SQL behind each result, checks that all seven quality checks pass, checks every
+
+108
+00:11:33,730 --> 00:11:38,950
+manifest checksum and runs the fresh clone comparison. The challenge asks you to add
+
+109
+00:11:38,950 --> 00:11:44,770
+cancelled orders to the definition sheet. The SQL is select count star from orders where status
+
+110
+00:11:44,770 --> 00:11:51,410
+equals cancelled. On this seed, cancelled orders are 12,000. You also have to add that metric to
+
+111
+00:11:51,410 --> 00:11:56,870
+the result query or the sheet builder cannot find its result. After the change, the original six
+
+112
+00:11:56,870 --> 00:12:02,750
+metrics must stay the same and the fresh clone must still reproduce identical hashes. You have built
+
+113
+00:12:02,750 --> 00:12:09,550
+a reproducible HarborMart handover. Pinned seeds, one refresh command, a metric definition sheet
+
+114
+00:12:09,550 --> 00:12:15,650
+checked against the SQL outputs, a quality checklist with pass or fail and a zipped package
+
+115
+00:12:15,650 --> 00:12:22,930
+whose checksums match on a fresh clone. Next, lesson 39 starts the capstone by scoping the business
+
+116
+00:12:22,930 --> 00:12:29,330
+question, profiling the raw data and building validated SQL models. Keep the definition,
+
+117
+00:12:29,330 --> 00:12:35,370
+the checklist and the hash comparison beside every handover. And I will see you in the next lesson.

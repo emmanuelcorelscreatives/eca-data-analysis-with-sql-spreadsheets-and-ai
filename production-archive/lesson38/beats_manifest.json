@@ -1,0 +1,86 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 77.94,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s02_prep.mp4",
+      "start": 77.94,
+      "end": 139.82,
+      "transition": "wipeleft",
+      "cue_phrase": "of handing a",
+      "cue_time": 77.94
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s03_prep.mp4",
+      "start": 139.82,
+      "end": 252.84,
+      "transition": "slideleft",
+      "cue_phrase": "let us run",
+      "cue_time": 139.82
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s04a_prep.mp4",
+      "start": 252.84,
+      "end": 353.68,
+      "transition": "smoothright",
+      "cue_phrase": "a metric without",
+      "cue_time": 252.84
+    },
+    {
+      "id": "s04b",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s04b_prep.mp4",
+      "start": 353.68,
+      "end": 395.16,
+      "transition": "wiperight",
+      "cue_phrase": "the generated sheet",
+      "cue_time": 353.68
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s05_prep.mp4",
+      "start": 395.16,
+      "end": 528.87,
+      "transition": "circleopen",
+      "cue_phrase": "a definition sheet",
+      "cue_time": 395.16
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s06_prep.mp4",
+      "start": 528.87,
+      "end": 616.65,
+      "transition": "slideup",
+      "cue_phrase": "now package the",
+      "cue_time": 528.87
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s07_prep.mp4",
+      "start": 616.65,
+      "end": 722.31,
+      "transition": "wipetl",
+      "cue_phrase": "a handover breaks",
+      "cue_time": 616.65
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/outro_4k.mp4",
+      "start": 722.31,
+      "end": 756.029,
+      "transition": "fadeblack",
+      "cue_phrase": "have built a",
+      "cue_time": 722.31
+    }
+  ],
+  "audio_duration": 756.029
+}

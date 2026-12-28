@@ -1,0 +1,6 @@
+{
+  "model": "base.en",
+  "fp16": false,
+  "repetitions": 0,
+  "notes": "Whisper base.en audit of Lesson 38 master and Short transcripts. No repeated segments or triple repeated words."
+}

@@ -1,0 +1,17 @@
+{
+  "title": "Data Analysis 2027 — Lesson 38: Reproducible Handovers & Metric Sheets",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA handover fails when the next analyst cannot rerun it. Lesson 38 builds a reproducible HarborMart handover on PostgreSQL 19 with 800,000 orders and 20,000 customers.\n\nIn Lesson 38 of Data Analysis 2027 (Stage 10: Query Performance, Reproducibility & End-to-End Capstone), we cover:\n- A reproducible project layout with pinned seeds, a pinned environment, and one refresh command\n- A metric definition sheet with name, business definition, SQL, grain, filters, owner, and caveats\n- Validation of each definition against the SQL that actually ran\n- An automated quality checklist for row counts, nulls, duplicates, referential integrity, control totals, and freshness\n- A handover zip with a manifest of SHA-256 checksums, and a fresh clone that reproduces the same hashes\n\nTimestamps:\n00:00 A Handover Fails When the Next Analyst Cannot Rerun It\n01:18 A Recipe Card, Not a Plate Someone Else Already Cooked\n02:20 Live: Project Layout, Pinned Environment, Seeds, and One Refresh\n04:13 Live: The Metric Definition Sheet and Why Each Column Exists\n06:35 Live: The Quality Checklist, Pass or Fail\n08:49 Live: The Handover Package, Manifest Checksums, and a Fresh Clone\n10:17 What Breaks a Handover, Verification, and the Challenge\n12:02 Hand Over the Recipe, the Checks, and the Proof\n\n#dataanalysis #sql #postgresql #reproducibility #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "postgresql 19",
+    "reproducible analysis",
+    "metric definition",
+    "data quality",
+    "analyst handover",
+    "emmanuel corels academy"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "unlisted",
+  "udemy_section_title": "Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027)",
+  "pinned_comment": "When you hand an analysis to the next analyst, can they rerun it from the seeds and prove the outputs with matching hashes? Share how your team records metric definitions, or ask your Lesson 38 question below!\n\nEnroll in the full Data Analysis 2027 course for every lab, runbook, and line-by-line guide: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/"
+}

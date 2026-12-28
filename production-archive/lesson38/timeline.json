@@ -1,0 +1,126 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson38/audio/lesson38_master.wav",
+  "audio_dur": 756.0295,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson38/lesson38_4k.mp4",
+  "master": null,
+  "total_frames": 22681,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 8,
+      "start": 0.0,
+      "end": 756.0333,
+      "frames": 22681
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 77.94,
+      "frame_start": 0,
+      "frame_end": 2338,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back i'm"
+    },
+    {
+      "idx": 1,
+      "start": 77.94,
+      "end": 139.82,
+      "frame_start": 2338,
+      "frame_end": 4195,
+      "placed_start": 77.9333,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "of handing a"
+    },
+    {
+      "idx": 2,
+      "start": 139.82,
+      "end": 252.84,
+      "frame_start": 4195,
+      "frame_end": 7585,
+      "placed_start": 139.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "let us run"
+    },
+    {
+      "idx": 3,
+      "start": 252.84,
+      "end": 353.68,
+      "frame_start": 7585,
+      "frame_end": 10610,
+      "placed_start": 252.8333,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s04a_prep.mp4",
+      "cue_phrase": "a metric without"
+    },
+    {
+      "idx": 4,
+      "start": 353.68,
+      "end": 395.16,
+      "frame_start": 10610,
+      "frame_end": 11855,
+      "placed_start": 353.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s04b_prep.mp4",
+      "cue_phrase": "the generated sheet"
+    },
+    {
+      "idx": 5,
+      "start": 395.16,
+      "end": 528.87,
+      "frame_start": 11855,
+      "frame_end": 15866,
+      "placed_start": 395.1667,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "a definition sheet"
+    },
+    {
+      "idx": 6,
+      "start": 528.87,
+      "end": 616.65,
+      "frame_start": 15866,
+      "frame_end": 18500,
+      "placed_start": 528.8667,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "now package the"
+    },
+    {
+      "idx": 7,
+      "start": 616.65,
+      "end": 722.31,
+      "frame_start": 18500,
+      "frame_end": 21669,
+      "placed_start": 616.6667,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/s07_prep.mp4",
+      "cue_phrase": "a handover breaks"
+    },
+    {
+      "idx": 8,
+      "start": 722.31,
+      "end": 756.029,
+      "frame_start": 21669,
+      "frame_end": 22681,
+      "placed_start": 722.3,
+      "clip_path": "/workspace/data-analysis-2027/lesson38/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "have built a"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    8
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 1,
+    "normalized_beats": 7,
+    "encoded_frames": 17653,
+    "copied_frames": 5028
+  }
+}

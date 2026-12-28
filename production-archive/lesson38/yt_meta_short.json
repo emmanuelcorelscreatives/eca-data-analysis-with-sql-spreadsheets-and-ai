@@ -1,0 +1,12 @@
+{
+  "title": "Prove a Handover With Matching Hashes",
+  "description": "https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/\n\nA handover is reproducible only when the next analyst can rerun it. Lesson 38 refreshes pinned HarborMart seeds, checks the metric definition sheet against the SQL results, marks quality checks PASS or FAIL, and compares fresh-clone SHA-256 hashes.\n\n#dataanalysis #postgresql #reproducibility #emmanuelcorelsacademy",
+  "tags": [
+    "data analysis 2027",
+    "reproducible handover",
+    "data quality",
+    "postgresql"
+  ],
+  "categoryId": "27",
+  "privacyStatus": "public"
+}
