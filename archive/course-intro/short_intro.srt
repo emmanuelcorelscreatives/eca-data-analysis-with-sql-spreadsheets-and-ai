@@ -1,0 +1,67 @@
+1
+00:00:00,000 --> 00:00:01,300
+A finished chart can
+
+2
+00:00:01,300 --> 00:00:02,280
+still multiply the
+
+3
+00:00:02,280 --> 00:00:03,700
+revenue if two validated
+
+4
+00:00:03,700 --> 00:00:05,080
+marts are joined at the
+
+5
+00:00:05,080 --> 00:00:05,580
+wrong grain.
+
+6
+00:00:06,440 --> 00:00:08,880
+Data Analysis 2027 walks
+
+7
+00:00:08,880 --> 00:00:10,120
+forty hands-on labs,
+
+8
+00:00:10,880 --> 00:00:11,340
+from spreadsheet
+
+9
+00:00:11,340 --> 00:00:13,420
+cleaning and PostgreSQL
+
+10
+00:00:13,420 --> 00:00:15,300
+to checked AI and a
+
+11
+00:00:15,300 --> 00:00:16,100
+refreshable dashboard.
+
+12
+00:00:17,120 --> 00:00:18,560
+The capstone ends with a
+
+13
+00:00:18,560 --> 00:00:19,340
+validated mart,
+
+14
+00:00:19,340 --> 00:00:21,060
+dashboard checks that
+
+15
+00:00:21,060 --> 00:00:22,520
+pass, and an executive
+
+16
+00:00:22,520 --> 00:00:23,900
+brief tied to paid
+
+17
+00:00:23,900 --> 00:00:30,300
+revenue of 1,263,750.27.

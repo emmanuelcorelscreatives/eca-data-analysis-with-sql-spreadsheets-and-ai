@@ -1,0 +1,433 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.120
+A finished chart can still multiply the revenue underneath it.
+
+00:00:04.300 --> 00:00:09.840
+On the HarborMart Plus capstone, joining two validated marts on plan identifier repeats
+
+00:00:09.840 --> 00:00:13.000
+each subscription once for every monthly row of the same plan.
+
+00:00:14.020 --> 00:00:25.900
+The sum jumps to 12,637,502.70, 10 times the real paid revenue of 1,263,750.27.
+
+00:00:26.620 --> 00:00:29.160
+The chart looks polished, the number is wrong.
+
+00:00:29.980 --> 00:00:33.160
+This course is built so you can catch that before anyone briefs it.
+
+00:00:33.720 --> 00:00:34.160
+Welcome!
+
+00:00:34.880 --> 00:00:36.020
+I'm Emmanuel Corels.
+
+00:00:36.560 --> 00:00:39.760
+This is the course introduction for Data Analysis 2027.
+
+00:00:40.380 --> 00:00:42.460
+SQL, spreadsheets and AI.
+
+00:00:43.140 --> 00:00:45.220
+40 hands-on labs across 10 stages.
+
+00:00:46.000 --> 00:00:49.900
+You will start from a business question, clean the records, check the grain,
+
+00:00:50.420 --> 00:00:51.760
+and finish with a validated mart.
+
+00:00:51.760 --> 00:00:56.640
+A refreshable dashboard and an executive brief whose findings match the checked numbers.
+
+00:00:57.520 --> 00:01:00.440
+This course is for people who already open spreadsheets,
+
+00:01:00.980 --> 00:01:05.040
+or write a little SQL, and who want their reports to survive a second look.
+
+00:01:05.800 --> 00:01:10.140
+It is also for analysts who use AI drafts and need a way to prove those drafts.
+
+00:01:10.960 --> 00:01:12.940
+You do not need to be a database administrator.
+
+00:01:13.580 --> 00:01:17.160
+You do need to care about the grain of a table, the denominator of a ratio,
+
+00:01:17.700 --> 00:01:18.940
+and whether two totals reconcile.
+
+00:01:19.900 --> 00:01:23.280
+The path runs from analyst mindset through spreadsheets,
+
+00:01:23.740 --> 00:01:27.120
+PostgreSQL 19, DuckDB 2.0,
+
+00:01:27.600 --> 00:01:31.760
+checked AI and repeatable dashboards into the end-to-end capstone.
+
+00:01:32.580 --> 00:01:35.960
+Every stage uses the same fictional retailer, HarborMart,
+
+00:01:36.280 --> 00:01:40.480
+so a control total from an earlier lab is still the control total you defend later.
+
+00:01:41.380 --> 00:01:42.980
+Think of the course as a kitchen ticket.
+
+00:01:43.820 --> 00:01:45.160
+The business question is the order.
+
+00:01:45.160 --> 00:01:48.380
+The grain is how many plates that order actually represents.
+
+00:01:49.220 --> 00:01:53.820
+If you count the same plate twice, the bill is wrong even when every ingredient was real.
+
+00:01:54.540 --> 00:01:56.740
+Beginners who can follow a spreadsheet are welcome.
+
+00:01:57.320 --> 00:01:58.620
+Career switchers are welcome.
+
+00:01:59.160 --> 00:02:02.540
+Working analysts who want a 2027 workflow across SQL,
+
+00:02:03.040 --> 00:02:05.620
+spreadsheets, and checked AI are welcome too.
+
+00:02:06.240 --> 00:02:09.180
+The course stays on applied descriptive and diagnostic analysis.
+
+00:02:09.740 --> 00:02:13.680
+It does not pretend to be machine learning or a full business intelligence platform.
+
+00:02:14.320 --> 00:02:18.260
+Stage 1 is the analyst mindset, grain, and a modern workspace.
+
+00:02:19.280 --> 00:02:24.200
+Lesson 1 turns a business question into a data question and then into a decision.
+
+00:02:25.260 --> 00:02:28.680
+Lesson 2 shows why the wrong grain silently ruins a report.
+
+00:02:29.640 --> 00:02:36.340
+Lesson 3 sets up PostgreSQL 19, DuckDB 2.0 LTS, and Excel or sheets.
+
+00:02:37.380 --> 00:02:42.860
+Lesson 4 separates raw folders from working folders and runs the first end-to-end check.
+
+00:02:43.680 --> 00:02:50.540
+On that Stage 1 summary, PostgreSQL, DuckDB, and LibreOffice Calc all land on 1000
+
+00:02:50.540 --> 00:02:55.420
+order rows and a control total of $212,471.
+
+00:02:56.280 --> 00:02:58.820
+That match is the habit the rest of the course keeps.
+
+00:02:59.940 --> 00:03:01.100
+Stage 2 cleans spreadsheets.
+
+00:03:01.900 --> 00:03:05.040
+You build structured tables, profile messy retail exports,
+
+00:03:05.960 --> 00:03:11.460
+handle duplicates, missing values, and outliers, and use SUMIFS, COUNTIFS,
+
+00:03:12.020 --> 00:03:14.320
+IFERROR, XLOOKUP, and FILTER.
+
+00:03:15.320 --> 00:03:19.160
+Stage 3 builds summaries with GROUPBY, PIVOTBY, and LET.
+
+00:03:19.640 --> 00:03:23.680
+Audits pivot tables for hidden filter traps and chooses honest charts.
+
+00:03:24.420 --> 00:03:27.440
+Project 1 is a refreshable monthly retail sales snapshot.
+
+00:03:28.300 --> 00:03:32.100
+The finished snapshot reports net revenue of $45,095.24
+
+00:03:32.100 --> 00:03:40.200
+and gross margin of 25,386.24 across 246 audited orders,
+
+00:03:40.820 --> 00:03:42.640
+with a reconciliation variance of 0.
+
+00:03:43.380 --> 00:03:46.640
+The snapshot is the first time the course asks you to present a page,
+
+00:03:47.080 --> 00:03:48.480
+not only to calculate a cell.
+
+00:03:49.260 --> 00:03:53.900
+The charts keep a 0 baseline, and the audit line says the spreadsheet and DuckDB agree.
+
+00:03:54.500 --> 00:03:58.040
+Stage 4 moves the same discipline into PostgreSQL 19.
+
+00:03:59.000 --> 00:04:04.280
+You read schemas and keys, write SELECT, WHERE, ORDER BY, and LIMIT,
+
+00:04:04.880 --> 00:04:08.680
+and learn why NULL and three-valued logic drop rows you expected to keep.
+
+00:04:09.440 --> 00:04:15.360
+CASE, NULLIF, COALESCE, and casting turn messy business categories into safe calculations.
+
+00:04:16.400 --> 00:04:20.180
+Text cleaning and DATE_TRUNC put orders into reporting periods.
+
+00:04:21.340 --> 00:04:23.020
+Stage 5 is aggregation and joins.
+
+00:04:24.020 --> 00:04:25.400
+GROUP BY sets the output grain.
+
+00:04:26.040 --> 00:04:30.140
+WHERE filters rows before grouping and HAVING filters groups after it.
+
+00:04:30.660 --> 00:04:32.880
+Ratios fail when the denominator is wrong.
+
+00:04:33.640 --> 00:04:39.300
+INNER JOIN and LEFT JOIN are useful until a 1-to-many match fans the rows out and inflates revenue.
+
+00:04:40.180 --> 00:04:44.120
+The fix is to pre-aggregate before joining, then reconcile the control total.
+
+00:04:44.980 --> 00:04:48.220
+Stage 6 makes SQL readable with common table expressions,
+
+00:04:48.860 --> 00:04:50.940
+EXISTS, UNION ALL, and views.
+
+00:04:51.600 --> 00:04:56.040
+Window functions add ROW_NUMBER, RANK, running totals, LAG, and LEAD.
+
+00:04:56.660 --> 00:04:59.440
+So period-over-period growth stays attached to the right row.
+
+00:05:00.020 --> 00:05:05.640
+Project 2 delivers a validated SQL executive analysis pack, covering cohorts, retention,
+
+00:05:06.120 --> 00:05:06.400
+and margin.
+
+00:05:07.020 --> 00:05:12.020
+Pause and predict before a join runs, whether the revenue total will stay the same or grow.
+
+00:05:12.640 --> 00:05:15.940
+If the right-hand table has several matching rows, the total grows.
+
+00:05:15.940 --> 00:05:20.240
+That is the fan-out trap, and the later capstone meets the same trap again.
+
+00:05:20.980 --> 00:05:24.560
+Stage 7 is fast local analytics with DuckDB 2.0.
+
+00:05:25.160 --> 00:05:31.020
+You query CSV, JSON, and Parquet files directly, without loading them into a server first.
+
+00:05:31.860 --> 00:05:38.000
+Then you bridge DuckDB and PostgreSQL 19 with COPY pipelines, so local exploration and the warehouse
+
+00:05:38.000 --> 00:05:41.440
+check can agree. The second half of the stage is judgment.
+
+00:05:41.440 --> 00:05:45.720
+A mean can hide a skewed distribution, so you compare it with the median.
+
+00:05:46.740 --> 00:05:50.140
+Segmentation can reverse a conclusion, which is Simpson's paradox.
+
+00:05:51.220 --> 00:05:54.080
+A period comparison is unfair when one month is partial.
+
+00:05:54.900 --> 00:05:59.920
+Correlation is not causation, and a careful analyst says how uncertain the comparison is.
+
+00:06:00.660 --> 00:06:02.380
+The point is not a faster query alone.
+
+00:06:02.980 --> 00:06:05.820
+The point is knowing when the faster answer is still the wrong story.
+
+00:06:06.660 --> 00:06:08.780
+Stage 8 is checked AI-assisted analysis.
+
+00:06:09.740 --> 00:06:13.640
+You write schema-aware prompts, keep private fields out of the prompt,
+
+00:06:14.360 --> 00:06:16.800
+and redact customer data before a model sees it.
+
+00:06:17.560 --> 00:06:22.040
+You generate spreadsheet formulas, Power Query steps, and Python snippets,
+
+00:06:22.720 --> 00:06:24.440
+then audit them against known answers.
+
+00:06:25.280 --> 00:06:29.720
+You generate PostgreSQL and DuckDB SQL from minimal examples,
+
+00:06:30.380 --> 00:06:32.880
+and you review the SQL instead of trusting the wording.
+
+00:06:33.720 --> 00:06:36.100
+Lesson 32 is where hallucinations get caught.
+
+00:06:36.660 --> 00:06:38.520
+A golden test uses a known answer.
+
+00:06:39.140 --> 00:06:41.440
+A fabricated column is a name the model invented.
+
+00:06:42.360 --> 00:06:46.420
+A narrative audit checks whether the written conclusion matches the query that actually ran.
+
+00:06:47.120 --> 00:06:50.380
+AI can draft the query. The analyst still owns the number.
+
+00:06:51.020 --> 00:06:56.240
+A prompt that names the tables, the grain, and the expected control total is easier to check
+
+00:06:56.240 --> 00:06:59.720
+than a vague request for an analysis. Privacy comes first.
+
+00:07:00.280 --> 00:07:05.100
+If a column identifies a person, it is redacted or left out before the draft is requested.
+
+00:07:05.820 --> 00:07:10.400
+Stage 9 turns checked queries into repeatable SQL-to-spreadsheet pipelines.
+
+00:07:11.520 --> 00:07:16.740
+You export clean SQL results, refresh workbooks with IMPORTCSV or Power Query,
+
+00:07:17.580 --> 00:07:21.060
+and write a refresh runbook so next month is not a rebuild from memory.
+
+00:07:21.860 --> 00:07:25.500
+Automated control totals and exception tables catch a bad refresh.
+
+00:07:26.540 --> 00:07:31.660
+The month-2 stress test asks whether the same pipeline still reconciles when new rows arrive.
+
+00:07:32.460 --> 00:07:36.820
+Then you design a focused executive dashboard and an evidence-backed business memo.
+
+00:07:37.600 --> 00:07:42.520
+Project 3 publishes a review-ready interactive retail dashboard and a stakeholder brief.
+
+00:07:43.340 --> 00:07:48.140
+The dashboard is useful only when the filters, the charts, and the memo all point at the same
+
+00:07:48.140 --> 00:07:54.780
+reconciled total. Stage 10 closes the course with performance, reproducibility, and a capstone.
+
+00:07:55.740 --> 00:08:03.780
+Lesson 37 reads PostgreSQL 19, EXPLAIN ANALYZE BUFFERS plans, and adds practical indexes,
+
+00:08:04.620 --> 00:08:07.760
+so a correct query is also a query you can afford to rerun.
+
+00:08:08.540 --> 00:08:14.540
+Lesson 38 builds a reproducible handover, pinned inputs, a metric definition sheet,
+
+00:08:15.140 --> 00:08:21.000
+quality checklist, and checksums that a fresh clone can reproduce. Capstone Part 1,
+
+00:08:21.000 --> 00:08:28.160
+Lesson 39, scopes the business question, profiles the raw export, and builds validated SQL models
+
+00:08:28.160 --> 00:08:35.260
+in staging, intermediate, and mart layers. Capstone Part 2, Lesson 40, builds the refreshable
+
+00:08:35.260 --> 00:08:41.120
+dashboard on those validated marts. Each dashboard view keeps one grain, so a chart cannot double
+
+00:08:41.120 --> 00:08:46.780
+count. The refresh script reloads the marts, rebuilds the views, exports the CSVs,
+
+00:08:46.780 --> 00:08:52.360
+rebuilds the spreadsheet, and stops if a check fails. All 8 dashboard checks print PASS.
+
+00:08:52.940 --> 00:09:03.840
+Paid revenue is 1,263,750.27 across 12,000 valid subscriptions, 9,600 active, 1,200
+
+00:09:03.840 --> 00:09:14.640
+paused, and 1,200 cancelled. Business is the largest region at $560,787.82. The AI contribution audit
+
+00:09:14.640 --> 00:09:20.360
+records the prompt, the AI output, the human verification, and the human change. The executive brief then states only
+
+00:09:20.360 --> 00:09:25.220
+the findings that reconcile, and it refuses to treat the thinner April and May invoice counts
+
+00:09:25.220 --> 00:09:30.520
+as proven churn. You will see the wrong-grain join, the corrected plan view, the dashboard
+
+00:09:30.520 --> 00:09:35.820
+workbook, the audit log, and the brief in that order, because the brief is only as trustworthy
+
+00:09:35.820 --> 00:09:40.180
+as the checks in front of it. The course repository holds the labs themselves.
+
+00:09:40.780 --> 00:09:47.580
+Under stages, each lesson folder has the SQL, the workbook, the raw files, the outputs,
+
+00:09:48.400 --> 00:09:53.240
+and, at a stage finale, a challenge, a solution, and a one-page cheat sheet.
+
+00:09:53.940 --> 00:09:58.760
+The README links the commands, code, and line-by-line explanation guide at the top.
+
+00:09:59.520 --> 00:10:05.080
+That guide is also a text-selectable PDF. It lists the copy-pasteable commands, queries,
+
+00:10:05.080 --> 00:10:10.600
+and formulas, and it explains how each line works, including the naive version that produces
+
+00:10:10.600 --> 00:10:16.320
+the wrong total. Use the video to see the reasoning. Use the guide when you want the exact command
+
+00:10:16.320 --> 00:10:21.520
+in front of you. The lab folders are the place to rerun the checks, not a place to trust a screenshot.
+
+00:10:22.700 --> 00:10:27.220
+Stage cheat sheets sit beside the labs, so a stage finale leaves you with a one-page reminder
+
+00:10:27.220 --> 00:10:31.080
+of the checks that stage expects. Here is the path in one pass.
+
+00:10:31.880 --> 00:10:36.520
+Stages 1 to 3 build the analyst habit, and the spreadsheet snapshot.
+
+00:10:37.560 --> 00:10:44.600
+Stages 4 to 6 build PostgreSQL queries, safe joins, and the SQL analysis pack.
+
+00:10:45.560 --> 00:11:01.060
+Stage 7 adds DuckDB and the judgment to question a comparison. Stage 8 checks AI drafts against
+
+00:11:01.060 --> 00:11:06.360
+known answers. Stage 9 refreshes a dashboard and a stakeholder brief. Stage 10 proves the query plan, hands the work over, and finishes the capstone mart, the refreshable dashboard,
+
+00:11:07.240 --> 00:11:12.680
+and the executive brief. If you want reports that reconcile, this is the course that practices
+
+00:11:12.680 --> 00:11:18.380
+that standard in every lab. 40 labs is a long path, and it is meant to be walked in order.
+
+00:11:19.180 --> 00:11:22.540
+Each stage leaves a checked output that the next stage can reuse.
+
+00:11:23.360 --> 00:11:28.640
+Start with the business question. Keep one grain and brief only the numbers that pass the checks.
+
+00:11:29.160 --> 00:11:32.920
+The labs, the guide, and the capstone are ready when you are.

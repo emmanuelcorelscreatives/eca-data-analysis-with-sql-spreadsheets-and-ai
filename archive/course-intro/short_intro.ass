@@ -1,0 +1,29 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,54,&H00FFFFFF,&H0042C4F5,&H00140A05,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,150,315,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.30,Default,,0,0,0,,A finished chart can
+Dialogue: 0,0:00:01.30,0:00:02.28,Default,,0,0,0,,still multiply the
+Dialogue: 0,0:00:02.28,0:00:03.70,Default,,0,0,0,,revenue if two validated
+Dialogue: 0,0:00:03.70,0:00:05.08,Default,,0,0,0,,marts are joined at the
+Dialogue: 0,0:00:05.08,0:00:05.58,Default,,0,0,0,,wrong grain.
+Dialogue: 0,0:00:06.44,0:00:08.88,Default,,0,0,0,,Data Analysis 2027 walks
+Dialogue: 0,0:00:08.88,0:00:10.12,Default,,0,0,0,,forty hands-on labs,
+Dialogue: 0,0:00:10.88,0:00:11.34,Default,,0,0,0,,from spreadsheet
+Dialogue: 0,0:00:11.34,0:00:13.42,Default,,0,0,0,,cleaning and PostgreSQL
+Dialogue: 0,0:00:13.42,0:00:15.30,Default,,0,0,0,,to checked AI and a
+Dialogue: 0,0:00:15.30,0:00:16.10,Default,,0,0,0,,refreshable dashboard.
+Dialogue: 0,0:00:17.12,0:00:18.56,Default,,0,0,0,,The capstone ends with a
+Dialogue: 0,0:00:18.56,0:00:19.34,Default,,0,0,0,,validated mart,
+Dialogue: 0,0:00:19.34,0:00:21.06,Default,,0,0,0,,dashboard checks that
+Dialogue: 0,0:00:21.06,0:00:22.52,Default,,0,0,0,,pass, and an executive
+Dialogue: 0,0:00:22.52,0:00:23.90,Default,,0,0,0,,brief tied to paid
+Dialogue: 0,0:00:23.90,0:00:30.30,Default,,0,0,0,,revenue of 1,263,750.27.
