@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-36 (Stages 1-8 + Stage 9 Lessons 33-36). Lessons 37-40 (Stage 10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-37 (Stages 1-9 + Stage 10 Lesson 37). Lessons 38-40 (Stage 10) will be appended as they are built.
 
 ## Contents
 
@@ -57,7 +57,9 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 34: Automated Control Totals, Exception Tables & Month-2 Data Refresh Stress Test
   - Lesson 35: Designing Focused Executive Dashboards & Evidence-Backed Business Memos
   - Lesson 36: Project 3: Publish a Review-Ready Interactive Retail Dashboard & Stakeholder Brief
-- [Lessons 37-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
+- Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027) (Lessons 37-40)
+  - Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing
+- [Lessons 38-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -8334,9 +8336,390 @@ CREATE TABLE harbormart_orders (
 - **Review checklist (review/review_checklist.md):** ten steps a reviewer re-runs, from the reset through python3 verify_lesson36.py. The published page is not proof by itself.
 - **Challenge (solution/challenge_solution.py):** West / Web is **26** orders and **13,493.57**, labeled FILTERED VIEW, and the control rows stay **225**.
 
-## Lessons 37-40 (coming as they are built)
+# Stage 10: Query Performance, Reproducibility & End-to-End Capstone (2027)
 
-This guide grows with the course. Lessons 37-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+## Lesson 37: Reading PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) Plans & Practical Indexing
+
+Lesson 37 opens Stage 10. Read PostgreSQL 19 EXPLAIN (ANALYZE, BUFFERS) plans from the bottom up on a real PostgreSQL 19.0 database with 800,000 HarborMart orders and 20,000 customers. Compare estimated and actual rows, loops, and shared hit versus shared read buffers. Then add indexes and see which plans change, and which ones do not.
+
+### Commands
+
+```bash
+cd stages/stage-10/lesson-37
+bash scripts/reset_lab.sh
+psql -d harbormart_l37 -c "SELECT version();"
+psql -d harbormart_l37 -f sql/01_seq_scan_baseline_postgres.sql
+psql -d harbormart_l37 -f sql/02_index_scan_postgres.sql
+psql -d harbormart_l37 -f sql/03_bitmap_heap_scan_postgres.sql
+psql -d harbormart_l37 -f sql/04_index_only_scan_postgres.sql
+psql -d harbormart_l37 -f sql/05_joins_postgres.sql
+psql -d harbormart_l37 -f sql/06_composite_column_order_postgres.sql
+psql -d harbormart_l37 -f sql/07_partial_index_postgres.sql
+psql -d harbormart_l37 -f sql/08_stale_statistics_postgres.sql
+bash scripts/reset_lab.sh
+for f in sql/02_index_scan_postgres.sql sql/03_bitmap_heap_scan_postgres.sql sql/04_index_only_scan_postgres.sql sql/06_composite_column_order_postgres.sql sql/07_partial_index_postgres.sql; do psql -d harbormart_l37 -f "$f"; done
+psql -d harbormart_l37 -f sql/09_when_index_does_not_help_postgres.sql
+psql -d harbormart_l37 -f sql/10_write_cost_postgres.sql
+python3 verify_lesson37.py
+psql -d harbormart_l37 -f solution/challenge_solution.sql
+```
+
+Expected on this lab: PostgreSQL **19.0**; **800,000** orders and **20,000** customers; status counts **784,000** completed, **12,000** cancelled, **4,000** returned. Baseline returned orders: **Seq Scan**, actual **4,000**, **Rows Removed by Filter: 796000**. After the status index: **Index Scan using orders_status_idx**. East: **Bitmap Heap Scan** with **Bitmap Index Scan on orders_region_idx**, actual **200,000**. Covering index: **Index Only Scan using orders_status_cover_idx**, **Heap Fetches: 0**. Joins: **Hash Join** and **HashAggregate**, **Nested Loop** with inner **loops=21**, **Merge Join**. Composite: **orders_region_date_idx** when region leads, **orders_date_region_idx** when the filter is only order_date. Partial index **orders_returned_partial_idx** is **104 kB**. Stale statistics: actual **44,000** while the estimate stays near **4,000**, then after ANALYZE the estimate is close to **44,000**. Completed orders stay a **Seq Scan**. lower(region) is a **Filter**. The indexed write table is larger. Challenge: after the composite index, this lab still used **orders_status_idx**, and the check prints **CHALLENGE PASSED** when the composite index exists. **ALL LESSON 37 CHECKS PASSED**. Timings change from run to run. Compare node names, row counts, and buffers, not one memorized millisecond value.
+
+### Build the tables (sql/00_build_tables_postgres.sql)
+
+```sql
+-- Lesson 37: build a realistic HarborMart orders table on PostgreSQL 19.
+-- 800,000 orders and 20,000 customers, generated deterministically so every reset matches.
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS customers;
+
+CREATE TABLE customers (
+  customer_id integer PRIMARY KEY,
+  segment text NOT NULL,
+  home_region text NOT NULL
+);
+INSERT INTO customers
+SELECT g,
+       (ARRAY['Consumer','Corporate','Small Business'])[1 + (g % 3)],
+       (ARRAY['East','North','South','West'])[1 + (g % 4)]
+FROM generate_series(1, 20000) AS g;
+
+CREATE TABLE orders (
+  order_id integer PRIMARY KEY,
+  customer_id integer NOT NULL REFERENCES customers(customer_id),
+  order_date date NOT NULL,
+  region text NOT NULL,
+  channel text NOT NULL,
+  status text NOT NULL,
+  net_revenue numeric(10,2) NOT NULL
+);
+INSERT INTO orders
+SELECT g,
+       1 + (g % 20000),
+       DATE '2027-01-01' + ((g * 7) % 181),
+       (ARRAY['East','North','South','West'])[1 + (g % 4)],
+       (ARRAY['Store','Web','Mobile'])[1 + (g % 3)],
+       CASE WHEN g % 200 = 0 THEN 'returned'
+            WHEN g % 50 = 0 THEN 'cancelled'
+            ELSE 'completed' END,
+       round((20 + (g % 900) + (g % 7) * 0.13)::numeric, 2)
+FROM generate_series(1, 800000) AS g;
+
+ANALYZE customers;
+ANALYZE orders;
+
+SELECT 'orders' AS table_name, count(*) AS rows FROM orders
+UNION ALL
+SELECT 'customers', count(*) FROM customers;
+SELECT status, count(*) AS rows FROM orders GROUP BY status ORDER BY rows DESC;
+```
+
+### Seq Scan baseline (sql/01_seq_scan_baseline_postgres.sql)
+
+```sql
+-- Lesson 37: the baseline plan before any secondary index exists.
+-- Read the plan bottom-up: the Seq Scan runs first, then the rows flow upward.
+SET max_parallel_workers_per_gather = 0;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'returned';
+```
+
+### Index Scan (sql/02_index_scan_postgres.sql)
+
+```sql
+-- Lesson 37: a B-tree index on status, then the same returned-orders query.
+SET max_parallel_workers_per_gather = 0;
+
+CREATE INDEX IF NOT EXISTS orders_status_idx ON orders (status);
+ANALYZE orders;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'returned';
+```
+
+### Bitmap Heap Scan (sql/03_bitmap_heap_scan_postgres.sql)
+
+```sql
+-- Lesson 37: a moderately selective filter. The planner builds a bitmap of matching rows,
+-- then visits the heap in page order. region = East is 200,000 of 800,000 rows.
+SET max_parallel_workers_per_gather = 0;
+
+CREATE INDEX IF NOT EXISTS orders_region_idx ON orders (region);
+ANALYZE orders;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id
+FROM orders
+WHERE region = 'East';
+```
+
+### Index Only Scan (sql/04_index_only_scan_postgres.sql)
+
+```sql
+-- Lesson 37: a covering index. INCLUDE stores order_id and net_revenue in the index,
+-- so the query can be answered without visiting the heap when the visibility map is current.
+SET max_parallel_workers_per_gather = 0;
+
+CREATE INDEX IF NOT EXISTS orders_status_cover_idx ON orders (status) INCLUDE (order_id, net_revenue);
+VACUUM orders;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'returned';
+```
+
+### Joins (sql/05_joins_postgres.sql)
+
+```sql
+-- Lesson 37: three join methods. Hash Join is the planner's usual choice here.
+-- Nested Loop and Merge Join are shown by turning the other methods off, so the plan is readable.
+SET max_parallel_workers_per_gather = 0;
+
+\echo === Hash Join ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT c.segment, count(*) AS returned_orders
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'returned'
+GROUP BY c.segment
+ORDER BY c.segment;
+
+\echo === Nested Loop ===
+SET enable_hashjoin = off;
+SET enable_mergejoin = off;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT c.segment, o.net_revenue
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.order_id BETWEEN 100 AND 120
+ORDER BY o.order_id;
+RESET enable_hashjoin;
+RESET enable_mergejoin;
+
+\echo === Merge Join ===
+SET enable_hashjoin = off;
+SET enable_nestloop = off;
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT o.order_id, c.segment
+FROM orders o
+JOIN customers c ON c.customer_id = o.customer_id
+WHERE o.status = 'cancelled'
+ORDER BY o.order_id;
+RESET enable_hashjoin;
+RESET enable_nestloop;
+```
+
+### Composite column order (sql/06_composite_column_order_postgres.sql)
+
+```sql
+-- Lesson 37: composite indexes and why the leading column matters.
+SET max_parallel_workers_per_gather = 0;
+
+CREATE INDEX IF NOT EXISTS orders_region_date_idx ON orders (region, order_date);
+CREATE INDEX IF NOT EXISTS orders_date_region_idx ON orders (order_date, region);
+ANALYZE orders;
+
+\echo === region and date: leading column region ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*)
+FROM orders
+WHERE region = 'East' AND order_date >= DATE '2027-06-01';
+
+\echo === date only: leading column order_date ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*)
+FROM orders
+WHERE order_date = DATE '2027-03-15';
+```
+
+### Partial index (sql/07_partial_index_postgres.sql)
+
+```sql
+-- Lesson 37: a partial index stores only the returned orders.
+SET max_parallel_workers_per_gather = 0;
+
+CREATE INDEX IF NOT EXISTS orders_returned_partial_idx ON orders (order_id) WHERE status = 'returned';
+ANALYZE orders;
+
+SELECT indexname, pg_size_pretty(pg_relation_size(indexname::regclass)) AS index_size
+FROM pg_indexes
+WHERE tablename = 'orders'
+ORDER BY indexname;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id
+FROM orders
+WHERE status = 'returned';
+```
+
+### Stale statistics (sql/08_stale_statistics_postgres.sql)
+
+```sql
+-- Lesson 37: add many returned orders without ANALYZE, then refresh statistics.
+SET max_parallel_workers_per_gather = 0;
+
+\echo === before the new returned orders ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id FROM orders WHERE status = 'returned';
+
+INSERT INTO orders
+SELECT 800000 + g,
+       1 + (g % 20000),
+       DATE '2027-07-01',
+       'East',
+       'Web',
+       'returned',
+       50.00
+FROM generate_series(1, 40000) AS g;
+
+\echo === stale statistics: estimate still describes the old table ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id FROM orders WHERE status = 'returned';
+
+ANALYZE orders;
+
+\echo === after ANALYZE: estimate catches up to the actual rows ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id FROM orders WHERE status = 'returned';
+```
+
+### When an index does not help (sql/09_when_index_does_not_help_postgres.sql)
+
+```sql
+-- Lesson 37: cases where an index does not help.
+SET max_parallel_workers_per_gather = 0;
+
+\echo === low selectivity: completed is almost every row ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'completed';
+
+\echo === function on the indexed column ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*)
+FROM orders
+WHERE lower(region) = 'east';
+
+\echo === same question written so the index can be used ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT count(*)
+FROM orders
+WHERE region = 'East';
+```
+
+### Write cost (sql/10_write_cost_postgres.sql)
+
+```sql
+-- Lesson 37: indexes speed reads and slow writes.
+SET max_parallel_workers_per_gather = 0;
+
+DROP TABLE IF EXISTS orders_write_plain;
+DROP TABLE IF EXISTS orders_write_indexed;
+CREATE TABLE orders_write_plain (LIKE orders INCLUDING DEFAULTS);
+CREATE TABLE orders_write_indexed (LIKE orders INCLUDING DEFAULTS);
+CREATE INDEX orders_write_indexed_status_idx ON orders_write_indexed (status);
+CREATE INDEX orders_write_indexed_region_idx ON orders_write_indexed (region);
+CREATE INDEX orders_write_indexed_date_idx ON orders_write_indexed (order_date);
+
+\timing on
+INSERT INTO orders_write_plain
+SELECT * FROM orders WHERE order_id <= 200000;
+INSERT INTO orders_write_indexed
+SELECT * FROM orders WHERE order_id <= 200000;
+\timing off
+
+SELECT 'plain' AS table_name, pg_size_pretty(pg_total_relation_size('orders_write_plain')) AS total_size
+UNION ALL
+SELECT 'indexed', pg_size_pretty(pg_total_relation_size('orders_write_indexed'));
+```
+
+### Challenge solution (solution/challenge_solution.sql)
+
+```sql
+-- Lesson 37 challenge solution: composite index for cancelled Web orders.
+SET max_parallel_workers_per_gather = 0;
+
+\echo === before composite index ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'cancelled' AND channel = 'Web';
+
+CREATE INDEX IF NOT EXISTS orders_status_channel_idx ON orders (status, channel);
+ANALYZE orders;
+
+\echo === after composite index ===
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'cancelled' AND channel = 'Web';
+
+SELECT CASE
+  WHEN EXISTS (
+    SELECT 1 FROM pg_indexes
+    WHERE tablename = 'orders' AND indexname = 'orders_status_channel_idx'
+  ) THEN 'CHALLENGE PASSED'
+  ELSE 'CHALLENGE FAILED'
+END AS challenge_result;
+```
+
+### Script (`challenge/cancelled_web_postgres.sql`)
+
+```sql
+-- Lesson 37 challenge starter: cancelled Web orders, before a composite index.
+SET max_parallel_workers_per_gather = 0;
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT order_id, net_revenue
+FROM orders
+WHERE status = 'cancelled' AND channel = 'Web';
+```
+
+### Verification script (`scripts/reset_lab.sh`)
+
+```bash
+#!/usr/bin/env bash
+# Lesson 37: rebuild the lab from a clean PostgreSQL 19 database.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+dropdb --if-exists harbormart_l37
+createdb harbormart_l37
+psql -d harbormart_l37 -v ON_ERROR_STOP=1 -f sql/00_build_tables_postgres.sql
+echo "Lesson 37 lab reset: harbormart_l37 with 800,000 orders and 20,000 customers."
+```
+
+### How it works, line by line
+
+- **Reset (scripts/reset_lab.sh):** recreates harbormart_l37, loads 20,000 customers and 800,000 orders, and runs ANALYZE so the planner starts with current statistics. The server reports PostgreSQL 19.0.
+- **Read bottom-up:** the most indented node runs first, and its rows flow upward. On the baseline, Seq Scan on orders is that first work.
+- **EXPLAIN (ANALYZE, BUFFERS):** ANALYZE runs the query, so actual time, actual rows, and loops are measured. BUFFERS separates shared hit, pages already in memory, from shared read, pages read from disk.
+- **Estimated versus actual rows:** the first rows value is the planner estimate. The rows value after actual time is what the node produced. loops says how many times that node ran.
+- **Seq Scan:** status = 'returned' keeps 4,000 rows and removes 796,000. The estimate was close to 4,000. One captured run printed Execution Time 60.609 ms. A later run can print a different time.
+- **Index Scan:** CREATE INDEX orders_status_idx ON orders (status) builds a B-tree. Index Cond: (status = 'returned') is the lookup. The scan then fetches those rows from the heap, which is why an index scan can still touch table pages.
+- **Bitmap Heap Scan:** region = 'East' matches 200,000 rows. Bitmap Index Scan on orders_region_idx collects the locations, then Bitmap Heap Scan reads those heap pages in order. Heap Blocks: exact=7018 is the heap pages visited.
+- **Index Only Scan:** orders_status_cover_idx is on status and INCLUDE (order_id, net_revenue). VACUUM updates the visibility map. Heap Fetches: 0 means the answer came from the index.
+- **Hash Join:** Seq Scan on customers feeds Hash. Index Scan on orders finds the returned orders. Hash Join matches customer_id. HashAggregate groups by segment, and Sort orders the three segment rows.
+- **Nested Loop:** hash joins and merge joins are turned off so the method is visible. The outer index scan returns 21 orders. The inner customers primary-key scan runs once per outer row, so loops=21.
+- **Merge Join:** hash joins and nested loops are turned off. Customers arrive in customer_id order from the primary key. Orders are sorted by customer_id. Merge Join walks the two sorted inputs together.
+- **Composite order:** orders_region_date_idx starts with region, so region = 'East' AND order_date >= 2027-06-01 uses it. orders_date_region_idx starts with order_date, so a filter on order_date alone uses that index. The leading column is the one the index can search first.
+- **Partial index:** orders_returned_partial_idx stores only returned orders and is 104 kB, smaller than the full status index. The returned-orders query can use that small index.
+- **Stale statistics:** 40,000 more returned orders are inserted without ANALYZE. Actual rows become 44,000, but the estimate stays near the old 4,000. ANALYZE updates the statistics. It does not change the rows. After ANALYZE the estimate is close to 44,000.
+- **Low selectivity:** status = 'completed' matches 784,000 rows. The planner keeps a Seq Scan, because fetching almost every row through the index would cost more than reading the table.
+- **Function on a column:** lower(region) = 'east' is applied as a Filter. Writing region = 'East' lets the region index use Index Cond.
+- **Write cost:** inserting 200,000 rows into a plain table is faster than inserting the same rows into a table with three secondary indexes. One captured run printed 184.490 ms plain and 803.567 ms indexed. The indexed table was 18 MB and the plain table was 14 MB.
+- **Challenge:** cancelled Web orders use orders_status_idx, with status as the Index Cond and channel as a Filter. After orders_status_channel_idx on (status, channel) is created, this lab's planner still chose orders_status_idx. Creating an index does not force PostgreSQL to use it.
+
+## Lessons 38-40 (coming as they are built)
+
+This guide grows with the course. Lessons 38-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
