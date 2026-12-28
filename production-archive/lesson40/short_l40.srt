@@ -1,0 +1,83 @@
+1
+00:00:00,000 --> 00:00:01,160
+A finished chart can
+
+2
+00:00:01,160 --> 00:00:02,200
+still multiply revenue
+
+3
+00:00:02,200 --> 00:00:03,600
+if two marts are joined
+
+4
+00:00:03,600 --> 00:00:04,360
+at the wrong grain.
+
+5
+00:00:05,160 --> 00:00:06,440
+Build the dashboard on
+
+6
+00:00:06,440 --> 00:00:07,680
+the validated Lesson 39
+
+7
+00:00:07,680 --> 00:00:09,520
+marts, with one grain
+
+8
+00:00:09,520 --> 00:00:10,080
+per view.
+
+9
+00:00:10,820 --> 00:00:11,620
+Refresh the views,
+
+10
+00:00:12,200 --> 00:00:12,440
+the exports,
+
+11
+00:00:12,440 --> 00:00:14,080
+and the spreadsheet with
+
+12
+00:00:14,080 --> 00:00:14,620
+one script.
+
+13
+00:00:15,460 --> 00:00:16,720
+Audit each AI draft
+
+14
+00:00:16,720 --> 00:00:17,540
+against the checked
+
+15
+00:00:17,540 --> 00:00:19,100
+numbers, and correct the
+
+16
+00:00:19,100 --> 00:00:19,840
+drafts that fail.
+
+17
+00:00:20,700 --> 00:00:21,580
+Then present the
+
+18
+00:00:21,580 --> 00:00:22,680
+executive brief only
+
+19
+00:00:22,680 --> 00:00:23,680
+from findings that
+
+20
+00:00:23,680 --> 00:00:24,620
+reconcile to paid
+
+21
+00:00:24,620 --> 00:00:29,340
+revenue of 1,263,750.27.

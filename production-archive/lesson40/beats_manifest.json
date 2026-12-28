@@ -1,0 +1,86 @@
+{
+  "beats": [
+    {
+      "id": "s01",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s01_prep.mp4",
+      "start": 0.0,
+      "end": 68.36,
+      "transition": "smoothleft",
+      "cue_phrase": "welcome back i'm",
+      "cue_time": 0.0
+    },
+    {
+      "id": "s02",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s02_prep.mp4",
+      "start": 68.36,
+      "end": 130.43,
+      "transition": "wipeleft",
+      "cue_phrase": "think of the",
+      "cue_time": 68.36
+    },
+    {
+      "id": "s03",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s03_prep.mp4",
+      "start": 130.43,
+      "end": 222.29,
+      "transition": "slideleft",
+      "cue_phrase": "start by loading",
+      "cue_time": 130.43
+    },
+    {
+      "id": "s04",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s04_prep.mp4",
+      "start": 222.29,
+      "end": 355.19,
+      "transition": "smoothright",
+      "cue_phrase": "now look at",
+      "cue_time": 222.29
+    },
+    {
+      "id": "s05",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s05_prep.mp4",
+      "start": 355.19,
+      "end": 458.33,
+      "transition": "wiperight",
+      "cue_phrase": "the spreadsheet is",
+      "cue_time": 355.19
+    },
+    {
+      "id": "s06",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s06_prep.mp4",
+      "start": 458.33,
+      "end": 593.61,
+      "transition": "circleopen",
+      "cue_phrase": "audit log records",
+      "cue_time": 458.33
+    },
+    {
+      "id": "s07",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s07a_prep.mp4",
+      "start": 593.61,
+      "end": 665.31,
+      "transition": "slideup",
+      "cue_phrase": "the executive brief",
+      "cue_time": 593.61
+    },
+    {
+      "id": "s07b",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s07b_prep.mp4",
+      "start": 665.31,
+      "end": 737.49,
+      "transition": "wipetl",
+      "cue_phrase": "and do not",
+      "cue_time": 665.31
+    },
+    {
+      "id": "s08_outro",
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/outro_4k.mp4",
+      "start": 737.49,
+      "end": 755.429,
+      "transition": "fadeblack",
+      "cue_phrase": "build the dashboard",
+      "cue_time": 737.49
+    }
+  ],
+  "audio_duration": 755.429
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "eca_locked_timeline_v1",
+  "fps": 30,
+  "xfade_dur": 0.45,
+  "xfade_frames": 14,
+  "chunk_size": 16,
+  "audio_path": "/workspace/data-analysis-2027/lesson40/audio/lesson40_master.wav",
+  "audio_dur": 755.4286,
+  "transition_sfx_count": 1,
+  "output": "/workspace/data-analysis-2027/lesson40/lesson40_4k.mp4",
+  "master": null,
+  "total_frames": 22663,
+  "chunks": [
+    {
+      "chunk": 0,
+      "first_beat": 0,
+      "last_beat": 8,
+      "start": 0.0,
+      "end": 755.4333,
+      "frames": 22663
+    }
+  ],
+  "beats": [
+    {
+      "idx": 0,
+      "start": 0.0,
+      "end": 68.36,
+      "frame_start": 0,
+      "frame_end": 2051,
+      "placed_start": 0.0,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s01_prep.mp4",
+      "cue_phrase": "welcome back i'm"
+    },
+    {
+      "idx": 1,
+      "start": 68.36,
+      "end": 130.43,
+      "frame_start": 2051,
+      "frame_end": 3913,
+      "placed_start": 68.3667,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s02_prep.mp4",
+      "cue_phrase": "think of the"
+    },
+    {
+      "idx": 2,
+      "start": 130.43,
+      "end": 222.29,
+      "frame_start": 3913,
+      "frame_end": 6669,
+      "placed_start": 130.4333,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s03_prep.mp4",
+      "cue_phrase": "start by loading"
+    },
+    {
+      "idx": 3,
+      "start": 222.29,
+      "end": 355.19,
+      "frame_start": 6669,
+      "frame_end": 10656,
+      "placed_start": 222.3,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s04_prep.mp4",
+      "cue_phrase": "now look at"
+    },
+    {
+      "idx": 4,
+      "start": 355.19,
+      "end": 458.33,
+      "frame_start": 10656,
+      "frame_end": 13750,
+      "placed_start": 355.2,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s05_prep.mp4",
+      "cue_phrase": "the spreadsheet is"
+    },
+    {
+      "idx": 5,
+      "start": 458.33,
+      "end": 593.61,
+      "frame_start": 13750,
+      "frame_end": 17808,
+      "placed_start": 458.3333,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s06_prep.mp4",
+      "cue_phrase": "audit log records"
+    },
+    {
+      "idx": 6,
+      "start": 593.61,
+      "end": 665.31,
+      "frame_start": 17808,
+      "frame_end": 19959,
+      "placed_start": 593.6,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s07a_prep.mp4",
+      "cue_phrase": "the executive brief"
+    },
+    {
+      "idx": 7,
+      "start": 665.31,
+      "end": 737.49,
+      "frame_start": 19959,
+      "frame_end": 22125,
+      "placed_start": 665.3,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/s07b_prep.mp4",
+      "cue_phrase": "and do not"
+    },
+    {
+      "idx": 8,
+      "start": 737.49,
+      "end": 755.429,
+      "frame_start": 22125,
+      "frame_end": 22663,
+      "placed_start": 737.5,
+      "clip_path": "/workspace/data-analysis-2027/lesson40/scenes/prepped/outro_4k.mp4",
+      "cue_phrase": "build the dashboard"
+    }
+  ],
+  "assembly_mode": "hard_cut_stream_copy",
+  "act_break_indices": [
+    8
+  ],
+  "assembly_stats": {
+    "copied_beats": 0,
+    "losslessly_trimmed_beats": 0,
+    "normalized_beats": 8,
+    "encoded_frames": 18062,
+    "copied_frames": 4601
+  }
+}

@@ -1,0 +1,337 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.860
+Welcome back, I'm Emmanuel Corels. A chart can look finished and still multiply the revenue
+
+00:00:05.860 --> 00:00:10.040
+underneath it, because two validated tables were joined at the wrong grain.
+
+00:00:10.980 --> 00:00:17.060
+Lesson 40 is Capstone Part 2. Build the Refreshable Dashboard, audit AI contributions,
+
+00:00:18.140 --> 00:00:23.680
+and present the Executive Brief. We start from the Lesson 39 marks, not from the Raw export.
+
+00:00:24.560 --> 00:00:31.600
+Those marks already passed 10 validation tests and paid revenue reconciled at 1263750.75.
+
+00:00:32.280 --> 00:00:37.400
+If we join them carelessly, the dashboard can show 10 times that amount and still look tidy.
+
+00:00:38.280 --> 00:00:42.160
+The lab files for this lesson are in the Lesson 40 lab folder of the course resources.
+
+00:00:43.200 --> 00:00:47.360
+The Inputs folder holds copies of the validated marks, the exception tables,
+
+00:00:48.140 --> 00:00:52.040
+and the Lesson 39 validation results, so you can refresh the dashboard yourself.
+
+00:00:52.600 --> 00:00:57.340
+By the end, you will have dashboard views, a spreadsheet that reveals from those views,
+
+00:00:58.040 --> 00:01:03.400
+an audit log of AI contributions, and an Executive Brief whose findings match the validated numbers.
+
+00:01:04.260 --> 00:01:07.720
+This is the last lab in the course, so we will close with a short wrap up.
+
+00:01:08.360 --> 00:01:12.660
+Think of the dashboard as a set of label trays, not as one pile of every table.
+
+00:01:13.660 --> 00:01:19.540
+Each tray holds one grain. One tray is the headline numbers. One tray is one rope a plan.
+
+00:01:20.260 --> 00:01:26.500
+One tray is one rope a region. One tray is one rope a status. One tray is one rope a invoice
+
+00:01:26.500 --> 00:01:32.140
+month. If you pour two trays together and then add them up, the same revenue can land in the
+
+00:01:32.140 --> 00:01:38.600
+total modern ones. Mat subscription is one rope a valid subscription. Mat monthly revenue is one
+
+00:01:38.600 --> 00:01:44.980
+rope a invoice month, region, and plan. Lesson 40 keeps those grains separate. The refresh is
+
+00:01:45.030 --> 00:01:49.510
+the other half of the design. A refreshable dashboard starts from the validated files,
+
+00:01:50.190 --> 00:01:55.370
+rebuilds the views, exports the results, and rebuilds the workbook with one script. If a check
+
+00:01:55.370 --> 00:02:00.430
+fails, the script stops, and the brief should not be published. We will also keep a written
+
+00:02:00.430 --> 00:02:06.510
+audit of AI help. An AI suggestion is a draft. It becomes part of the analysis only after a
+
+00:02:06.510 --> 00:02:15.010
+person checks it against the validated numbers and records were changed. Start by loading the
+
+00:02:15.010 --> 00:02:22.570
+refresh.sh. The script drops and recreates the database HarborMart L40, then runs SQL slash
+
+00:02:22.570 --> 00:02:29.170
+zero zero load mats.SQL. That file creates mat subscription and mat monthly revenue,
+
+00:02:29.650 --> 00:02:35.450
+plus the two exception tables and copies the CSV files from the inputs folder. It does not
+
+00:02:35.450 --> 00:02:43.390
+reload the raw export. Next SQL slash zero one dashboard views.SQL creates five views. It counts
+
+00:02:43.390 --> 00:02:48.950
+valid subscriptions and it counts active, paused, and canceled subscriptions with filtered counts.
+
+00:02:49.710 --> 00:02:54.450
+It reads paid revenue from the subscription mat and it reads paid revenue again from the
+
+00:02:54.450 --> 00:02:59.810
+monthly mat so the two mats can be compared on the dashboard itself. It also counts subscription
+
+00:02:59.810 --> 00:03:05.550
+exceptions and invoice exceptions so the brief can say what stayed outside the mat. The plan
+
+00:03:05.550 --> 00:03:10.630
+view groups mat subscription by plan name. It counts subscriptions, sums paid revenue,
+
+00:03:10.630 --> 00:03:16.010
+and computes each plan's share of the total with a window sum. The region view does the same
+
+00:03:16.010 --> 00:03:20.850
+grouping by region. The status view groups by status and computes the share of subscriptions.
+
+00:03:21.770 --> 00:03:26.510
+The monthly view groups mat monthly revenue by invoice month and some paid invoices,
+
+00:03:26.850 --> 00:03:32.850
+failed invoices, and paid revenue. Each view reads one mat. None of them joins the subscription mat
+
+00:03:32.850 --> 00:03:38.770
+to the monthly mat. After the views exist, the refresh script exports each view to a CSV in outputs,
+
+00:03:38.770 --> 00:03:44.130
+runs the dashboard checks, and builds the workbook. Now look at the grain trap directly.
+
+00:03:44.830 --> 00:03:50.790
+Suppose an assistant joins mat subscription to mat monthly revenue on plan ID and then some
+
+00:03:50.790 --> 00:03:57.030
+paid revenue from the subscription mat. Each plan has 10 monthly rows because there are five months
+
+00:03:57.030 --> 00:04:02.570
+and two region groups for that plan. Every subscription is repeated once for each of those
+
+00:04:02.570 --> 00:04:12.230
+monthly rows. Run that join. The sum is 12637502.70. That is exactly 10 times the validated paid
+
+00:04:12.230 --> 00:04:20.590
+revenue 1263750.27. The number is still wrong. Before we read the dashboard exports, pause and
+
+00:04:20.590 --> 00:04:27.470
+predict whether the plan view, which groups only the subscription mat, will match 1263750.27
+
+00:04:27.470 --> 00:04:33.550
+or the inflated join. Now read the exports. The KPI export has 12,000 valid subscriptions,
+
+00:04:34.450 --> 00:04:44.390
+9600 active, 12,000 paused, and 12,000 cancelled. Paid revenue is the same 1263750.27. Subscription
+
+00:04:44.390 --> 00:04:53.470
+exceptions are 45. Invoice exceptions are 524. The plan export has four rows. Business is 5745507,
+
+00:04:54.190 --> 00:05:10.030
+which is 45.5%. Family is 344615.09, 27.3%. Plus is 229765.06, 18.2%. Basic is 11435.05, 9.1%.
+
+00:05:10.030 --> 00:05:21.850
+The region export keeps on known. East is 560787.82. North is 11187.90 and 30508.84 across 292
+
+00:05:21.850 --> 00:05:30.390
+subscriptions. The monthly export is stable for three months, January 315,935.07, and March
+
+00:05:30.390 --> 00:05:44.130
+315,945.06. April is 210,633.38, and May is 105,321.68. The two mats match each other. The plan,
+
+00:05:44.390 --> 00:05:49.990
+region and monthly views each reconcile to the KPI. The status view counts all 12,000 subscriptions.
+
+00:05:50.630 --> 00:05:54.610
+The plan view has one row per plan, and the monthly view has one row per month.
+
+00:05:55.190 --> 00:06:03.050
+The spreadsheet is not typed by hand. Scripts slash build dashboard.py reads the exported CSV files
+
+00:06:03.050 --> 00:06:10.710
+and writes dashboard slash HarborMart plus dashboard.xlsx. The refresh script calls it,
+
+00:06:11.090 --> 00:06:18.150
+so a new mat export rebuilds the workbook. Open the KPI sheet. The title says HarborMart plus
+
+00:06:18.150 --> 00:06:23.330
+validated dashboard. And the note says the source is the lesson 39 validated maths.
+
+00:06:24.230 --> 00:06:31.030
+The metric rows are the same KPI export. 12,000 value subscriptions, 9600 active,
+
+00:06:31.550 --> 00:06:44.070
+1200 post, 1200 cancelled, paid revenue, 1263750.27. Monthly might paid revenue, 1263750.27,
+
+00:06:44.630 --> 00:06:51.370
+45 subscription exceptions, and 524 invoice exceptions. The bi-plan sheet lists the four
+
+00:06:51.370 --> 00:06:57.530
+plans with subscriptions, paid revenue, and revenue share, and it draws a column chart of paid revenue
+
+00:06:57.530 --> 00:07:04.890
+by plan. Business is the tallest bar, then family, plus, and basic. The bi-region sheet does the same
+
+00:07:04.890 --> 00:07:11.890
+for east, west, south, north, and unknown. Unknown stays on the chart because removing it would make
+
+00:07:11.890 --> 00:07:16.750
+the regional bars fail to add up to the KPI. The bi-status sheet lists active,
+
+00:07:17.210 --> 00:07:24.770
+post, and cancelled, which shares of 80%, 10%, and 10%. The monthly sheet lists paid invoices,
+
+00:07:25.390 --> 00:07:29.550
+failed invoices, and paid revenue for each invoice month, with a line chart.
+
+00:07:30.570 --> 00:07:37.150
+January through March, sit near 316,000. April and May step down. The workbook is a view of the exports.
+
+00:07:38.110 --> 00:07:45.510
+The audit log records each AI draft and the human check. Open audit slash AIcontributionaudits.csv.
+
+00:07:46.330 --> 00:07:51.510
+The first prompt asks for paid revenue by plan. The draft joins the subscription
+
+00:07:51.510 --> 00:08:01.270
+mat to the monthly mat on plan ID. The verification is the join we just ran. The sum becomes 12637502.70.
+
+00:08:02.230 --> 00:08:08.210
+The human change uses the plan view, which groups mat subscription only. The verified plan
+
+00:08:08.210 --> 00:08:17.110
+total is 1263750227. The second prompt asks what paid revenue should mean. The draft multiplied
+
+00:08:17.110 --> 00:08:22.330
+monthly price by the number of subscriptions. That ignores failed payments, missing amounts,
+
+00:08:22.750 --> 00:08:28.090
+and how many invoices were actually paid. The change keeps paid revenue from the validated mat,
+
+00:08:28.090 --> 00:08:33.810
+which sums paid invoice amounts only. The third prompt counted statuses from the raw
+
+00:08:33.810 --> 00:08:39.030
+subscriptions file. That file still has mixed spellings, including active with spaces,
+
+00:08:39.770 --> 00:08:44.990
+and the spelling cancelled, and it still has duplicate rows. The change counts status from
+
+00:08:44.990 --> 00:08:52.390
+mat subscription, where staging already standardized the values. The result is 9600 active, 1200
+
+00:08:52.390 --> 00:08:58.510
+paused, and 1200 cancelled. The fourth prompt explained the April and May drop as a cancellation
+
+00:08:58.510 --> 00:09:05.170
+collapse. The raw invoice export itself has fewer rows in those months, 8040 in April,
+
+00:09:05.690 --> 00:09:13.030
+and 4005 in May, against 12015 in each of January, February, and March. The change states the lower
+
+00:09:13.030 --> 00:09:18.530
+totals and does not call the drop churn. The fifth prompt suggested dropping unknown from the
+
+00:09:18.530 --> 00:09:26.030
+regional chart. Unknown is 292 valid subscriptions, and 300508.84 of paid revenue.
+
+00:09:26.750 --> 00:09:31.250
+Dropping it would break the reconciliation. The change keeps unknown as its own bar.
+
+00:09:32.030 --> 00:09:37.130
+The sixth prompt drafted the headline. Business is the largest plan, and east is the largest
+
+00:09:37.130 --> 00:09:48.510
+region on validated paid revenue of 1263750227. That matched the plan and region views, so the
+
+00:09:49.070 --> 00:09:52.930
+five drafts were corrected, one draft was accepted after it was checked.
+
+00:09:53.610 --> 00:10:00.350
+The executive brief is docs.executivebrief.md. It answers the scoped question with numbers that
+
+00:10:00.350 --> 00:10:08.570
+the dashboard checks already proved. The headline is that validated paid revenue is 1263750.27
+
+00:10:08.570 --> 00:10:17.510
+across 12,000 valid subscriptions. Business is the largest plan at 574-535-07, and east is the
+
+00:10:17.510 --> 00:10:26.730
+largest region at 560-787.82. The status finding is 960 active, 1200 post, and 1200 cancelled.
+
+00:10:27.590 --> 00:10:34.270
+The region finding keeps unknown at 35508. The month finding reports the stable first three months,
+
+00:10:34.910 --> 00:10:39.790
+and the lower April and May totals, with the caveats that the export contains fewer invoices
+
+00:10:39.790 --> 00:10:46.130
+in those months. The brief also names the exceptions kept out of the mat. 45 often customer subscriptions,
+
+00:10:46.770 --> 00:10:53.290
+and 524 invoice exceptions, which are 494 missing amounts, and 30 often subscriptions.
+
+00:10:54.190 --> 00:10:59.070
+The recommendation is to review post subscriptions, and repair missing regions, and missing invoice
+
+00:10:59.070 --> 00:11:04.730
+amounts at the source. Refresh with script slash doffesh whenever the lesson 39 marks are rebuilt,
+
+00:11:05.310 --> 00:11:10.890
+and do not publish a number that fills a dashboard check. Here is a production reality check. A scheduled
+
+00:11:10.890 --> 00:11:15.630
+refresh can succeed technically, and still publish a wrong chat if a later change joins
+
+00:11:15.630 --> 00:11:21.230
+to grains, or if someone paced an AI sentence that was never checked. Keep the views at one grain,
+
+00:11:21.690 --> 00:11:25.410
+keep the audit log beside the brief, and fill the refresh when a check fails.
+
+00:11:26.010 --> 00:11:33.010
+Run Python 3 Verify Lesson 40.py. It checks the KPI, the dashboard checks, the view sums,
+
+00:11:33.490 --> 00:11:44.790
+the audit log, the brief figures, and the workbook. It prints Lesson 40 re-v
+
+00:11:44.790 --> 00:11:51.730
+with failed invoices in the monthly mat. Those totals are 1533, so the solution prints pass.
+
+00:11:52.310 --> 00:11:57.390
+Now the course wrap up. Across this course you cleaned data, reconciled control totals,
+
+00:11:58.190 --> 00:12:02.910
+built refreshes, and handed work over with metric definitions. The capstone put that
+
+00:12:02.910 --> 00:12:09.210
+path in order. Scope the question. Profile the romance, model in layers, validate before you chat.
+
+00:12:10.010 --> 00:12:13.970
+Refresh the dashboard from the validated mat, audit AI drafts against the numbers,
+
+00:12:13.970 --> 00:12:16.670
+then write the brief only from results that passed.
+
+00:12:17.490 --> 00:12:24.030
+Build the dashboard on the validated mat, and keep each view at one grain. Refresh it from the
+
+00:12:24.030 --> 00:12:29.970
+mat exports, audit every AI draft against the checked numbers, and present only the findings
+
+00:12:29.970 --> 00:12:34.810
+that reconcile. That is the end of the capstone, and the end of the course labs.

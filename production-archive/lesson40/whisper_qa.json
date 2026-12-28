@@ -1,0 +1,10 @@
+{
+  "model": "base.en",
+  "fp16": false,
+  "repetitions": 0,
+  "master_segments": 112,
+  "short_segments": 6,
+  "emmanuel_corels_srt_count": 1,
+  "spelled_trejj_hits": 0,
+  "notes": "Whisper base.en audit of Lesson 40 master and Short transcripts. No repeated segments. Emmanuel Corels appears once in the master captions and not in the outro. Whisper sometimes writes mart as mat, matching the Lesson 39 caption pattern."
+}
