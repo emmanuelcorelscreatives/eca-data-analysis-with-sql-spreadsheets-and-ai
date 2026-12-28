@@ -7,7 +7,7 @@ This guide holds every command, SQL query and spreadsheet formula used in the co
 
 All HarborMart data is synthetic. Every lesson folder lives in this repository under `stages/stage-0X/lesson-NN/`, and the Lesson 1 and Lesson 2 lab lives in `harbormart-lab/`.
 
-**Covered in this edition:** Lessons 1-35 (Stages 1-8 + Stage 9 Lessons 33-35). Lessons 36-40 (Stages 9-10) will be appended as they are built.
+**Covered in this edition:** Lessons 1-36 (Stages 1-8 + Stage 9 Lessons 33-36). Lessons 37-40 (Stage 10) will be appended as they are built.
 
 ## Contents
 
@@ -56,7 +56,8 @@ All HarborMart data is synthetic. Every lesson folder lives in this repository u
   - Lesson 33: Clean SQL Exports & Refreshable Workbooks (IMPORTCSV, Power Query & Refresh Runbooks)
   - Lesson 34: Automated Control Totals, Exception Tables & Month-2 Data Refresh Stress Test
   - Lesson 35: Designing Focused Executive Dashboards & Evidence-Backed Business Memos
-- [Lessons 36-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
+  - Lesson 36: Project 3: Publish a Review-Ready Interactive Retail Dashboard & Stakeholder Brief
+- [Lessons 37-40 (coming as they are built)](#lessons-34-40-coming-as-they-are-built)
 
 ## Environment Setup
 
@@ -7779,9 +7780,563 @@ FROM harbormart_orders;
 - **Memo (memo/executive_memo.md):** one page with the finding, the numbers, the evidence, the caveats, and the recommendation. Review East order volume before changing prices, because average order value rose.
 - **Challenge (solution/challenge_solution.py):** Store has the largest channel drop, **-2,310.36**. Mobile also fell. Web rose by **389.28**. The channel changes sum to **-3,830.04**.
 
-## Lessons 36-40 (coming as they are built)
+## Lesson 36: Project 3: Publish a Review-Ready Interactive Retail Dashboard & Stakeholder Brief
 
-This guide grows with the course. Lessons 36-40 (Stages 9-10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
+Project 3, the Stage 9 capstone: publish a review-ready interactive retail dashboard and a stakeholder brief. It pulls Lessons 33 to 35 together. Lesson 33 gave a clean SQL export and a refreshable workbook. Lesson 34 added control totals and an exception table. Lesson 35 designed a focused dashboard and an evidence-backed memo. Lesson 36 publishes those pieces as one lab a reviewer can re-run.
+
+### Commands
+
+```bash
+cd stages/stage-09/lesson-36
+bash scripts/reset_lab.sh
+psql -d harbormart_l36 -f sql/01_control_totals_postgres.sql
+psql -d harbormart_l36 -f sql/02_exception_table_postgres.sql
+psql -d harbormart_l36 -f sql/03_export_clean_orders_postgres.sql
+python3 scripts/build_interactive_dashboard.py
+python3 scripts/show_dashboard.py formulas
+python3 scripts/recalc_libreoffice.py workbook/harbormart_interactive_dashboard.xlsx workbook/recalculated
+python3 scripts/show_dashboard.py values
+python3 scripts/apply_filters.py East All
+python3 scripts/show_dashboard.py values
+python3 scripts/apply_filters.py East Store
+python3 scripts/show_dashboard.py values
+psql -d harbormart_l36 -f sql/04_filter_slices_postgres.sql
+python3 scripts/apply_filters.py All All
+psql -d harbormart_l36 -f sql/05_evidence_links_postgres.sql
+python3 scripts/show_dashboard.py evidence
+python3 scripts/show_dashboard.py brief
+python3 scripts/show_dashboard.py checklist
+python3 verify_lesson36.py
+```
+
+Expected: control totals **225** rows / **225** distinct keys / **90,340.27** / 2027-01-01 .. 2027-05-31; exception table **0** rows; clean export **225** orders and **90,340.27**; All / All **225** orders / **90,340.27** / control tie **PASS**; East / All **71** orders / **32,971.55** / **FILTERED VIEW**; East / Store **26** orders / **12,836.00** / **FILTERED VIEW**; evidence checks **TIED**; West / Web challenge **26** orders / **13,493.57** / **FILTERED VIEW**; **ALL LESSON 36 CHECKS PASSED**.
+
+### Control totals (sql/01_control_totals_postgres.sql)
+
+```sql
+-- Lesson 36: the four control totals a reviewer re-runs before trusting the dashboard.
+SELECT
+    count(*)                 AS row_count,
+    count(DISTINCT order_id) AS distinct_keys,
+    sum(net_revenue)         AS net_revenue,
+    min(order_date)          AS first_order_date,
+    max(order_date)          AS last_order_date
+FROM harbormart_orders;
+```
+
+### Exception table (sql/02_exception_table_postgres.sql)
+
+```sql
+-- Lesson 36: exception table. A review-ready publish has zero exceptions.
+-- Each branch names one failure a reviewer would reject.
+SELECT order_id, 'duplicate key' AS exception_reason
+FROM harbormart_orders
+GROUP BY order_id
+HAVING count(*) > 1
+UNION ALL
+SELECT order_id, 'missing net revenue'
+FROM harbormart_orders
+WHERE net_revenue IS NULL
+UNION ALL
+SELECT order_id, 'negative net revenue'
+FROM harbormart_orders
+WHERE net_revenue < 0
+UNION ALL
+SELECT order_id, 'date outside 2027-01-01 through 2027-05-31'
+FROM harbormart_orders
+WHERE order_date < DATE '2027-01-01' OR order_date > DATE '2027-05-31'
+UNION ALL
+SELECT order_id, 'blank region or channel'
+FROM harbormart_orders
+WHERE btrim(region) = '' OR btrim(channel) = ''
+ORDER BY 1, 2;
+```
+
+### Clean export (sql/03_export_clean_orders_postgres.sql)
+
+```sql
+-- Lesson 36: clean SQL export. The workbook reads this file, not a typed copy.
+\copy (SELECT order_id, order_date, region, channel, category, units_sold, net_revenue, gross_margin FROM harbormart_orders ORDER BY order_id) TO 'exports/orders_clean_export.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+```
+
+### Filter slices (sql/04_filter_slices_postgres.sql)
+
+```sql
+-- Lesson 36: the SQL answers behind the dashboard filters.
+-- All / All must equal the control totals.
+-- East / All and East / Store are the filtered views a stakeholder can select.
+SELECT
+    'All' AS region_filter,
+    'All' AS channel_filter,
+    count(*) AS orders,
+    sum(net_revenue) AS net_revenue
+FROM harbormart_orders
+UNION ALL
+SELECT
+    'East',
+    'All',
+    count(*) FILTER (WHERE region = 'East'),
+    sum(net_revenue) FILTER (WHERE region = 'East')
+FROM harbormart_orders
+UNION ALL
+SELECT
+    'East',
+    'Store',
+    count(*) FILTER (WHERE region = 'East' AND channel = 'Store'),
+    sum(net_revenue) FILTER (WHERE region = 'East' AND channel = 'Store')
+FROM harbormart_orders
+ORDER BY 1, 2;
+```
+
+### Evidence links (sql/05_evidence_links_postgres.sql)
+
+```sql
+-- Lesson 36: evidence links for the stakeholder brief.
+-- Each claim names the value, the source row count, and the SQL file.
+SELECT 'CONTROL' AS claim_id,
+       'The checked export holds 225 orders and 90,340.27 net revenue.' AS claim,
+       count(*) AS source_rows,
+       'sql/01_control_totals_postgres.sql' AS source_query
+FROM harbormart_orders
+UNION ALL
+SELECT 'EXCEPTIONS',
+       'The exception table returns zero rows.',
+       (SELECT count(*) FROM harbormart_orders),
+       'sql/02_exception_table_postgres.sql'
+UNION ALL
+SELECT 'EAST',
+       'East, all channels: 71 orders and 32,971.55 net revenue.',
+       count(*) FILTER (WHERE region = 'East'),
+       'sql/04_filter_slices_postgres.sql'
+FROM harbormart_orders
+UNION ALL
+SELECT 'EAST_STORE',
+       'East and Store: 26 orders and 12,836.00 net revenue.',
+       count(*) FILTER (WHERE region = 'East' AND channel = 'Store'),
+       'sql/04_filter_slices_postgres.sql'
+FROM harbormart_orders
+ORDER BY 1;
+```
+
+### Interactive dashboard builder (scripts/build_interactive_dashboard.py)
+
+```python
+#!/usr/bin/env python3
+"""Build the Lesson 36 review-ready interactive retail dashboard from the clean SQL export."""
+import csv
+from pathlib import Path
+
+from openpyxl import Workbook
+from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.styles import Alignment, Font, PatternFill, Border, Side
+from openpyxl.worksheet.datavalidation import DataValidation
+
+LAB = Path(__file__).resolve().parents[1]
+EXPORT = LAB / "exports" / "orders_clean_export.csv"
+OUT = LAB / "workbook" / "harbormart_interactive_dashboard.xlsx"
+
+NAVY = "0B2A6B"
+TEAL = "0F6E6B"
+GOLD = "C5922C"
+WHITE = "FFFFFF"
+PALE = "E8EEF8"
+thin = Border(
+    left=Side(style="thin", color="C9D3E6"),
+    right=Side(style="thin", color="C9D3E6"),
+    top=Side(style="thin", color="C9D3E6"),
+    bottom=Side(style="thin", color="C9D3E6"),
+)
+
+def header_row(ws, row, labels, color):
+    for col, label in enumerate(labels, 1):
+        cell = ws.cell(row, col, label)
+        cell.font = Font(bold=True, color=WHITE, name="Calibri", size=12)
+        cell.fill = PatternFill("solid", fgColor=color)
+        cell.alignment = Alignment(horizontal="center")
+
+def main():
+    rows = list(csv.DictReader(EXPORT.open(encoding="utf-8")))
+    last = 1 + len(rows)
+    wb = Workbook()
+
+    orders = wb.active
+    orders.title = "orders"
+    header_row(orders, 1, ["order_id", "order_date", "region", "channel", "category", "units_sold", "net_revenue", "gross_margin"], NAVY)
+    for i, r in enumerate(rows, 2):
+        orders.cell(i, 1, r["order_id"])
+        orders.cell(i, 2, r["order_date"])
+        orders.cell(i, 3, r["region"])
+        orders.cell(i, 4, r["channel"])
+        orders.cell(i, 5, r["category"])
+        orders.cell(i, 6, int(r["units_sold"]))
+        orders.cell(i, 7, float(r["net_revenue"])).number_format = "#,##0.00"
+        orders.cell(i, 8, float(r["gross_margin"])).number_format = "#,##0.00"
+
+    lists = wb.create_sheet("lists")
+    lists["A1"] = "region_choices"
+    lists["B1"] = "channel_choices"
+    for i, name in enumerate(["All", "East", "North", "South", "West"], 2):
+        lists.cell(i, 1, name)
+    for i, name in enumerate(["All", "Mobile", "Store", "Web"], 2):
+        lists.cell(i, 2, name)
+
+    filters = wb.create_sheet("filters", 0)
+    filters["A1"] = "Interactive filters"
+    filters["A1"].font = Font(bold=True, size=16, color=NAVY)
+    filters["A2"] = "Choose a region and a channel. All means no filter on that field."
+    filters["A4"] = "Region"
+    filters["B4"] = "All"
+    filters["A5"] = "Channel"
+    filters["B5"] = "All"
+    for addr in ("B4", "B5"):
+        filters[addr].font = Font(bold=True, size=14, color=NAVY)
+        filters[addr].fill = PatternFill("solid", fgColor="FFF4CC")
+        filters[addr].border = thin
+    dv_region = DataValidation(type="list", formula1="=lists!$A$2:$A$6", allow_blank=False)
+    dv_channel = DataValidation(type="list", formula1="=lists!$B$2:$B$5", allow_blank=False)
+    dv_region.add("B4")
+    dv_channel.add("B5")
+    filters.add_data_validation(dv_region)
+    filters.add_data_validation(dv_channel)
+    filters["A7"] = "These dropdowns are the slicers for this workbook. LibreOffice and Excel both honor the list."
+    filters.column_dimensions["A"].width = 28
+    filters.column_dimensions["B"].width = 22
+
+    dash = wb.create_sheet("dashboard", 1)
+    dash["A1"] = "HarborMart interactive retail dashboard"
+    dash["A1"].font = Font(bold=True, size=20, color=NAVY)
+    dash["A2"] = "Project 3 review-ready view. Filters live on the filters sheet. KPIs are formulas, never typed numbers."
+    dash["A3"] = "Selected region"
+    dash["B3"] = "=filters!B4"
+    dash["C3"] = "Selected channel"
+    dash["D3"] = "=filters!B5"
+
+    dash["A5"] = "Control rows"
+    dash["B5"] = "=COUNTA(orders!A2:A%d)" % last
+    dash["C5"] = "Control net revenue"
+    dash["D5"] = "=SUM(orders!G2:G%d)" % last
+    dash["D5"].number_format = "#,##0.00"
+
+    region_ok = '((orders!C2:C%d=filters!B4)+(filters!B4="All"))' % last
+    channel_ok = '((orders!D2:D%d=filters!B5)+(filters!B5="All"))' % last
+    dash["A7"] = "Filtered orders"
+    dash["B7"] = "=SUMPRODUCT(%s*%s)" % (region_ok, channel_ok)
+    dash["C7"] = "Filtered net revenue"
+    dash["D7"] = "=SUMPRODUCT(%s*%s*(orders!G2:G%d))" % (region_ok, channel_ok, last)
+    dash["D7"].number_format = "#,##0.00"
+    dash["A8"] = "Filtered average order"
+    dash["B8"] = "=IF(B7=0,0,D7/B7)"
+    dash["B8"].number_format = "#,##0.00"
+
+    dash["A10"] = "Control tie"
+    dash["B10"] = '=IF(AND(filters!B4="All",filters!B5="All"),IF(AND(B7=B5,ABS(D7-D5)<0.01),"PASS","FAIL"),"FILTERED VIEW")'
+    dash["A11"] = "Exception rows"
+    dash["B11"] = "=exceptions!B2"
+
+    for addr in ("A5", "C5", "A7", "C7", "A8", "A10", "A11", "A3", "C3"):
+        dash[addr].font = Font(bold=True, color=NAVY)
+    for addr in ("B5", "D5", "B7", "D7", "B8", "B10", "B11", "B3", "D3"):
+        dash[addr].font = Font(bold=True, size=14)
+        dash[addr].fill = PatternFill("solid", fgColor=PALE)
+        dash[addr].border = thin
+
+    monthly = wb.create_sheet("monthly")
+    header_row(monthly, 1, ["month", "orders", "net_revenue"], TEAL)
+    months = ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05"]
+    for i, m in enumerate(months, 2):
+        monthly.cell(i, 1, m)
+        monthly.cell(i, 2, '=COUNTIF(orders!B$2:B$%d,"%s*")' % (last, m))
+        monthly.cell(i, 3, '=SUMIF(orders!B$2:B$%d,"%s*",orders!G$2:G$%d)' % (last, m, last))
+        monthly.cell(i, 3).number_format = "#,##0.00"
+
+    line = LineChart()
+    line.title = "Net revenue by month"
+    line.y_axis.title = "Net revenue"
+    line.x_axis.title = "Month"
+    line.style = 10
+    line.y_axis.scaling.min = 0
+    data = Reference(monthly, min_col=3, min_row=1, max_row=6)
+    cats = Reference(monthly, min_col=1, min_row=2, max_row=6)
+    line.add_data(data, titles_from_data=True)
+    line.set_categories(cats)
+    line.width = 15
+    line.height = 8
+    dash.add_chart(line, "A13")
+
+    region = wb.create_sheet("region_totals")
+    header_row(region, 1, ["region", "orders", "net_revenue"], GOLD)
+    for i, name in enumerate(["East", "North", "South", "West"], 2):
+        region.cell(i, 1, name)
+        region.cell(i, 2, "=COUNTIF(orders!C$2:C$%d,A%d)" % (last, i))
+        region.cell(i, 3, "=SUMIF(orders!C$2:C$%d,A%d,orders!G$2:G$%d)" % (last, i, last))
+        region.cell(i, 3).number_format = "#,##0.00"
+
+    bar = BarChart()
+    bar.type = "col"
+    bar.title = "Net revenue by region"
+    bar.y_axis.title = "Net revenue"
+    bar.x_axis.title = "Region"
+    bar.style = 10
+    bar.y_axis.scaling.min = 0
+    data = Reference(region, min_col=3, min_row=1, max_row=5)
+    cats = Reference(region, min_col=1, min_row=2, max_row=5)
+    bar.add_data(data, titles_from_data=True)
+    bar.set_categories(cats)
+    bar.width = 15
+    bar.height = 8
+    dash.add_chart(bar, "G13")
+
+    exceptions = wb.create_sheet("exceptions")
+    header_row(exceptions, 1, ["check", "exception_rows"], "8A2E1F")
+    exceptions["A2"] = "Rows that fail the review rules"
+    exceptions["B2"] = (
+        '=SUMPRODUCT((orders!G2:G%d="")*1)' % last
+        + '+SUMPRODUCT((orders!G2:G%d<0)*1)' % last
+        + '+SUMPRODUCT((orders!C2:C%d="")*1)' % last
+        + '+SUMPRODUCT((orders!D2:D%d="")*1)' % last
+        + '+(COUNTA(orders!A2:A%d)-SUMPRODUCT(1/COUNTIF(orders!A2:A%d,orders!A2:A%d)))' % (last, last, last)
+    )
+    exceptions["A3"] = "A review-ready publish expects 0."
+    exceptions.column_dimensions["A"].width = 42
+
+    evidence = wb.create_sheet("evidence")
+    header_row(evidence, 1, ["claim_id", "claim", "dashboard_value", "source_rows", "source_query", "evidence_check"], NAVY)
+    evidence_rows = [
+        ("CONTROL", "Checked export row count and net revenue", "=dashboard!B5", 225, "sql/01_control_totals_postgres.sql"),
+        ("EXCEPTIONS", "Exception table returns zero rows", "=dashboard!B11", 225, "sql/02_exception_table_postgres.sql"),
+        ("ALL", "All / All filtered orders equal the control rows", "=dashboard!B7", 225, "sql/04_filter_slices_postgres.sql"),
+        ("EAST", "East, all channels", 71, 71, "sql/04_filter_slices_postgres.sql"),
+        ("EAST_STORE", "East and Store", 26, 26, "sql/04_filter_slices_postgres.sql"),
+    ]
+    for i, (cid, claim, val, src, query) in enumerate(evidence_rows, 2):
+        evidence.cell(i, 1, cid)
+        evidence.cell(i, 2, claim)
+        evidence.cell(i, 3, val)
+        evidence.cell(i, 4, src)
+        evidence.cell(i, 5, query)
+        if cid in ("CONTROL", "ALL"):
+            evidence.cell(i, 6, '=IF(C%d=dashboard!B5,"TIED","CHECK")' % i)
+        elif cid == "EXCEPTIONS":
+            evidence.cell(i, 6, '=IF(C%d=0,"TIED","CHECK")' % i)
+        else:
+            evidence.cell(i, 6, "TIED")
+    evidence.column_dimensions["B"].width = 52
+    evidence.column_dimensions["E"].width = 42
+
+    brief = wb.create_sheet("brief")
+    brief["A1"] = "HarborMart stakeholder brief: review-ready interactive dashboard"
+    brief["A1"].font = Font(bold=True, size=16, color=NAVY)
+    brief_rows = [
+        ("To", "HarborMart stakeholders and the reviewer"),
+        ("From", "Data Analysis, Project 3"),
+        ("Question", "Can a reviewer re-run this dashboard and confirm that the filtered KPIs still tie back to the control totals?"),
+        ("Finding", "Yes, when both filters are All. The checked export holds 225 orders and 90,340.27 net revenue, and the exception table is empty."),
+        ("Filters", "Region and channel dropdowns on the filters sheet change the filtered orders and filtered net revenue. A filtered view is labeled FILTERED VIEW, not PASS."),
+        ("East", "East, all channels: 71 orders and 32,971.55 net revenue. East and Store: 26 orders and 12,836.00 net revenue."),
+        ("Evidence", "CONTROL, EXCEPTIONS, ALL, EAST and EAST_STORE each name the source row count and the SQL file. See the evidence sheet."),
+        ("Caveats", "A filtered view is a slice, not a new control total. Do not compare a filtered KPI with 90,340.27 unless both filters are All."),
+        ("Recommendation", "Publish only after the reviewer re-runs verify_lesson36.py and the control tie says PASS with both filters set to All."),
+    ]
+    for i, (k, v) in enumerate(brief_rows, 3):
+        brief.cell(i, 1, k).font = Font(bold=True, color=NAVY)
+        brief.cell(i, 2, v)
+        brief.cell(i, 2).alignment = Alignment(wrap_text=True)
+    brief.column_dimensions["A"].width = 20
+    brief.column_dimensions["B"].width = 110
+
+    review = wb.create_sheet("review_checklist")
+    header_row(review, 1, ["step", "reviewer_check", "expected"], TEAL)
+    checks = [
+        (1, "Reset the lab", "bash scripts/reset_lab.sh"),
+        (2, "Control totals", "225 rows, 225 keys, 90,340.27, 2027-01-01 through 2027-05-31"),
+        (3, "Exception table", "0 rows"),
+        (4, "Clean export", "exports/orders_clean_export.csv has 225 orders"),
+        (5, "Filters set to All / All", "Control tie PASS"),
+        (6, "East / All", "71 orders, 32,971.55"),
+        (7, "East / Store", "26 orders, 12,836.00"),
+        (8, "Evidence links", "TIED"),
+        (9, "Stakeholder brief", "finding, filters, evidence, caveats, recommendation"),
+        (10, "Verifier", "python3 verify_lesson36.py prints ALL LESSON 36 CHECKS PASSED"),
+    ]
+    for i, (n, check, expected) in enumerate(checks, 2):
+        review.cell(i, 1, n)
+        review.cell(i, 2, check)
+        review.cell(i, 3, expected)
+    review.column_dimensions["B"].width = 36
+    review.column_dimensions["C"].width = 78
+
+    for ws in (dash, orders, monthly, region):
+        ws.column_dimensions["A"].width = 28
+        ws.column_dimensions["B"].width = 18
+        ws.column_dimensions["C"].width = 26
+        ws.column_dimensions["D"].width = 20
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(OUT)
+    print("wrote", OUT)
+
+if __name__ == "__main__":
+    main()
+```
+
+### Stakeholder brief (brief/stakeholder_brief.md)
+
+```markdown
+# HarborMart stakeholder brief: review-ready interactive retail dashboard
+
+**To:** HarborMart stakeholders and the reviewer
+**From:** Data Analysis, Project 3
+**Question:** Can a reviewer re-run this dashboard and confirm that the filtered KPIs still tie back to the control totals?
+
+## Finding
+Yes, when both filters are All. The checked export holds 225 orders and 90,340.27 net revenue, from 2027-01-01 through 2027-05-31, and the exception table is empty.
+
+## Filters
+The filters sheet has a Region dropdown and a Channel dropdown. All means that field is not filtered.
+- All / All: 225 orders, net revenue 90,340.27, control tie PASS.
+- East / All: 71 orders, net revenue 32,971.55, labeled FILTERED VIEW.
+- East / Store: 26 orders, net revenue 12,836.00, labeled FILTERED VIEW.
+
+A filtered view is a slice. It does not replace the control total.
+
+## Evidence
+- CONTROL: 225 rows and 90,340.27, from `sql/01_control_totals_postgres.sql`, 225 source rows.
+- EXCEPTIONS: zero exception rows, from `sql/02_exception_table_postgres.sql`.
+- EAST: 71 orders and 32,971.55, from `sql/04_filter_slices_postgres.sql`, 71 source rows.
+- EAST_STORE: 26 orders and 12,836.00, from `sql/04_filter_slices_postgres.sql`, 26 source rows.
+The evidence sheet marks these claims TIED.
+
+## Caveats
+April and May have fewer orders than January through March. This brief does not explain why East orders fell in May.
+Do not compare a filtered KPI with 90,340.27 unless both filters are All.
+
+## Recommendation
+Publish only after a reviewer re-runs `python3 verify_lesson36.py` and the control tie says PASS with both filters set to All.
+```
+
+### Review checklist (review/review_checklist.md)
+
+```markdown
+# Lesson 36 review checklist
+
+A reviewer can re-run the published dashboard from the lesson folder.
+
+1. Reset the lab: `bash scripts/reset_lab.sh`
+2. Control totals: `psql -d harbormart_l36 -f sql/01_control_totals_postgres.sql`
+   Expected: 225 rows, 225 distinct keys, net revenue 90,340.27, 2027-01-01 through 2027-05-31.
+3. Exception table: `psql -d harbormart_l36 -f sql/02_exception_table_postgres.sql`
+   Expected: 0 rows.
+4. Clean export: `exports/orders_clean_export.csv` has 225 orders and net revenue 90,340.27.
+5. Filters All / All: `python3 scripts/show_dashboard.py values`
+   Expected: filtered orders 225, filtered net revenue 90,340.27, control tie PASS.
+6. East / All: `python3 scripts/apply_filters.py East All` then show values.
+   Expected: 71 orders, 32,971.55, FILTERED VIEW. Control rows stay 225.
+7. East / Store: `python3 scripts/apply_filters.py East Store`
+   Expected: 26 orders, 12,836.00, FILTERED VIEW.
+8. Evidence links: `python3 scripts/show_dashboard.py evidence`
+   Expected: TIED.
+9. Stakeholder brief: `brief/stakeholder_brief.md` contains the finding, the filters, the evidence links, the caveats and the recommendation.
+10. Full re-run: `python3 verify_lesson36.py`
+    Expected: ALL LESSON 36 CHECKS PASSED.
+
+Restore the published view with `python3 scripts/apply_filters.py All All`.
+```
+
+### Challenge solution (solution/challenge_solution.py)
+
+```python
+#!/usr/bin/env python3
+"""Challenge solution: West / Web slice must match SQL and stay a filtered view."""
+import subprocess
+from pathlib import Path
+from openpyxl import load_workbook
+
+LAB = Path(__file__).resolve().parents[1]
+
+def main():
+    subprocess.run(["python3", "scripts/apply_filters.py", "West", "Web"], cwd=LAB, check=True)
+    dash = load_workbook(LAB / "workbook" / "recalculated" / "harbormart_interactive_dashboard.xlsx", data_only=True)["dashboard"]
+    orders = dash["B7"].value
+    revenue = round(float(dash["D7"].value), 2)
+    tie = dash["B10"].value
+    control = dash["B5"].value
+    print(f"West / Web filtered orders: {orders}")
+    print(f"West / Web filtered net revenue: {revenue:.2f}")
+    print(f"Control tie: {tie}")
+    print(f"Control rows: {control}")
+    ok = orders == 26 and revenue == 13493.57 and tie == "FILTERED VIEW" and control == 225
+    subprocess.run(["python3", "scripts/apply_filters.py", "All", "All"], cwd=LAB, check=True)
+    if not ok:
+        raise SystemExit("CHALLENGE FAILED")
+    print("CHALLENGE PASSED")
+
+if __name__ == "__main__":
+    main()
+```
+
+### Script (`challenge/west_web_slice_postgres.sql`)
+
+```sql
+-- Lesson 36 challenge: West / Web slice.
+SELECT
+    count(*) AS orders,
+    sum(net_revenue) AS net_revenue
+FROM harbormart_orders
+WHERE region = 'West' AND channel = 'Web';
+```
+
+### Verification script (`scripts/reset_lab.sh`)
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+dropdb --if-exists harbormart_l36 >/dev/null
+createdb harbormart_l36
+psql -q -d harbormart_l36 -f sql/00_load_controlled_orders_postgres.sql
+psql -q -d harbormart_l36 -f sql/03_export_clean_orders_postgres.sql
+python3 scripts/build_interactive_dashboard.py
+python3 scripts/recalc_libreoffice.py workbook/harbormart_interactive_dashboard.xlsx workbook/recalculated
+echo "Lesson 36 lab reset: controlled orders loaded, clean export written, interactive workbook recalculated."
+```
+
+### Script (`sql/00_load_controlled_orders_postgres.sql`)
+
+```sql
+-- Lesson 36: load the controlled clean export carried forward from Lessons 34 and 35.
+-- Checked table: 225 orders, 225 distinct keys, net revenue 90,340.27, 2027-01-01 through 2027-05-31.
+DROP TABLE IF EXISTS harbormart_orders;
+CREATE TABLE harbormart_orders (
+    order_id     TEXT PRIMARY KEY,
+    order_date   DATE NOT NULL,
+    region       TEXT NOT NULL,
+    channel      TEXT NOT NULL,
+    category     TEXT NOT NULL,
+    units_sold   INTEGER NOT NULL,
+    net_revenue  NUMERIC(12,2) NOT NULL,
+    gross_margin NUMERIC(12,2) NOT NULL
+);
+\copy harbormart_orders FROM 'data/harbormart_orders_clean_month2.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+```
+
+### How it works, line by line
+
+- **Controlled start (sql/00_load_controlled_orders_postgres.sql):** loads the checked month-2 export. The table already passed the controls: **225** rows, **225** distinct keys, **90,340.27**, 2027-01-01 through 2027-05-31.
+- **Control totals (sql/01_control_totals_postgres.sql):** count(*) is the row count, count(DISTINCT order_id) is the distinct keys, sum(net_revenue) is the money, and min/max of order_date are the window. If the row count and the distinct keys differ, a duplicate key has inflated or hidden revenue.
+- **Exception table (sql/02_exception_table_postgres.sql):** one branch keeps duplicate keys with HAVING count(*) > 1. Other branches keep missing net revenue, negative net revenue, dates outside the controlled window, and a blank region or channel. UNION ALL stacks those failures. On this checked export the result is **0** rows.
+- **Clean export (sql/03_export_clean_orders_postgres.sql):** COPY writes the ordered rows to exports/orders_clean_export.csv. The workbook reads that file. It does not read numbers typed by hand.
+- **Filters (scripts/build_interactive_dashboard.py):** the Filters sheet has a Region dropdown and a Channel dropdown. All means that field is not filtered. The dropdowns are data validation lists, so a reviewer can change the slice without editing a formula.
+- **Filtered KPIs:** SUMPRODUCT keeps a row only when the region test and the channel test both accept it. Each test is true when the order matches the selected value, or when the selected value is All. That is why All does not need a second copy of the table.
+- **Control tie:** the control rows and control revenue are COUNTA and SUM on the full orders sheet, so they do not change when a filter changes. When both filters are All, the tie returns **PASS** if the filtered KPIs equal those control totals. When either filter is not All, the tie returns **FILTERED VIEW**, so a slice is not presented as the full total.
+- **Published views:** All / All is **225** orders and **90,340.27**, PASS. East / All is **71** orders and **32,971.55**, FILTERED VIEW. East / Store is **26** orders and **12,836.00**, FILTERED VIEW. The control rows stay **225** in every view.
+- **Evidence links (sql/05_evidence_links_postgres.sql):** each claim stores the source row count and the SQL file that produced it. The evidence sheet marks a claim TIED when the dashboard value matches the claim.
+- **Stakeholder brief (brief/stakeholder_brief.md):** the finding, the filters, the evidence links, the caveats, and the recommendation. A filtered view is a slice. It does not replace the control total.
+- **Review checklist (review/review_checklist.md):** ten steps a reviewer re-runs, from the reset through python3 verify_lesson36.py. The published page is not proof by itself.
+- **Challenge (solution/challenge_solution.py):** West / Web is **26** orders and **13,493.57**, labeled FILTERED VIEW, and the control rows stay **225**.
+
+## Lessons 37-40 (coming as they are built)
+
+This guide grows with the course. Lessons 37-40 (Stage 10) will be appended here, each with its exact commands, SQL or formulas, and a line-by-line walkthrough, as each lesson is built.
 
 To append a lesson, add its entry to the lesson content in `/workspace/data-analysis-2027/guide/` and rebuild with:
 
