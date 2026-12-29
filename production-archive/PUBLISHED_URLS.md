@@ -1,8 +1,11 @@
 # Data Analysis 2027 — published lesson URLs (YouTube 4K / Short)
 
+YouTube playlist: https://www.youtube.com/playlist?list=PLMKevHRgUiKQ
+
 | Lesson | YouTube 4K | Short |
 |---|---|---|
-| 1 | https://youtu.be/Rk4tzTL-_p0 (Public) | |
+| Course Introduction | https://youtu.be/ElDLRsxt_9c (Public) | https://youtube.com/shorts/1w1l9uDVT5c (Public) |
+| 1 | https://youtu.be/Rk4tzTL-_p0 (Members-only) | |
 | 2 | https://youtu.be/_NfUnkDB6Fg | |
 | 3 | https://youtu.be/XSRvhJu5ohc | |
 | 4 | https://youtu.be/T21ucJgd-k8 | |
@@ -41,7 +44,12 @@
 | 37 | https://youtu.be/SR4NE_z9bo8 | https://youtube.com/shorts/YuVjoOHupZY |
 | 38 | https://youtu.be/f-nWVWC8h14 | https://youtube.com/shorts/w_RG-XdB73I |
 | 39 | https://youtu.be/yf7Ge-eST4g | https://youtube.com/shorts/V7BzcMPNXhk |
-| 40 | Pending YouTube daily upload limit (retry 2026-12-29) | Pending YouTube daily upload limit (retry 2026-12-29) |
+| 40 | https://youtu.be/fLTOrxrO5xA (Members-only) | https://youtube.com/shorts/d3DjyQx1HVk (Public) |
 
-Lessons 2+ are Members-only on YouTube; Shorts are Public.
+The Course Introduction 4K video is Public on YouTube; Lessons 1–40 are Members-only; Shorts are Public.
+
+Lesson 39 custom thumbnails are set on the [4K lesson](https://youtu.be/yf7Ge-eST4g) and its [Short](https://youtube.com/shorts/V7BzcMPNXhk).
+
+TikTok posts for the Lesson 40 and Course Introduction Shorts are pending because TikTok is signed out.
+
 Udemy: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/ (course 7410957). L9–L19 = Lectures 114–124; L20–L32 = Lectures 125–137 (Stage 8 = Section 26, complete); L33–L36 = Lectures 138–141 (Stage 9 = Section 27, complete); L37–L40 = Lectures 142–145 (Stage 10 = Section 28, complete).

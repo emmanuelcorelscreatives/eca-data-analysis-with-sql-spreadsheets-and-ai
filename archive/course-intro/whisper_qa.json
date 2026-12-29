@@ -1,0 +1,12 @@
+{
+  "model": "base.en",
+  "fp16": false,
+  "repetitions": 0,
+  "master_segments": 144,
+  "short_segments": 4,
+  "emmanuel_corels_spoken_count": 1,
+  "emmanuel_corels_srt_count": 1,
+  "spoken_website": false,
+  "spelled_trejj_hits": 0,
+  "notes": "Whisper base.en audit of the Course Introduction master and Short. No repeated segments, repeated words, or repeated 4-grams. Emmanuel Corels is spoken once, at the welcome. www.emmanuelcorels.com is not spoken. The official outro shows the website visually only."
+}

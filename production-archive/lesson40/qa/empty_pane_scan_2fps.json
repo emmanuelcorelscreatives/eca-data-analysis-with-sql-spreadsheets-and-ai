@@ -1,0 +1,16 @@
+{
+  "fps": 2,
+  "frames_scanned": 1511,
+  "blank_terminal_clears": 0,
+  "low_edge_frames": [],
+  "near_black_frames": [
+    {
+      "t": 737.5,
+      "file": "f_01476.jpg",
+      "mean": 3.82,
+      "std": 8.72,
+      "edge": 0.0227
+    }
+  ],
+  "note": "The only near-black 2 fps sample is 737.5s, the fade into the official outro card, not a blank terminal clear. Terminal scenes keep prior output on screen."
+}

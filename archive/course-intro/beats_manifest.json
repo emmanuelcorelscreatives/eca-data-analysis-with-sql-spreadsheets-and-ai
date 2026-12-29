@@ -1,0 +1,1105 @@
+{
+  "beats": [
+    {
+      "id": "n001",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n001.mp4",
+      "start": 0.0,
+      "end": 4.3,
+      "transition": "smoothleft",
+      "cue_phrase": "a finished chart",
+      "cue_time": 0.0,
+      "visual": "Project 1 executive sales snapshot with finished charts"
+    },
+    {
+      "id": "n002",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n002.mp4",
+      "start": 4.3,
+      "end": 9.84,
+      "transition": "wipeleft",
+      "cue_phrase": "on the habomat",
+      "cue_time": 4.3,
+      "visual": "Lesson 40 terminal: wrong-grain join returns 12637502.70"
+    },
+    {
+      "id": "n003",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n003.mp4",
+      "start": 9.84,
+      "end": 14.02,
+      "transition": "slideleft",
+      "cue_phrase": "each subscription once",
+      "cue_time": 9.84,
+      "visual": "Real lab output s3.png"
+    },
+    {
+      "id": "n004",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n004.mp4",
+      "start": 14.02,
+      "end": 21.86,
+      "transition": "smoothright",
+      "cue_phrase": "the sum jumps",
+      "cue_time": 14.02,
+      "visual": "Lesson 40 wrong-grain join and dashboard checks"
+    },
+    {
+      "id": "n005",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n005.mp4",
+      "start": 21.86,
+      "end": 29.98,
+      "transition": "wiperight",
+      "cue_phrase": "263 750 27",
+      "cue_time": 21.86,
+      "visual": "Real lab output stage3_sheet.png"
+    },
+    {
+      "id": "n006",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n006.mp4",
+      "start": 29.98,
+      "end": 36.56,
+      "transition": "circleopen",
+      "cue_phrase": "this course is",
+      "cue_time": 29.98,
+      "visual": "Lesson 40 wrong-grain join and dashboard checks"
+    },
+    {
+      "id": "n007",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n007.mp4",
+      "start": 36.56,
+      "end": 43.14,
+      "transition": "slideup",
+      "cue_phrase": "this is the",
+      "cue_time": 36.56,
+      "visual": "Real lab output dual_19.png"
+    },
+    {
+      "id": "n008",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n008.mp4",
+      "start": 43.14,
+      "end": 50.42,
+      "transition": "wipetl",
+      "cue_phrase": "40 hands on",
+      "cue_time": 43.14,
+      "visual": "Capstone validation results"
+    },
+    {
+      "id": "n009",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n009.mp4",
+      "start": 50.42,
+      "end": 57.52,
+      "transition": "radial",
+      "cue_phrase": "and finish with",
+      "cue_time": 50.42,
+      "visual": "Real lab output capstone_dash.png"
+    },
+    {
+      "id": "n010",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n010.mp4",
+      "start": 57.52,
+      "end": 65.8,
+      "transition": "smoothleft",
+      "cue_phrase": "this course is",
+      "cue_time": 57.52,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n011",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n011.mp4",
+      "start": 65.8,
+      "end": 73.58,
+      "transition": "wipeleft",
+      "cue_phrase": "it is also",
+      "cue_time": 65.8,
+      "visual": "Real lab output l40.png"
+    },
+    {
+      "id": "n012",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n012.mp4",
+      "start": 73.58,
+      "end": 79.92,
+      "transition": "slideleft",
+      "cue_phrase": "you do need",
+      "cue_time": 73.58,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n013",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n013.mp4",
+      "start": 79.92,
+      "end": 87.6,
+      "transition": "smoothright",
+      "cue_phrase": "path runs from",
+      "cue_time": 79.92,
+      "visual": "Real lab output dual_40.png"
+    },
+    {
+      "id": "n014",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n014.mp4",
+      "start": 87.6,
+      "end": 92.58,
+      "transition": "wiperight",
+      "cue_phrase": "checked ai and",
+      "cue_time": 87.6,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n015",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n015.mp4",
+      "start": 92.58,
+      "end": 100.08,
+      "transition": "circleopen",
+      "cue_phrase": "every stage uses",
+      "cue_time": 92.58,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n016",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n016.mp4",
+      "start": 100.08,
+      "end": 105.16,
+      "transition": "slideup",
+      "cue_phrase": "later think of",
+      "cue_time": 100.08,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n017",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n017.mp4",
+      "start": 105.16,
+      "end": 109.22,
+      "transition": "wipetl",
+      "cue_phrase": "the grain is",
+      "cue_time": 105.16,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n018",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n018.mp4",
+      "start": 109.22,
+      "end": 117.32,
+      "transition": "radial",
+      "cue_phrase": "if you count",
+      "cue_time": 109.22,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n019",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n019.mp4",
+      "start": 117.32,
+      "end": 123.04,
+      "transition": "smoothleft",
+      "cue_phrase": "career switches are",
+      "cue_time": 117.32,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n020",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n020.mp4",
+      "start": 123.04,
+      "end": 129.74,
+      "transition": "wipeleft",
+      "cue_phrase": "spreadsheets and checked",
+      "cue_time": 123.04,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n021",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n021.mp4",
+      "start": 129.74,
+      "end": 134.32,
+      "transition": "slideleft",
+      "cue_phrase": "it does not",
+      "cue_time": 129.74,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n022",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n022.mp4",
+      "start": 134.32,
+      "end": 139.28,
+      "transition": "smoothright",
+      "cue_phrase": "stage 1 is",
+      "cue_time": 134.32,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n023",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n023.mp4",
+      "start": 139.28,
+      "end": 145.26,
+      "transition": "wiperight",
+      "cue_phrase": "lesson 1 turns",
+      "cue_time": 139.28,
+      "visual": "Real lab output stage1.png"
+    },
+    {
+      "id": "n024",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n024.mp4",
+      "start": 145.26,
+      "end": 149.64,
+      "transition": "circleopen",
+      "cue_phrase": "lesson 2 shows",
+      "cue_time": 145.26,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n025",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n025.mp4",
+      "start": 149.64,
+      "end": 157.38,
+      "transition": "slideup",
+      "cue_phrase": "lesson 3 sets",
+      "cue_time": 149.64,
+      "visual": "Real lab output s1.png"
+    },
+    {
+      "id": "n026",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n026.mp4",
+      "start": 157.38,
+      "end": 163.68,
+      "transition": "wipetl",
+      "cue_phrase": "lesson 4 separates",
+      "cue_time": 157.38,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n027",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n027.mp4",
+      "start": 163.68,
+      "end": 170.54,
+      "transition": "radial",
+      "cue_phrase": "on that stage",
+      "cue_time": 163.68,
+      "visual": "Real lab output dual_01.png"
+    },
+    {
+      "id": "n028",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n028.mp4",
+      "start": 170.54,
+      "end": 176.28,
+      "transition": "smoothleft",
+      "cue_phrase": "order rows and",
+      "cue_time": 170.54,
+      "visual": "Course repo stages and lesson folders"
+    },
+    {
+      "id": "n029",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n029.mp4",
+      "start": 176.28,
+      "end": 181.9,
+      "transition": "wipeleft",
+      "cue_phrase": "that match is",
+      "cue_time": 176.28,
+      "visual": "Real lab output dual_02.png"
+    },
+    {
+      "id": "n030",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n030.mp4",
+      "start": 181.9,
+      "end": 185.96,
+      "transition": "slideleft",
+      "cue_phrase": "you build structured",
+      "cue_time": 181.9,
+      "visual": "Stage folders for the spreadsheet stages"
+    },
+    {
+      "id": "n031",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n031.mp4",
+      "start": 185.96,
+      "end": 191.89,
+      "transition": "smoothright",
+      "cue_phrase": "handle duplicates missing",
+      "cue_time": 185.96,
+      "visual": "Real lab output stage2.png"
+    },
+    {
+      "id": "n032",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n032.mp4",
+      "start": 191.89,
+      "end": 199.64,
+      "transition": "wiperight",
+      "cue_phrase": "if error xlookup",
+      "cue_time": 191.89,
+      "visual": "Stage folders for the spreadsheet stages"
+    },
+    {
+      "id": "n033",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n033.mp4",
+      "start": 199.64,
+      "end": 204.42,
+      "transition": "circleopen",
+      "cue_phrase": "audits pivot tables",
+      "cue_time": 199.64,
+      "visual": "Real lab output dual_20.png"
+    },
+    {
+      "id": "n034",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n034.mp4",
+      "start": 204.42,
+      "end": 212.1,
+      "transition": "slideup",
+      "cue_phrase": "project 1 is",
+      "cue_time": 204.42,
+      "visual": "Stage folders for the spreadsheet stages"
+    },
+    {
+      "id": "n035",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n035.mp4",
+      "start": 212.1,
+      "end": 219.9,
+      "transition": "wipetl",
+      "cue_phrase": "0 24 and",
+      "cue_time": 212.1,
+      "visual": "Real lab output dual_21.png"
+    },
+    {
+      "id": "n036",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n036.mp4",
+      "start": 219.9,
+      "end": 227.08,
+      "transition": "radial",
+      "cue_phrase": "orders with a",
+      "cue_time": 219.9,
+      "visual": "Stage folders for the spreadsheet stages"
+    },
+    {
+      "id": "n037",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n037.mp4",
+      "start": 227.08,
+      "end": 234.5,
+      "transition": "smoothleft",
+      "cue_phrase": "not only to",
+      "cue_time": 227.08,
+      "visual": "Real lab output dual_03.png"
+    },
+    {
+      "id": "n038",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n038.mp4",
+      "start": 234.5,
+      "end": 238.95,
+      "transition": "wipeleft",
+      "cue_phrase": "stage 4 moves",
+      "cue_time": 234.5,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n039",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n039.mp4",
+      "start": 238.95,
+      "end": 244.88,
+      "transition": "slideleft",
+      "cue_phrase": "you read schemas",
+      "cue_time": 238.95,
+      "visual": "Real lab output dual_05.png"
+    },
+    {
+      "id": "n040",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n040.mp4",
+      "start": 244.88,
+      "end": 249.44,
+      "transition": "smoothright",
+      "cue_phrase": "and land wind",
+      "cue_time": 244.88,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n041",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n041.mp4",
+      "start": 249.44,
+      "end": 256.4,
+      "transition": "wiperight",
+      "cue_phrase": "case null if",
+      "cue_time": 249.44,
+      "visual": "Real lab output dual_06.png"
+    },
+    {
+      "id": "n042",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n042.mp4",
+      "start": 256.4,
+      "end": 264.02,
+      "transition": "circleopen",
+      "cue_phrase": "text cleaning and",
+      "cue_time": 256.4,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n043",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n043.mp4",
+      "start": 264.02,
+      "end": 270.66,
+      "transition": "slideup",
+      "cue_phrase": "group buy sets",
+      "cue_time": 264.02,
+      "visual": "Real lab output dual_07.png"
+    },
+    {
+      "id": "n044",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n044.mp4",
+      "start": 270.66,
+      "end": 278.64,
+      "transition": "wipetl",
+      "cue_phrase": "r ratios fail",
+      "cue_time": 270.66,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n045",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n045.mp4",
+      "start": 278.64,
+      "end": 284.98,
+      "transition": "radial",
+      "cue_phrase": "inflates revenue the",
+      "cue_time": 278.64,
+      "visual": "Real lab output dual_08.png"
+    },
+    {
+      "id": "n046",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n046.mp4",
+      "start": 284.98,
+      "end": 291.6,
+      "transition": "smoothleft",
+      "cue_phrase": "stage 6 makes",
+      "cue_time": 284.98,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n047",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n047.mp4",
+      "start": 291.6,
+      "end": 300.02,
+      "transition": "wipeleft",
+      "cue_phrase": "window functions add",
+      "cue_time": 291.6,
+      "visual": "Real lab output dual_09.png"
+    },
+    {
+      "id": "n048",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n048.mp4",
+      "start": 300.02,
+      "end": 307.02,
+      "transition": "slideleft",
+      "cue_phrase": "project 2 delivers",
+      "cue_time": 300.02,
+      "visual": "PostgreSQL stage SQL and lesson files"
+    },
+    {
+      "id": "n049",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n049.mp4",
+      "start": 307.02,
+      "end": 312.64,
+      "transition": "smoothright",
+      "cue_phrase": "pause and predict",
+      "cue_time": 307.02,
+      "visual": "Real lab output dual_10.png"
+    },
+    {
+      "id": "n050",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n050.mp4",
+      "start": 312.64,
+      "end": 320.98,
+      "transition": "wiperight",
+      "cue_phrase": "if the right",
+      "cue_time": 312.64,
+      "visual": "Fan-out join result beside the validated total"
+    },
+    {
+      "id": "n051",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n051.mp4",
+      "start": 320.98,
+      "end": 325.16,
+      "transition": "circleopen",
+      "cue_phrase": "stage 7 is",
+      "cue_time": 320.98,
+      "visual": "Real lab output dual_04.png"
+    },
+    {
+      "id": "n052",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n052.mp4",
+      "start": 325.16,
+      "end": 331.86,
+      "transition": "slideup",
+      "cue_phrase": "you query csv",
+      "cue_time": 325.16,
+      "visual": "DuckDB local analytics outputs"
+    },
+    {
+      "id": "n053",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n053.mp4",
+      "start": 331.86,
+      "end": 338.0,
+      "transition": "wipetl",
+      "cue_phrase": "then you breach",
+      "cue_time": 331.86,
+      "visual": "Real lab output dual_11.png"
+    },
+    {
+      "id": "n054",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n054.mp4",
+      "start": 338.0,
+      "end": 345.46,
+      "transition": "radial",
+      "cue_phrase": "check can agree",
+      "cue_time": 338.0,
+      "visual": "DuckDB local analytics outputs"
+    },
+    {
+      "id": "n055",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n055.mp4",
+      "start": 345.46,
+      "end": 351.22,
+      "transition": "smoothleft",
+      "cue_phrase": "median segmentation can",
+      "cue_time": 345.46,
+      "visual": "Real lab output dual_12.png"
+    },
+    {
+      "id": "n056",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n056.mp4",
+      "start": 351.22,
+      "end": 359.44,
+      "transition": "wipeleft",
+      "cue_phrase": "a period comparison",
+      "cue_time": 351.22,
+      "visual": "DuckDB local analytics outputs"
+    },
+    {
+      "id": "n057",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n057.mp4",
+      "start": 359.44,
+      "end": 366.66,
+      "transition": "slideleft",
+      "cue_phrase": "is the point",
+      "cue_time": 359.44,
+      "visual": "Real lab output dual_13.png"
+    },
+    {
+      "id": "n058",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n058.mp4",
+      "start": 366.66,
+      "end": 374.36,
+      "transition": "smoothright",
+      "cue_phrase": "stage 8 is",
+      "cue_time": 366.66,
+      "visual": "AI contribution audit"
+    },
+    {
+      "id": "n059",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n059.mp4",
+      "start": 374.36,
+      "end": 382.72,
+      "transition": "wiperight",
+      "cue_phrase": "and redact customer",
+      "cue_time": 374.36,
+      "visual": "Real lab output stage8.png"
+    },
+    {
+      "id": "n060",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n060.mp4",
+      "start": 382.72,
+      "end": 390.38,
+      "transition": "circleopen",
+      "cue_phrase": "then audit them",
+      "cue_time": 382.72,
+      "visual": "AI contribution audit"
+    },
+    {
+      "id": "n061",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n061.mp4",
+      "start": 390.38,
+      "end": 396.6,
+      "transition": "slideup",
+      "cue_phrase": "and you review",
+      "cue_time": 390.38,
+      "visual": "Real lab output s8.png"
+    },
+    {
+      "id": "n062",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n062.mp4",
+      "start": 396.6,
+      "end": 402.36,
+      "transition": "wipetl",
+      "cue_phrase": "a golden test",
+      "cue_time": 396.6,
+      "visual": "AI contribution audit"
+    },
+    {
+      "id": "n063",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n063.mp4",
+      "start": 402.36,
+      "end": 407.12,
+      "transition": "radial",
+      "cue_phrase": "a narrative audit",
+      "cue_time": 402.36,
+      "visual": "Real lab output dual_15.png"
+    },
+    {
+      "id": "n064",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n064.mp4",
+      "start": 407.12,
+      "end": 415.48,
+      "transition": "smoothleft",
+      "cue_phrase": "ai can draft",
+      "cue_time": 407.12,
+      "visual": "AI contribution audit"
+    },
+    {
+      "id": "n065",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n065.mp4",
+      "start": 415.48,
+      "end": 420.28,
+      "transition": "wipeleft",
+      "cue_phrase": "easier to check",
+      "cue_time": 415.48,
+      "visual": "Real lab output dual_16.png"
+    },
+    {
+      "id": "n066",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n066.mp4",
+      "start": 420.28,
+      "end": 425.82,
+      "transition": "slideleft",
+      "cue_phrase": "if a column",
+      "cue_time": 420.28,
+      "visual": "AI contribution audit"
+    },
+    {
+      "id": "n067",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n067.mp4",
+      "start": 425.82,
+      "end": 431.52,
+      "transition": "smoothright",
+      "cue_phrase": "stage 9 turns",
+      "cue_time": 425.82,
+      "visual": "Real lab output dual_17.png"
+    },
+    {
+      "id": "n068",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n068.mp4",
+      "start": 431.52,
+      "end": 437.58,
+      "transition": "wiperight",
+      "cue_phrase": "you export clean",
+      "cue_time": 431.52,
+      "visual": "Stage 9 pipeline and lesson 40 folder"
+    },
+    {
+      "id": "n069",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n069.mp4",
+      "start": 437.58,
+      "end": 441.86,
+      "transition": "circleopen",
+      "cue_phrase": "and write a",
+      "cue_time": 437.58,
+      "visual": "Real lab output stage9.png"
+    },
+    {
+      "id": "n070",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n070.mp4",
+      "start": 441.86,
+      "end": 446.54,
+      "transition": "slideup",
+      "cue_phrase": "automated control totals",
+      "cue_time": 441.86,
+      "visual": "Stage 9 pipeline and lesson 40 folder"
+    },
+    {
+      "id": "n071",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n071.mp4",
+      "start": 446.54,
+      "end": 452.42,
+      "transition": "wipetl",
+      "cue_phrase": "the month to",
+      "cue_time": 446.54,
+      "visual": "Real lab output dual_31.png"
+    },
+    {
+      "id": "n072",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n072.mp4",
+      "start": 452.42,
+      "end": 457.6,
+      "transition": "radial",
+      "cue_phrase": "then you design",
+      "cue_time": 452.42,
+      "visual": "Stage 9 pipeline and lesson 40 folder"
+    },
+    {
+      "id": "n073",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n073.mp4",
+      "start": 457.6,
+      "end": 463.34,
+      "transition": "smoothleft",
+      "cue_phrase": "project 3 publishes",
+      "cue_time": 457.6,
+      "visual": "Real lab output dual_32.png"
+    },
+    {
+      "id": "n074",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n074.mp4",
+      "start": 463.34,
+      "end": 468.14,
+      "transition": "wipeleft",
+      "cue_phrase": "the dashboard is",
+      "cue_time": 463.34,
+      "visual": "Stage 9 pipeline and lesson 40 folder"
+    },
+    {
+      "id": "n075",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n075.mp4",
+      "start": 468.14,
+      "end": 475.74,
+      "transition": "slideleft",
+      "cue_phrase": "reconciled total stage",
+      "cue_time": 468.14,
+      "visual": "Real lab output dual_33.png"
+    },
+    {
+      "id": "n076",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n076.mp4",
+      "start": 475.74,
+      "end": 483.18,
+      "transition": "smoothright",
+      "cue_phrase": "lesson 37 reads",
+      "cue_time": 475.74,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n077",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n077.mp4",
+      "start": 483.18,
+      "end": 488.54,
+      "transition": "wiperight",
+      "cue_phrase": "indexes so a",
+      "cue_time": 483.18,
+      "visual": "Real lab output dual_41.png"
+    },
+    {
+      "id": "n078",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n078.mp4",
+      "start": 488.54,
+      "end": 495.14,
+      "transition": "circleopen",
+      "cue_phrase": "lesson 38 builds",
+      "cue_time": 488.54,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n079",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n079.mp4",
+      "start": 495.14,
+      "end": 501.0,
+      "transition": "slideup",
+      "cue_phrase": "equality checklist and",
+      "cue_time": 495.14,
+      "visual": "Real lab output dual_42.png"
+    },
+    {
+      "id": "n080",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n080.mp4",
+      "start": 501.0,
+      "end": 508.16,
+      "transition": "wipetl",
+      "cue_phrase": "lesson 39 scopes",
+      "cue_time": 501.0,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n081",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n081.mp4",
+      "start": 508.16,
+      "end": 515.26,
+      "transition": "radial",
+      "cue_phrase": "in staging intermediate",
+      "cue_time": 508.16,
+      "visual": "Real lab output dual_35.png"
+    },
+    {
+      "id": "n082",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n082.mp4",
+      "start": 515.26,
+      "end": 521.12,
+      "transition": "smoothleft",
+      "cue_phrase": "dashboard on those",
+      "cue_time": 515.26,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n083",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n083.mp4",
+      "start": 521.12,
+      "end": 526.78,
+      "transition": "wipeleft",
+      "cue_phrase": "count the refresh",
+      "cue_time": 521.12,
+      "visual": "Real lab output dual_14.png"
+    },
+    {
+      "id": "n084",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n084.mp4",
+      "start": 526.78,
+      "end": 532.94,
+      "transition": "slideleft",
+      "cue_phrase": "rebuilds the spreadsheet",
+      "cue_time": 526.78,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n085",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n085.mp4",
+      "start": 532.94,
+      "end": 540.9,
+      "transition": "smoothright",
+      "cue_phrase": "paid revenue is",
+      "cue_time": 532.94,
+      "visual": "Real lab output dual_18.png"
+    },
+    {
+      "id": "n086",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n086.mp4",
+      "start": 540.9,
+      "end": 549.2,
+      "transition": "wiperight",
+      "cue_phrase": "9 600 active",
+      "cue_time": 540.9,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n087",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n087.mp4",
+      "start": 549.2,
+      "end": 554.64,
+      "transition": "circleopen",
+      "cue_phrase": "787 82 the",
+      "cue_time": 549.2,
+      "visual": "Real lab output dual_22.png"
+    },
+    {
+      "id": "n088",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n088.mp4",
+      "start": 554.64,
+      "end": 560.36,
+      "transition": "slideup",
+      "cue_phrase": "records the prompt",
+      "cue_time": 554.64,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n089",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n089.mp4",
+      "start": 560.36,
+      "end": 565.22,
+      "transition": "wipetl",
+      "cue_phrase": "the findings that",
+      "cue_time": 560.36,
+      "visual": "Real lab output dual_23.png"
+    },
+    {
+      "id": "n090",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n090.mp4",
+      "start": 565.22,
+      "end": 570.52,
+      "transition": "radial",
+      "cue_phrase": "as proven churn",
+      "cue_time": 565.22,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n091",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n091.mp4",
+      "start": 570.52,
+      "end": 575.82,
+      "transition": "smoothleft",
+      "cue_phrase": "workbook the audit",
+      "cue_time": 570.52,
+      "visual": "Real lab output dual_24.png"
+    },
+    {
+      "id": "n092",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n092.mp4",
+      "start": 575.82,
+      "end": 580.78,
+      "transition": "wipeleft",
+      "cue_phrase": "as the checks",
+      "cue_time": 575.82,
+      "visual": "Capstone dashboard checks and executive brief"
+    },
+    {
+      "id": "n093",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n093.mp4",
+      "start": 580.78,
+      "end": 588.4,
+      "transition": "slideleft",
+      "cue_phrase": "under stages each",
+      "cue_time": 580.78,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n094",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n094.mp4",
+      "start": 588.4,
+      "end": 593.94,
+      "transition": "smoothright",
+      "cue_phrase": "and a stage",
+      "cue_time": 588.4,
+      "visual": "Guide markdown and repository listing"
+    },
+    {
+      "id": "n095",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n095.mp4",
+      "start": 593.94,
+      "end": 599.52,
+      "transition": "wiperight",
+      "cue_phrase": "the readme links",
+      "cue_time": 593.94,
+      "visual": "Live scroll of the course GitHub repository"
+    },
+    {
+      "id": "n096",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n096.mp4",
+      "start": 599.52,
+      "end": 605.08,
+      "transition": "circleopen",
+      "cue_phrase": "that guide is",
+      "cue_time": 599.52,
+      "visual": "Guide markdown and repository listing"
+    },
+    {
+      "id": "n097",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n097.mp4",
+      "start": 605.08,
+      "end": 610.6,
+      "transition": "slideup",
+      "cue_phrase": "and formulas and",
+      "cue_time": 605.08,
+      "visual": "Real lab output guide.png"
+    },
+    {
+      "id": "n098",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n098.mp4",
+      "start": 610.6,
+      "end": 616.32,
+      "transition": "wipetl",
+      "cue_phrase": "the wrong total",
+      "cue_time": 610.6,
+      "visual": "Guide markdown and repository listing"
+    },
+    {
+      "id": "n099",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n099.mp4",
+      "start": 616.32,
+      "end": 622.7,
+      "transition": "radial",
+      "cue_phrase": "in front of",
+      "cue_time": 616.32,
+      "visual": "Real lab output guide_l40.png"
+    },
+    {
+      "id": "n100",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n100.mp4",
+      "start": 622.7,
+      "end": 629.44,
+      "transition": "smoothleft",
+      "cue_phrase": "stage cheat sheets",
+      "cue_time": 622.7,
+      "visual": "Guide markdown and repository listing"
+    },
+    {
+      "id": "n101",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n101.mp4",
+      "start": 629.44,
+      "end": 637.56,
+      "transition": "wipeleft",
+      "cue_phrase": "here is the",
+      "cue_time": 629.44,
+      "visual": "Recap montage stages 1-3"
+    },
+    {
+      "id": "n102",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n102.mp4",
+      "start": 637.56,
+      "end": 645.56,
+      "transition": "slideleft",
+      "cue_phrase": "stage is 4",
+      "cue_time": 637.56,
+      "visual": "Recap montage stages 1-3"
+    },
+    {
+      "id": "n103",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n103.mp4",
+      "start": 645.56,
+      "end": 649.8,
+      "transition": "smoothright",
+      "cue_phrase": "stage 7 adds",
+      "cue_time": 645.56,
+      "visual": "Recap montage stages 4-7"
+    },
+    {
+      "id": "n104",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n104.mp4",
+      "start": 649.8,
+      "end": 660.26,
+      "transition": "wiperight",
+      "cue_phrase": "comparison stage 8",
+      "cue_time": 649.8,
+      "visual": "Recap montage stages 4-7"
+    },
+    {
+      "id": "n105",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n105.mp4",
+      "start": 660.26,
+      "end": 666.14,
+      "transition": "circleopen",
+      "cue_phrase": "stage 8 checks",
+      "cue_time": 660.26,
+      "visual": "Recap montage stages 4-7"
+    },
+    {
+      "id": "n106",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n106.mp4",
+      "start": 666.14,
+      "end": 672.68,
+      "transition": "slideup",
+      "cue_phrase": "dashboard and the",
+      "cue_time": 666.14,
+      "visual": "Recap montage stages 8-9"
+    },
+    {
+      "id": "n107",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n107.mp4",
+      "start": 672.68,
+      "end": 679.18,
+      "transition": "wipetl",
+      "cue_phrase": "that stand out",
+      "cue_time": 672.68,
+      "visual": "Recap of capstone outputs and guide"
+    },
+    {
+      "id": "n108",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n108.mp4",
+      "start": 679.18,
+      "end": 683.36,
+      "transition": "radial",
+      "cue_phrase": "each stage leaves",
+      "cue_time": 679.18,
+      "visual": "Recap of capstone outputs and guide"
+    },
+    {
+      "id": "n109",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n109.mp4",
+      "start": 683.36,
+      "end": 689.16,
+      "transition": "fadeblack",
+      "cue_phrase": "start with the",
+      "cue_time": 683.36,
+      "visual": "Official outro"
+    },
+    {
+      "id": "n110",
+      "clip_path": "/workspace/data-analysis-2027/course-intro/scenes/prepped_contrast/n110.mp4",
+      "start": 689.16,
+      "end": 693.627,
+      "transition": "fadeblack",
+      "cue_phrase": "the labs the",
+      "cue_time": 689.16,
+      "visual": "Official outro"
+    }
+  ],
+  "audio_duration": 693.627
+}

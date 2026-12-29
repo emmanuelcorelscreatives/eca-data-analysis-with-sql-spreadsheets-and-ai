@@ -1,0 +1,33 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,DejaVu Sans,54,&H00FFFFFF,&H0042C4F5,&H00140A05,&H80000000,-1,0,0,0,100,100,0,0,1,6,2,2,90,150,315,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.16,Default,,0,0,0,,A finished chart can
+Dialogue: 0,0:00:01.16,0:00:02.20,Default,,0,0,0,,still multiply revenue
+Dialogue: 0,0:00:02.20,0:00:03.60,Default,,0,0,0,,if two marts are joined
+Dialogue: 0,0:00:03.60,0:00:04.36,Default,,0,0,0,,at the wrong grain.
+Dialogue: 0,0:00:05.16,0:00:06.44,Default,,0,0,0,,Build the dashboard on
+Dialogue: 0,0:00:06.44,0:00:07.68,Default,,0,0,0,,the validated Lesson 39
+Dialogue: 0,0:00:07.68,0:00:09.52,Default,,0,0,0,,marts, with one grain
+Dialogue: 0,0:00:09.52,0:00:10.08,Default,,0,0,0,,per view.
+Dialogue: 0,0:00:10.82,0:00:11.62,Default,,0,0,0,,Refresh the views,
+Dialogue: 0,0:00:12.20,0:00:12.44,Default,,0,0,0,,the exports,
+Dialogue: 0,0:00:12.44,0:00:14.08,Default,,0,0,0,,and the spreadsheet with
+Dialogue: 0,0:00:14.08,0:00:14.62,Default,,0,0,0,,one script.
+Dialogue: 0,0:00:15.46,0:00:16.72,Default,,0,0,0,,Audit each AI draft
+Dialogue: 0,0:00:16.72,0:00:17.54,Default,,0,0,0,,against the checked
+Dialogue: 0,0:00:17.54,0:00:19.10,Default,,0,0,0,,numbers, and correct the
+Dialogue: 0,0:00:19.10,0:00:19.84,Default,,0,0,0,,drafts that fail.
+Dialogue: 0,0:00:20.70,0:00:21.58,Default,,0,0,0,,Then present the
+Dialogue: 0,0:00:21.58,0:00:22.68,Default,,0,0,0,,executive brief only
+Dialogue: 0,0:00:22.68,0:00:23.68,Default,,0,0,0,,from findings that
+Dialogue: 0,0:00:23.68,0:00:24.62,Default,,0,0,0,,reconcile to paid
+Dialogue: 0,0:00:24.62,0:00:29.34,Default,,0,0,0,,revenue of 1,263,750.27.

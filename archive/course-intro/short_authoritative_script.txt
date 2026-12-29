@@ -1,0 +1,1 @@
+A finished chart can still multiply the revenue if two validated marts are joined at the wrong grain. Data Analysis 2027 walks forty hands-on labs, from spreadsheet cleaning and PostgreSQL to checked AI and a refreshable dashboard. The capstone ends with a validated mart, dashboard checks that pass, and an executive brief tied to paid revenue of 1,263,750.27.
