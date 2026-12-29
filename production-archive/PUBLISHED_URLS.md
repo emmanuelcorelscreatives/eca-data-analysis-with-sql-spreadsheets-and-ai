@@ -50,6 +50,6 @@ The Course Introduction 4K video is Public on YouTube; Lessons 1–40 are Member
 
 Lesson 39 custom thumbnails are set on the [4K lesson](https://youtu.be/yf7Ge-eST4g) and its [Short](https://youtube.com/shorts/V7BzcMPNXhk).
 
-TikTok posts for the Lesson 40 and Course Introduction Shorts are pending because TikTok is signed out.
+TikTok: Course Introduction Short https://www.tiktok.com/@emmanuelcorels/video/7724723245664029972 ; Lesson 40 Short https://www.tiktok.com/@emmanuelcorels/video/7724723411565432084
 
 Udemy: https://www.udemy.com/course/data-analysis-with-sql-spreadsheets-and-ai/ (course 7410957). L9–L19 = Lectures 114–124; L20–L32 = Lectures 125–137 (Stage 8 = Section 26, complete); L33–L36 = Lectures 138–141 (Stage 9 = Section 27, complete); L37–L40 = Lectures 142–145 (Stage 10 = Section 28, complete).
